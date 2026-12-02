@@ -17,7 +17,7 @@
     <h3>Add grammar section</h3>
     <p class="modal-desc">Enter a title for the new section. A section ID will be generated automatically.</p>
     <input type="text" id="new-section-title" placeholder="e.g. §2 Pronouns"
-           style="width:100%;font-family:'Crimson Pro',serif;font-size:1rem;
+           style="width:100%;font-family:'DejaVu Serif',serif;font-size:1rem;
                   padding:6px 10px;border:1px solid var(--border);border-radius:3px;
                   outline:none;box-sizing:border-box;margin-bottom:0.75rem;">
     <div class="dbt-modal-msg" id="new-section-msg"></div>
@@ -70,7 +70,7 @@
 
     <a href="/api/grammar/export/latex" download="grammar.tex"
        style="display:block;margin:0.6rem 1rem 0;
-              font-family:'Crimson Pro',serif;font-size:0.78rem;
+              font-family:'DejaVu Serif',serif;font-size:0.78rem;
               color:var(--ink-light);text-align:center;
               border:1px solid var(--border);border-radius:3px;
               padding:4px 0 5px;text-decoration:none;
@@ -438,7 +438,7 @@ function showGrammarTooltip(anchor, entry) {
     (senses.length === 1 && senses[0].definition && senses[0].definition !== line) ? senses[0].definition : '';
   document.getElementById('gtt-equivs').innerHTML = G_LANGS.map(lang => {
     const col = G_LANG_COLORS[lang]||'#888', form = entry.forms?.[G_CODES[lang]]||'—';
-    return `<span style="font-family:'Source Code Pro',monospace;font-size:.7rem;
+    return `<span style="font-family:'DejaVu Sans Mono',monospace;font-size:.7rem;
       background:rgba(255,255,255,.09);border-radius:2px;padding:1px 5px;">
       <b style="color:${col};">${G_ABBRS[lang]}</b> ${form}</span>`;
   }).join('');
@@ -521,12 +521,12 @@ function bindDictLinksInSection(container) {
   function show(a) {
     if (!tt) {
       tt = document.createElement('div');
-      tt.style.cssText = 'position:fixed;z-index:400;max-width:min(430px,86vw);background:#1c0f06;color:#f0dfc0;font:0.92rem/1.45 "EB Garamond",serif;' +
+      tt.style.cssText = 'position:fixed;z-index:400;max-width:min(430px,86vw);background:#16314d;color:#e3f0fb;font:0.92rem/1.45 "EB Garamond",serif;' +
                          'padding:8px 12px;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;display:none;overflow-wrap:anywhere;';
       document.body.appendChild(tt);
     }
     tt.innerHTML = a.dataset.ref || '';
-    tt.querySelectorAll('a').forEach(l => { l.style.color = '#e8c887'; });
+    tt.querySelectorAll('a').forEach(l => { l.style.color = '#a9cdee'; });
     tt.style.display = 'block';
     const r = a.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
     let y = r.bottom + 6; if (y + h > innerHeight - 8) y = r.top - h - 6;
@@ -542,12 +542,12 @@ function bindDictLinksInSection(container) {
 <div id="grammar-tooltip" role="tooltip" aria-hidden="true" style="
   position:fixed;z-index:9999;pointer-events:none;
   opacity:0;transition:opacity 0.08s ease;max-width:300px;">
-  <div style="background:#1c0f06;color:#f0dfc0;border-radius:5px;
+  <div style="background:#16314d;color:#e3f0fb;border-radius:5px;
               padding:9px 14px 10px;
-              box-shadow:0 4px 18px rgba(0,0,0,.38),0 0 0 1px rgba(201,164,88,.25);
-              font-family:'Crimson Pro',serif;font-size:0.9rem;line-height:1.5;">
-    <div id="gtt-hw"     style="font-family:'EB Garamond',serif;font-size:1.1rem;font-weight:500;color:#fdeec8;"></div>
-    <div id="gtt-def"    style="color:#e8d0a8;margin-top:3px;font-size:0.86rem;"></div>
+              box-shadow:0 4px 18px rgba(0,0,0,.38),0 0 0 1px rgba(127,178,224,.25);
+              font-family:'DejaVu Serif',serif;font-size:0.9rem;line-height:1.5;">
+    <div id="gtt-hw"     style="font-family:'DejaVu Serif',serif;font-size:1.1rem;font-weight:500;color:#e3f0fb;"></div>
+    <div id="gtt-def"    style="color:#b5d2ec;margin-top:3px;font-size:0.86rem;"></div>
     <div id="gtt-equivs" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;"></div>
   </div>
 </div>
