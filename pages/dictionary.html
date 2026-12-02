@@ -764,7 +764,8 @@ const EX_VISIBLE = 3;    // examples shown before "show more"
 function escHTML(s) {
   return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function cleanForm(s) { return (s || '').trim().replace(/^[-=]+|[-=.,;!?]+$/g, '').toLowerCase(); }
+// The punctuation after a form goes; the boundary marks stay: -kma (suffix), kma- (prefix), =kma (clitic) and kma (word) are four different forms
+function cleanForm(s) { return (s || '').trim().replace(/[.,;!?]+$/g, '').toLowerCase(); }
 
 function buildFormIndex() {
   dictFormIndex = {};
