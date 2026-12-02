@@ -16,7 +16,7 @@
   <div class="dbt-modal">
     <h3>Add grammar section</h3>
     <p class="modal-desc">Enter a title for the new section. A section ID will be generated automatically.</p>
-    <input type="text" id="new-section-title" placeholder="e.g. §2 Pronouns"
+    <input type="text" id="new-section-title" placeholder="e.g. Pronouns"
            style="width:100%;font-family:'DejaVu Serif',serif;font-size:1rem;
                   padding:6px 10px;border:1px solid var(--border);border-radius:3px;
                   outline:none;box-sizing:border-box;margin-bottom:0.75rem;">
@@ -92,6 +92,8 @@
     <div class="toc-intro" id="toc-intro" style="display:none;">
       <h2>Contents</h2>
       <ol id="toc-intro-list"></ol>
+      <div id="toc-tables" class="toc-lot" style="display:none;"><h3>Index of tables</h3><ol id="toc-tables-list"></ol></div>
+      <div id="toc-figures" class="toc-lot" style="display:none;"><h3>Index of figures</h3><ol id="toc-figures-list"></ol></div>
     </div>
 
     <div id="sections-container"></div>
@@ -160,7 +162,51 @@ function applyLangFilter() {
 // an id (added by Python-Markdown's toc extension) and builds:
 //   • the sidebar .toc-list  (compact, scrollspy-linked)
 //   • the .toc-intro block   (shown at top of main content)
+// The sections are numbered by the page: 1, 1.1, 1.2, 2 … (h2, h3, h4 in the order of the grammar). A number typed in a title
+// ("§1 Pronouns", "2.1 Person") is not shown: the page gives it.
+const TYPED_NUMBER = /^(?:§\s*\d+(?:\.\d+)*\.?|\d+(?:\.\d+)+\.?|\d+\.)\s+/;
+function numberHeadings() {
+  const c = [0, 0, 0];
+  document.querySelectorAll('#sections-container h2, #sections-container h3, #sections-container h4').forEach(h => {
+    h.querySelectorAll(':scope > .sec-num').forEach(x => x.remove());
+    const lvl = Number(h.tagName[1]) - 2;
+    c[lvl]++; for (let i = lvl + 1; i < 3; i++) c[i] = 0;
+    const num = c.slice(0, lvl + 1).join('.');
+    const first = [...h.childNodes].find(n => n.nodeType === 3);
+    if (first) first.nodeValue = first.nodeValue.replace(TYPED_NUMBER, '');
+    const s = document.createElement('span');
+    s.className = 'sec-num'; s.textContent = num;
+    h.insertBefore(s, h.firstChild);
+    h.dataset.num = num;
+  });
+}
+function headingTitle(h) {
+  const k = h.cloneNode(true); k.querySelectorAll('.sec-num').forEach(x => x.remove());
+  return h.dataset.num + ' ' + k.textContent.trim();
+}
+
+// The indexes of tables and of figures: every caption of the grammar, in order, linked to its table or figure
+function buildCaptionIndexes() {
+  [['table', 'toc-tables'], ['figure', 'toc-figures']].forEach(([kind, box]) => {
+    const list = document.getElementById(box + '-list');
+    list.innerHTML = '';
+    let n = 0;
+    document.querySelectorAll('#sections-container figcaption.caption-' + kind).forEach(cap => {
+      const host = cap.closest('figure, .phonotable') || cap;
+      if (!host.id) host.id = 'auto-' + kind + '-' + (n + 1);
+      n++;
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + host.id; a.textContent = cap.textContent.trim();
+      a.addEventListener('click', e => { e.preventDefault(); host.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      li.appendChild(a); list.appendChild(li);
+    });
+    document.getElementById(box).style.display = n ? '' : 'none';
+  });
+}
+
 function buildTOC() {
+  numberHeadings();
+  buildCaptionIndexes();
   const sideList  = document.getElementById('toc-list');
   const introList = document.getElementById('toc-intro-list');
   const intro     = document.getElementById('toc-intro');
@@ -176,7 +222,7 @@ function buildTOC() {
   headings.forEach(h => {
     const level  = h.tagName.toLowerCase(); // 'h2' or 'h3'
     const anchor = h.id;
-    const text   = h.textContent.trim();
+    const text   = headingTitle(h);
 
     // ── Sidebar entry ──
     const li = document.createElement('li');
@@ -255,6 +301,7 @@ async function renumberOthers(exceptId) {
     } catch (e) { /* the next save will do it */ }
   }
   applyLangFilter();
+  buildTOC();                                                   // the numbers of the sections and the indexes follow
 }
 
 // ── Edit mode ──────────────────────────────────────────────────
