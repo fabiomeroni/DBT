@@ -3709,9 +3709,10 @@ def delete_dict_entry(entry_id):
 # from the languages' "aliases" in project.json). A text in a language the project does not describe is simply absent.
 
 def _clean_form(s):
-    """Lower-case a form and strip morpheme-boundary and punctuation marks."""
+    """Lower-case a form and strip the punctuation after it. The morpheme-boundary marks (- and =) stay: a suffix -kma, a prefix
+    kma- and a clitic =kma are bound morphemes, never the same entry as the free word kma."""
     s = unicodedata.normalize('NFC', (s or '').strip())     # ō typed as o + macron == ō
-    return re.sub(r'^[-=]+|[-=.,;!?]+$', '', s).lower()
+    return re.sub(r'[.,;!?]+$', '', s).lower()
 
 def _entry_forms_clean(el):
     forms = {}
