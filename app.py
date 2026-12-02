@@ -3708,6 +3708,9 @@ def delete_dict_entry(entry_id):
 # Language code used in a transcription XML (xml:lang) -> the project's language code (_TX_LANG_TO_CODE,
 # from the languages' "aliases" in project.json). A text in a language the project does not describe is simply absent.
 
+# a number typed at the start of a heading ("§1 Pronouns", "2.1 Person"): the sections are numbered by the page and by LaTeX
+_TYPED_NUMBER = re.compile(r'^(?:§\s*\d+(?:\.\d+)*\.?|\d+(?:\.\d+)+\.?|\d+\.)\s+')
+
 def _clean_form(s):
     """Lower-case a form and strip the punctuation after it. The morpheme-boundary marks (- and =) stay: a suffix -kma, a prefix
     kma- and a clitic =kma are bound morphemes, never the same entry as the free word kma."""
@@ -4229,7 +4232,7 @@ def _md_to_latex_body(source, cited=None):
         m = re.match(r'^(#{1,4})\s+(.*)', line)
         if m:
             depth = len(m.group(1))
-            title = _apply_inline(m.group(2))
+            title = _apply_inline(_TYPED_NUMBER.sub('', m.group(2), count=1))     # LaTeX numbers the sections itself
             cmd   = {1:'section',2:'section',3:'subsection',4:'subsubsection'}[depth]
             out.append(f'\\{cmd}{{{title}}}'); continue
 
@@ -4297,7 +4300,7 @@ _LATEX_DOC = r"""% !TEX program = xelatex
 \begin{{document}}
 \maketitle
 \tableofcontents
-\newpage
+{latex_lists}\newpage
 
 {body}
 
@@ -4369,7 +4372,8 @@ def export_grammar_latex():
         body += ('\n\n\\section*{References}\\addcontentsline{toc}{section}{References}\n'
                  + refs_lib.latex_list(used, _le, refs_lib.Context(_refs_load())))
     lx   = PROJECT['latex']
-    tex  = _LATEX_DOC.format(body=body, latex_title=lx.get('title', 'Comparative Grammar'),
+    latex_lists = ('\\listoftables\n' if '\\begin{table}' in body else '') + ('\\listoffigures\n' if '\\begin{figure}' in body else '')
+    tex  = _LATEX_DOC.format(body=body, latex_lists=latex_lists, latex_title=lx.get('title', 'Comparative Grammar'),
                              latex_fonts=_latex_fonts(lx), latex_captionfont=_latex_caption_font(lx), latex_ipachars=_latex_ipa_chars(body),
                              latex_subtitle=lx.get('subtitle', ''), latex_author=lx.get('author', ''),
                              latex_captions=captions_lib.latex_setup(PROJECT['captions']),
