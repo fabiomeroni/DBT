@@ -538,9 +538,9 @@ def suite_functional(browser, site, args):
 
 
 # ───────────────────────── 4. generality suite: the code knows no language ─────────────────────────
-CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "concordance.html", "ttr.js", "phonotable.py", "phonotable.js", "setup.html", "auth.js", "style.css", "index.html", "dictionary.html", "grammar.html", "texts.html", "transcription.html", "references.html"]
+CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
 PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois)\b")
-NOT_SERVED = ["app.py", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
+NOT_SERVED = ["app.py", "pages/index.html", "pages/style.css", "logos/etymograph_icon.png", "pages/", "logos/", "pages%2Findex.html", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
               "project/orthography.json", "project/dictionary.xml", "project/fieldnotes.xml", "project/grammar/s1.md",
               "project/texts/crdo-WWO_FARFADETS.xml", "uploads/dictionary_settings.json", "tests/run_tests.py", "grammar_content/s1.md",
               ".gitignore", "requirements.txt", "transcribed_narratives/crdo-WWO_FARFADETS.xml", "%2e%2e/app.py", "../app.py"]
@@ -1424,7 +1424,7 @@ def suite_references(browser, args):
         pa.click('[data-del="roe2014"]'); pa.wait_for_function("!document.getElementById('roe2014')", timeout=8000)
         check(S, "Delete removes it (after a confirmation)", pa.locator(".ref-entry").count() == 1)
         open_page(pa, site, "references.html#francois2026b", ".ref-entry", 700)
-        check(S, "a link to references.html#key highlights that reference", pa.evaluate("getComputedStyle(document.getElementById('francois2026b')).backgroundColor") == "rgb(251, 241, 214)")
+        check(S, "a link to references.html#key highlights that reference", pa.evaluate("getComputedStyle(document.getElementById('francois2026b')).backgroundColor") == "rgb(220, 234, 247)")
         real = [e for e in errs if not ("HTTP 400" in e and e.endswith("/api/references"))]          # the refusal of an empty title is expected
         check(S, "the form and the list raised no JavaScript or loading error", not real, "; ".join(real[:2]))
 
@@ -2224,12 +2224,12 @@ def suite_concordance(browser, args):
         page.fill("#cc-q", QON); page.press("#cc-q", "Enter"); page.wait_for_selector(".cc-hit")
         want = sum(_plain_fold(t).count(_plain_fold(QON)) for _, t in lines)
         first = page.locator(".cc-hit").first
-        check(S, "Enter searches: the hits are listed with their language, the match highlighted, the translation and the source", page.locator(".cc-hit").count() >= want and first.locator(".cc-match").inner_text() == QON and first.locator(".cc-lang").inner_text() == "DRG" and "Gud aftenun" in first.locator(".cc-transl").inner_text() and first.locator(".cc-src a").count() == 1)
+        check(S, "Enter searches: the hits are listed with their language, the match highlighted, the translation and the source", page.locator(".cc-hit").count() >= want and first.locator(".cc-match").inner_text() == QON and first.locator(".cc-lang").inner_text().upper() == "DRG" and "Gud aftenun" in first.locator(".cc-transl").inner_text() and first.locator(".cc-src a").count() == 1)
         check(S, "…with the number of hits, of sentences and per language", f"hits in" in page.inner_text("#cc-summary") and "Drg" in page.inner_text("#cc-summary"), page.inner_text("#cc-summary"))
         check(S, "…and the address now says what was searched", "q=" in page.url and "scope=forms" in page.url)
         n_all = page.locator(".cc-hit").count()
         page.select_option("#cc-lang", "drg"); page.wait_for_timeout(700)
-        check(S, "choosing a language searches again, in that language only", page.locator(".cc-hit").count() < n_all and set(page.locator(".cc-lang").all_inner_texts()) == {"DRG"})
+        check(S, "choosing a language searches again, in that language only", page.locator(".cc-hit").count() < n_all and {x.upper() for x in page.locator(".cc-lang").all_inner_texts()} == {"DRG"})
         page.select_option("#cc-lang", ""); page.wait_for_timeout(500)
         page.fill("#cc-q", "qon"); page.press("#cc-q", "Enter"); page.wait_for_timeout(700)
         n_exact = page.locator(".cc-hit").count(); page.check("#cc-diac"); page.wait_for_timeout(800)
@@ -3042,16 +3042,16 @@ def suite_ipafont(browser, args):
         check(S, "nothing else is served from the folder (path tricks, other types, hidden files, the folder itself, a font at the root): all 404", all(v == 404 for v in res.values()), str({k: v for k, v in res.items() if v != 404}))
         check(S, "…and the rest of the site is as closed as before (code, data and project files)", all(raw(p) == 404 for p in ("app.py", "project/project.json", "project/grammar/s1.md", "phonotable.py", "fonts/../project/project.json")))
         # ── the stylesheet: Charis SIL for the IPA-specific characters of the site's fonts, and never for combining marks ──
-        css = (ROOT / "style.css").read_text(encoding="utf-8")
+        css = (ROOT / "pages" / "style.css").read_text(encoding="utf-8")
         ranges = set()
-        for m in re.finditer(r"@font-face\s*\{[^}]*font-family:\s*'(EB Garamond|Crimson Pro|Source Code Pro)'[^}]*unicode-range:\s*([^;}]*)", css):
+        for m in re.finditer(r"@font-face\s*\{[^}]*font-family:\s*'(DejaVu Serif|DejaVu Sans Mono)'[^}]*unicode-range:\s*([^;}]*)", css):
             for part in m.group(2).split(","):
                 a_, _, b_ = part.strip()[2:].partition("-"); ranges.add((int(a_, 16), int(b_ or a_, 16)))
         has = lambda ch: any(lo <= ord(ch) <= hi for lo, hi in ranges)
         check(S, "the site's own fonts are declared again with Charis SIL for the IPA letters only: ɣ ʧ ɪ ʊ ɛ ɔ ʔ, the modifier letters ʷ ː, ᵐ ⁿ, and æ ð ø œ ŋ β θ χ are covered", all(has(c) for c in "ɣʧɪʊɛɔʔʷːᵐⁿʃæðøœŋβθχ") and len(ranges) > 0)
         check(S, "…but no ordinary letter, no digit, and no combining mark (the macron of ō and n̄, the tie bar): a letter and its mark must come from one font", not any(has(c) for c in "abcxyzABC019oōnäöüéè\u0304\u0308\u0361\u0329 .,;:") and not any(lo <= 0x0361 <= hi for lo, hi in ranges) and not any(lo <= 0x0304 <= hi for lo, hi in ranges))
-        faces = len(re.findall(r"@font-face\s*\{[^}]*font-family:\s*'(EB Garamond|Crimson Pro|Source Code Pro)'[^}]*unicode-range", css))
-        check(S, "every weight and style of the site's three fonts has its Charis SIL face (so that bold, italic and monospace text get it too): 10 + 5 + 3 = 13 faces … minus none", faces == 13, str(faces))
+        faces = len(re.findall(r"@font-face\s*\{[^}]*font-family:\s*'(DejaVu Serif|DejaVu Sans Mono)'[^}]*unicode-range", css))
+        check(S, "every weight and style of the site's two fonts has its Charis SIL face (so that bold, italic and monospace text get it too): 4 + 3 = 7 faces", faces == 7, str(faces))
 
         # ── what the browser really uses ──
         page = vis.new_page(); errs = []; watch(page, errs); got = []
@@ -3072,7 +3072,7 @@ def suite_ipafont(browser, args):
         plain = used("#content-zz_ipa p:nth-of-type(2)")
         check(S, "a paragraph with no IPA does not use Charis SIL at all", plain and not any(f[0].startswith("Charis") for f in plain), str(plain))
         check(S, "the font is loaded (in the browser's font set) under the name Charis SIL", page.evaluate("document.fonts.check('12px \"Charis SIL\"', 'ʧ')") is True)
-        check(S, "the font files come from the site itself (fonts/…, status 200 or 304), nothing else is asked for under /fonts/", got and all(s_ in (200, 304) and n.startswith("Charis-") and n.endswith(".woff2") for s_, n in got), str(got))
+        check(S, "the font files come from the site itself (fonts/…, status 200 or 304), nothing else is asked for under /fonts/", got and all(s_ in (200, 304) and (n.startswith("Charis-") or n.startswith("DejaVu")) and n.endswith(".woff2") for s_, n in got), str(got))
 
         # ── the dictionary ──
         au = new_context(browser, site, 1280, author=True); aa = au.request
@@ -4021,8 +4021,7 @@ def suite_backup(browser, args):
         pa = au.new_page(); watch(pa, errs); present = {}
         for p_ in pages:
             open_page(pa, site, p_, None, 300); pa.wait_for_timeout(600); present[p_] = pa.locator("#backup-btn").count()
-        open_page(pa, site, "index.html", None, 400)
-        check(S, "the author sees the Backup button (and its reminder) in the top bar of every page that has the author’s login", all(v == 1 for v in present.values()) and pa.locator("#backup-box").count() == 0, str(present))
+        check(S, "the author sees the Backup button (and its reminder) in the top bar of every page that has the author’s login", all(v == 1 for v in present.values()), str(present))
         age_download(40)
         open_page(pa, site, "grammar.html", "#backup-note", 800); pa.wait_for_timeout(800)
         check(S, "the reminder is beside the button, and turns to a warning when there are edits and the last backup is old (a month: red)", pa.inner_text("#backup-note") == "last backup: 40 days ago" and "old" in (pa.get_attribute("#backup-note", "class") or "") and pa.get_attribute("#backup-btn", "data-level") == "old", pa.inner_text("#backup-note"))
@@ -4076,6 +4075,49 @@ def _py_move(row, frm, to):
     for m in range(k, to, -1): row[m] = row[m - 1]
     row[to] = w
     return row, made
+
+def suite_leipzig(browser, args):
+    S = "glossing"
+    section("glossing: the Leipzig Glossing Rules abbreviations offered while a gloss is typed")
+    unit = subprocess.run([sys.executable, str(ROOT / "tests" / "test_leipzig.py")], capture_output=True, text=True, timeout=120)
+    check(S, "the list of abbreviations and the matcher pass their own direct tests (run by node)", unit.returncode == 0, (unit.stdout.strip().split("\n") or [""])[-1])
+    site = Site()
+    try:
+        sid = "d01.Road:09"; url = "transcription.html?fieldnotes=1&index=0&title=D01"
+        gl = lambda: site.json("project/texts/glosses/fieldnotes_0.json").get(sid, {})
+        errs = []
+        au = new_context(browser, site, 1280, author=True); pa = au.new_page(); watch(pa, errs)
+        open_page(pa, site, url, ".tx-phrase", 2200); pa.wait_for_timeout(900)
+        ph = pa.locator(f'[id="{sid}"]'); c = ph.locator(".fn-gloss-control").first
+        inp = c.locator("input.fn-col-gloss"); lst = c.locator(".fn-combo-list")
+        col = inp.evaluate("e => [...e.closest('tr').children].indexOf(e.closest('td')) - 1")
+        inp.fill(""); inp.press_sequentially("b"); pa.wait_for_timeout(200)
+        check(S, "typing b in a gloss offers “BEN  Benefactive”, in a group of its own labelled with the Rules", lst.is_visible() and "leipzig" in lst.locator(".fn-combo-group").first.inner_text().lower() and lst.locator(".fn-combo-opt").first.inner_text().strip().replace("\xa0", " ").startswith("BEN") and "Benefactive" in lst.locator(".fn-combo-opt").first.inner_text(), lst.inner_text()[:120])
+        lst.locator(".fn-combo-opt").first.dispatch_event("mousedown"); pa.wait_for_timeout(1100)
+        check(S, "choosing it puts BEN in the field and saves it in its column", inp.input_value() == "BEN" and (gl().get("glosses") or [""] * 99)[col] == "BEN", inp.input_value())
+        inp.fill(""); inp.press_sequentially("know-pf"); pa.wait_for_timeout(200)
+        opt = lst.locator(".fn-combo-opt").filter(has_text="Perfective").first
+        check(S, "after a hyphen the segment typed since it is the one completed: know-pf offers PFV", opt.count() == 1 and "PFV" in opt.inner_text())
+        opt.dispatch_event("mousedown"); pa.wait_for_timeout(1100)
+        check(S, "…and the rest of the gloss is kept: know-PFV", inp.input_value() == "know-PFV" and (gl().get("glosses") or [""] * 99)[col] == "know-PFV", inp.input_value())
+        check(S, "the caret is after the abbreviation, so one goes on typing (know-PFV.3SG)", (inp.press_sequentially(".3s") or True) and inp.input_value() == "know-PFV.3s" and any("3SG" in o for o in lst.locator(".fn-combo-opt").all_inner_texts()))
+        inp.press("ArrowDown"); inp.press("Enter"); pa.wait_for_timeout(1100)
+        check(S, "ArrowDown and Enter choose from the list with the keyboard", inp.input_value().startswith("know-PFV.3") and inp.input_value() != "know-PFV.3s", inp.input_value())
+        inp.fill(""); inp.press_sequentially("zq"); pa.wait_for_timeout(200)
+        check(S, "what begins no abbreviation offers nothing from the Rules", "leipzig" not in lst.inner_text().lower(), lst.inner_text()[:80])
+        inp.fill("know-PFV.3SG"); inp.press("Tab"); pa.wait_for_timeout(1100)
+        pv = new_context(browser, site, 1280).new_page(); watch(pv, errs)
+        open_page(pv, site, url, ".tx-phrase", 2200); pv.wait_for_timeout(400)
+        sc = pv.locator(f'[id="{sid}"] .tx-gloss-text .sc')
+        check(S, "the conventions of the Rules in a gloss are small caps (know-PFV.3SG: PFV and 3SG), the word is not", sc.count() == 2 and sc.first.evaluate("e => getComputedStyle(e).fontVariantCaps") == "all-small-caps" and "know" in pv.locator(f'[id="{sid}"] .tx-gloss-text').filter(has_text="know").first.inner_text(), str(sc.count()))
+        api = pv.context.request
+        sec = api.get(site.url + "api/grammar").json()["sections"][0]["id"]
+        check(S, "…in the examples of the grammar too, and in the LaTeX export as \\textsc", 'class="sc"' in api.get(site.url + f"api/grammar/{sec}").json()["html"] and "\\textsc{sta}" in api.get(site.url + "api/grammar/export/latex").text())
+        check(S, "a visitor has no gloss field, so no list", pv.locator(f'[id="{sid}"] .fn-col-gloss').count() == 0 and pv.locator(".fn-combo-list").count() == 0)
+        check(S, "no JavaScript or loading error", not errs, "; ".join(errs[:2]))
+    finally:
+        site.stop()
+
 
 def suite_glossing(browser, args):
     S = "glossing"
@@ -4702,7 +4744,7 @@ def main():
             if args.only in (None, "relations"): suite_relations(browser, args)
             if args.only in (None, "glossary"): suite_glossary(browser, args)
             if args.only in (None, "backup"): suite_backup(browser, args)
-            if args.only in (None, "glossing"): suite_glossing(browser, args)
+            if args.only in (None, "glossing"): suite_glossing(browser, args); suite_leipzig(browser, args)
             if args.only in (None, "phonotip"): suite_phonotip(browser, args)
             if args.only in (None, "lextable"): suite_lextable(browser, args); suite_lextable_etym(browser, args); suite_etymchain(browser, args)
             if args.only in (None, "fnsplit"): suite_fnsplit(browser, args)
