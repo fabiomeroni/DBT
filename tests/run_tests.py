@@ -2018,6 +2018,16 @@ def suite_dictionary(browser, args):
               srcs[0] == "Fieldnotes · D01 ~ Trigeta i mit long rot · d01.Road:02" and srcs[1] == "Examples from papers · negation_example_01" and srcs[2].endswith(" · en_fr_Drg_Farfadets_02") and len(srcs[2]) > len(" · en_fr_Drg_Farfadets_02"), str(srcs))
         check(S, "…with no brackets, no label such as “Example · fieldnotes”, and no second line of source below the example", not any("[" in s_ or "]" in s_ or s_.upper().startswith("EXAMPLE ·") for s_ in srcs) and page.locator(f"#{j['id']} .example-label, #{j['id']} .ex-ref").count() == 0)
         check(S, "…and the source is the link to the sentence in its text", hrefs[0] == "transcription.html?fieldnotes=1&index=0&title=D01%20~%20Trigeta%20i%20mit%20long%20rot#d01.Road%3A02" and hrefs[1].startswith("transcription.html?papers=1&index=0") and hrefs[2].startswith("transcription.html?key=crdo-WWO_FARFADETS.xml"), str(hrefs))
+        # a bound morpheme and a word of the same form are two entries, and a text example goes to the one it is attested for
+        st1, free = send("post", "api/dictionary/entry", dict(forms={"drg": "zzbnd"}, pos="n.", domain="", senses=[{"ref": None, "definition": "free word", "shortGloss": "freew", "examples": ""}]))
+        st2, bound = send("post", "api/dictionary/entry", dict(forms={"drg": "-zzbnd"}, pos="suf.", domain="", senses=[{"ref": None, "definition": "suffix", "shortGloss": "suff", "examples": ""}]))
+        gfile = site.dir / "project" / "texts" / "glosses" / "crdo-WWO_FARFADETS_xml.json"
+        gd = json.loads(gfile.read_text(encoding="utf-8")) if gfile.exists() else {}
+        gd["en_fr_Drg_Farfadets_03"] = {"confirmed": True, "tokens": {"drg": ["aa", "zzbnd", "bb", "-zzbnd"]}, "glosses": ["", "freew", "", "suff"]}
+        gfile.write_text(json.dumps(gd, ensure_ascii=False), encoding="utf-8")
+        exs = aa.get(site.url + "api/dictionary/examples").json()
+        cols = lambda eid: sorted(c for x in exs.get(eid, []) if x.get("sentence_id") == "en_fr_Drg_Farfadets_03" for c in x["match_cols"])
+        check(S, "the suffix -zzbnd and the word zzbnd are separate entries, and the attested example of each is its own (the word: column 1, the suffix: column 3)", st1 == 200 and st2 == 200 and free.get("id") != bound.get("id") and cols(free.get("id")) == [1] and cols(bound.get("id")) == [3], str((st1, st2, free, bound, cols(free.get("id")), cols(bound.get("id")))))
         send("delete", f"api/dictionary/entry/{j['id']}", {})
 
         # which attested examples a sense shows when none was chosen
