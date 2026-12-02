@@ -1692,6 +1692,13 @@ def suite_dictionary(browser, args):
         page.click("#mode-switch [data-mode=entries]"); page.wait_for_selector("#dict-content .entry", timeout=6000)
         open_page(page, site, "dictionary.html?lang=Koro", "#dict-content .entry", 400)
         check(S, "…and so is going back to Entries", page.evaluate("viewMode") == "entries" and page.locator(".sense-group").count() == 0)
+        # under a headword language only the examples of that language are shown (a Dorig text never appears under a Nume headword)
+        pg2 = new_context(browser, site, 1280).new_page()
+        for lg in ("Dorig", "Nume", "Koro", "Olrat", "Lakon"):
+            open_page(pg2, site, f"dictionary.html?lang={lg}", "#dict-content .entry", 800)
+            code = pg2.evaluate("LANG_CODE[activeLang]")
+            bad = pg2.evaluate("""code => [...document.querySelectorAll('.entry-example-block')].filter(b => { const a = b.querySelector('.example-source a'); if (!a) return false; const h = a.getAttribute('href'); const m = /[?&]lang=([a-z]+)/.exec(h); return m && m[1] !== code; }).length""", code)
+            check(S, f"headword language {lg}: no text example of another language is shown", bad == 0, str(bad))
         check(S, "no JavaScript or loading error in the senses list", not errs, "; ".join(errs[:2]))
         actx = new_context(browser, site, 1280, author=True); apage = actx.new_page(); aerrs = []; watch(apage, aerrs)
         open_page(apage, site, "dictionary.html?lang=Dorig&mode=senses", ".sg-item", 600)
