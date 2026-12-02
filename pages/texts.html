@@ -13,14 +13,14 @@
 .texts-tabs {
   display: flex; align-items: stretch;
   background: var(--nav-bg);
-  border-bottom: 2px solid #3a2010;
+  border-bottom: 2px solid #2b4d72;
   padding: 0 2rem;
   gap: 0;
   overflow-x: auto; scrollbar-width: none;      /* three tabs do not fit on a phone: they scroll inside the bar, not the page */
 }
 .texts-tabs::-webkit-scrollbar { display: none; }
 .tab-btn {
-  font-family: 'Crimson Pro', serif; font-size: 1rem; font-weight: 500;
+  font-family: 'DejaVu Serif', serif; font-size: 1rem; font-weight: 500;
   color: rgba(240,223,192,0.5);
   background: none; border: none; border-bottom: 3px solid transparent;
   padding: 0.85rem 1.6rem 0.7rem; cursor: pointer;
@@ -33,8 +33,8 @@
 }
 .text-card .tc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
 .tab-link { text-decoration: none; display: flex; align-items: center; line-height: normal; }
-.tab-btn:hover { color: #c9a458; }
-.tab-btn.active { color: #f0dfc0; border-bottom-color: var(--gold); }
+.tab-btn:hover { color: #7fb2e0; }
+.tab-btn.active { color: #e3f0fb; border-bottom-color: var(--gold); }
 
 /* Tab panels */
 .tab-panel { display: none; }
@@ -51,7 +51,7 @@
   margin-bottom: 1.2rem; flex-wrap: wrap; gap: 0.5rem;
 }
 .texts-hdr h2 {
-  font-family: 'EB Garamond', serif; font-size: 1.6rem; font-weight: 500;
+  font-family: 'DejaVu Serif', serif; font-size: 1.6rem; font-weight: 500;
   color: var(--ink); margin: 0;
 }
 .filter-row {
@@ -59,12 +59,12 @@
   margin-bottom: 1rem;
 }
 .filter-row label {
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem;
-  letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem;
+  letter-spacing: 0.02em;
   color: var(--ink-light);
 }
 .filter-row select {
-  font-family: 'Crimson Pro', serif; font-size: 0.95rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.95rem;
   padding: 3px 8px; border: 1px solid var(--border);
   border-radius: 3px; background: white; color: var(--ink); outline: none;
   cursor: pointer;
@@ -72,7 +72,7 @@
 .filter-row select:focus { border-color: var(--gold); }
 
 .stats-bar {
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem;
   color: var(--ink-light); margin-bottom: 1.2rem;
 }
 .texts-grid {
@@ -88,27 +88,27 @@
 }
 .text-card:hover { box-shadow: 0 4px 14px rgba(80,40,0,.09); transform: translateY(-1px); }
 .text-card .tc-lang {
-  font-family: 'Crimson Pro', serif; font-variant: small-caps;
-  font-size: 0.72rem; letter-spacing: 0.1em; font-weight: 700;
+  font-family: 'DejaVu Serif', serif; font-variant: small-caps;
+  font-size: 0.72rem; letter-spacing: 0.02em; font-weight: 700;
   margin-bottom: 0.3rem; display: block;
 }
 .text-card .tc-title {
-  font-family: 'EB Garamond', serif; font-size: 1.12rem; font-weight: 500;
+  font-family: 'DejaVu Serif', serif; font-size: 1.12rem; font-weight: 500;
   color: var(--ink); margin-bottom: 0.4rem; display: block;
 }
 .text-card .tc-meta {
-  font-family: 'Crimson Pro', serif; font-size: 0.8rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.8rem;
   color: var(--ink-light); margin-bottom: 0.7rem; display: flex; gap: 0.8rem;
 }
 .text-card .tc-link {
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem;
   font-weight: 600; letter-spacing: 0.05em; text-decoration: none;
   color: var(--gold); border-bottom: 1px solid var(--border-lt);
   transition: color 0.12s, border-color 0.12s;
 }
-.text-card .tc-link:hover { color: #b84c10; border-color: #b84c10; }
+.text-card .tc-link:hover { color: #0f4175; border-color: #0f4175; }
 .no-results {
-  font-family: 'Crimson Pro', serif; font-style: italic;
+  font-family: 'DejaVu Serif', serif; font-style: italic;
   color: var(--ink-light); font-size: 1rem; padding: 1rem 0;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .fn-sidebar {
-  background: #faf6ef; border-right: 1px solid var(--border);
+  background: #f1f7fd; border-right: 1px solid var(--border);
   overflow-y: auto; padding: 0.8rem 0 2rem;
 }
 .fn-sidebar-head {
@@ -130,26 +130,26 @@
   justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;
 }
 .fn-sidebar-label {
-  font-family: 'Crimson Pro', serif;
-  font-size: 0.67rem; letter-spacing: 0.13em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif;
+  font-size: 0.67rem; letter-spacing: 0.02em;
   color: var(--ink-light);
 }
 .fn-group-list { list-style: none; padding: 0; margin: 0; }
 .fn-group-item a {
-  display: block; font-family: 'Crimson Pro', serif; font-size: 0.95rem;
+  display: block; font-family: 'DejaVu Serif', serif; font-size: 0.95rem;
   color: var(--ink-mid); text-decoration: none;
   padding: 5px 1rem 5px 1.1rem;
   border-left: 3px solid transparent;
   transition: background 0.1s, color 0.1s, border-color 0.1s;
   line-height: 1.4;
 }
-.fn-group-item a:hover  { background: #ede4d4; color: var(--ink); }
+.fn-group-item a:hover  { background: #d9e7f4; color: var(--ink); }
 .fn-group-item a.active {
-  background: #e8d8b8; color: var(--ink);
+  background: #c6ddf1; color: var(--ink);
   border-left-color: var(--gold); font-weight: 500;
 }
 .fn-group-item .fn-ref {
-  font-family: 'Source Code Pro', monospace; font-size: 0.72rem;
+  font-family: 'DejaVu Sans Mono', monospace; font-size: 0.72rem;
   color: var(--ink-light); display: block; margin-bottom: 1px;
 }
 
@@ -158,16 +158,16 @@
   background: var(--bg);
 }
 .fn-title {
-  font-family: 'EB Garamond', serif; font-size: 1.6rem; font-weight: 500;
+  font-family: 'DejaVu Serif', serif; font-size: 1.6rem; font-weight: 500;
   color: var(--ink); margin-bottom: 0.3rem;
 }
 .fn-title-sub {
-  font-family: 'Crimson Pro', serif; font-size: 0.78rem;
-  letter-spacing: 0.1em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif; font-size: 0.78rem;
+  letter-spacing: 0.02em;
   color: var(--ink-light); margin-bottom: 1.2rem; display: block;
 }
 .fn-loading {
-  font-family: 'Crimson Pro', serif; font-style: italic;
+  font-family: 'DejaVu Serif', serif; font-style: italic;
   color: var(--ink-light); padding: 2rem 0;
 }
 
@@ -175,11 +175,11 @@
 .fn-table-wrap { overflow-x: auto; }
 .fn-table {
   border-collapse: collapse; width: 100%;
-  font-family: 'Crimson Pro', serif;
+  font-family: 'DejaVu Serif', serif;
 }
 .fn-table thead th {
   font-variant: small-caps; font-size: 0.78rem; font-weight: 700;
-  letter-spacing: 0.08em; text-align: left;
+  letter-spacing: 0.02em; text-align: left;
   padding: 5px 12px 6px 0; border-bottom: 2px solid var(--border);
   white-space: nowrap; position: sticky; top: 0; background: var(--bg);
   z-index: 2;
@@ -187,13 +187,13 @@
 .fn-table thead th.th-ref    { color: var(--ink-light); width: 90px; }
 .fn-table thead th.th-prompt { color: var(--ink-light); min-width: 160px; }
 .fn-table tbody tr { border-bottom: 1px solid var(--border-lt); }
-.fn-table tbody tr:hover { background: #faf6ef; }
+.fn-table tbody tr:hover { background: #f1f7fd; }
 .fn-table td {
   padding: 5px 14px 5px 0; vertical-align: top;
   font-size: 1rem; line-height: 1.55;
 }
 .fn-table td.td-ref {
-  font-family: 'Source Code Pro', monospace; font-size: 0.68rem;
+  font-family: 'DejaVu Sans Mono', monospace; font-size: 0.68rem;
   color: var(--ink-light); white-space: nowrap;
   padding-top: 7px;
 }
@@ -201,7 +201,7 @@
   font-style: italic; color: var(--ink-light); font-size: 0.93rem;
   max-width: 200px;
 }
-.fn-table td.td-lang { font-family: 'EB Garamond', serif; font-size: 1.08rem; }
+.fn-table td.td-lang { font-family: 'DejaVu Serif', serif; font-size: 1.08rem; }
 .fn-table td.td-empty { color: #ccc; font-size: 0.85rem; }
 
 /* Edit bar above table */
