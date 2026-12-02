@@ -210,3 +210,11 @@
 .corpus-ref:hover { background: #2a4a6a; color: white; }
 tr[data-lang].lang-hidden { display: none; }
 .shortcode-error { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.8rem; color: #922810; background: #fef0ee; border: 1px solid #f0c0b8; border-radius: 3px; padding: 2px 8px; display: inline-block; }
+
+
+/* ── numbered sections and the indexes of tables and figures ── */
+.grammar-section .sec-num { color: var(--ink-light); font-weight: 400; margin-right: 0.6em; font-variant-numeric: tabular-nums; }
+.toc-intro { max-width: 720px; }
+.toc-intro .toc-lot { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border-lt); }
+.toc-intro .toc-lot h3 { font-size: 0.85rem; font-weight: 700; color: var(--ink-light); margin: 0 0 0.5rem; letter-spacing: 0.02em; }
+.toc-intro .toc-lot ol li { font-size: 0.95rem; margin-bottom: 0.2rem; }
