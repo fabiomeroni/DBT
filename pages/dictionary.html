@@ -841,7 +841,7 @@ function oneTextExample(entry, ex, uid, extra) {
 }
 
 function textExamplesHTML(entry, list, tag) {
-  list = list || dictExamples[entry.id] || [];
+  list = list || forActiveLang(entry, dictExamples[entry.id]);
   if (!list.length) return '';
   const safe = entry.id.replace(/[^\w-]/g, '_') + '-' + (tag || 's');
   const blocks = list.map((ex, i) => oneTextExample(entry, ex, `tx-${safe}-${i}`, i >= EX_VISIBLE)).join('');
@@ -931,15 +931,28 @@ const exKey = ex => ex.type === 'fieldnotes' ? `fieldnotes#${ex.index}#${ex.sent
 // The examples shown under a sense. If the author chose some for it, exactly those. Otherwise the attested ones: if the entry has
 // one sense only, all of them (they can only be about it); if it has several, only those whose word was glossed like this sense
 // (except the ones the author gave to another sense).
+// Under a headword language, only the examples in that language are shown: a text in another language, or a parallel sentence
+// (fieldnotes, papers) whose word in the headword language is not this entry's form, belongs to the other language's list
+function exInActiveLang(entry, ex, chosen) {
+  const code = LANG_CODE[activeLang];
+  if (ex.type === 'fieldnotes' || ex.type === 'papers') {
+    if (chosen) return true;                                   // the author picked this parallel sentence: it stays
+    const form = cleanForm(entry.langs[activeLang]), toks = (ex.tokens || {})[code] || [];
+    return !!form && (ex.match_cols || []).some(i => cleanForm(toks[i]) === form);
+  }
+  return ex.lang === code;
+}
+const forActiveLang = (entry, list, chosen) => (list || []).filter(ex => exInActiveLang(entry, ex, chosen));
+
 function examplesForSense(entry, sn) {
-  if (sn.exampleKeys && sn.exampleKeys.length) return (dictCited[entry.id + '|' + sn.ref] || { examples: [] }).examples;
+  if (sn.exampleKeys && sn.exampleKeys.length) return forActiveLang(entry, (dictCited[entry.id + '|' + sn.ref] || { examples: [] }).examples, true);
   const claimed = new Set(entry.senses.flatMap(s => s.exampleKeys || []));        // an example the author gave to a sense is that sense's
-  const all = (dictExamples[entry.id] || []).filter(ex => !claimed.has(exKey(ex)));
+  const all = forActiveLang(entry, dictExamples[entry.id]).filter(ex => !claimed.has(exKey(ex)));
   return entry.senses.length <= 1 ? all : all.filter(ex => exampleGlossIs(ex, senseTarget(sn)));
 }
 // For the author: attested examples of the entry that no sense shows
 function unassignedExamples(entry) {
-  const all = dictExamples[entry.id] || [];
+  const all = forActiveLang(entry, dictExamples[entry.id]);
   if (!all.length) return [];
   const shown = new Set();
   entry.senses.forEach(s => examplesForSense(entry, s).forEach(ex => shown.add(exKey(ex))));
