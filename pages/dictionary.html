@@ -22,7 +22,7 @@ body { overflow: hidden; }
 
 /* ── Sidebar ── */
 .dict-sidebar {
-  background: #faf6ef;
+  background: #f1f7fd;
   border-right: 1px solid var(--border);
   display: flex; flex-direction: column;
   height: 100%; overflow: hidden;
@@ -33,20 +33,20 @@ body { overflow: hidden; }
   flex-shrink: 0;
 }
 .sidebar-head-label {
-  font-family: 'Crimson Pro', serif;
-  font-size: 0.68rem; letter-spacing: 0.13em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif;
+  font-size: 0.68rem; letter-spacing: 0.02em;
   color: var(--ink-light); display: block; margin-bottom: 0.55rem;
 }
 .hw-lang-pills { display: flex; flex-wrap: wrap; gap: 4px; }
 .hw-lang-pill {
-  font-family: 'Crimson Pro', serif; font-variant: small-caps;
-  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em;
+  font-family: 'DejaVu Serif', serif; font-variant: small-caps;
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
   padding: 2px 9px 3px; border-radius: 3px;
   border: 1.5px solid transparent; cursor: pointer;
   color: white; opacity: 0.4;
   transition: opacity 0.15s, box-shadow 0.15s; line-height: 1.4;
 }
-.hw-lang-pill.active { opacity: 1; box-shadow: 0 0 0 2px #faf6ef, 0 0 0 3.5px currentColor; }
+.hw-lang-pill.active { opacity: 1; box-shadow: 0 0 0 2px #f1f7fd, 0 0 0 3.5px currentColor; }
 .hw-lang-pill:hover  { opacity: 0.8; }
 
 .sidebar-search {
@@ -54,28 +54,28 @@ body { overflow: hidden; }
   border-bottom: 1px solid var(--border); flex-shrink: 0;
 }
 .sidebar-search input {
-  width: 100%; font-family: 'EB Garamond', serif; font-size: 0.95rem;
+  width: 100%; font-family: 'DejaVu Serif', serif; font-size: 0.95rem;
   padding: 4px 8px; border: 1px solid var(--border); border-radius: 3px;
   background: white; color: var(--ink); outline: none;
   transition: border-color 0.15s; box-sizing: border-box;
 }
 .sidebar-search input:focus       { border-color: var(--gold); }
-.sidebar-search input::placeholder{ color: #c0b090; font-style: italic; }
+.sidebar-search input::placeholder{ color: #8fb0d0; font-style: italic; }
 
 .hw-index { overflow-y: auto; flex: 1; padding: 0.3rem 0 1rem; }
 .hw-index a {
-  display: block; font-family: 'EB Garamond', serif; font-size: 1.05rem;
+  display: block; font-family: 'DejaVu Serif', serif; font-size: 1.05rem;
   color: var(--ink-mid); text-decoration: none;
   padding: 1px 0.85rem 1px 1rem;
   border-left: 3px solid transparent;
   transition: background 0.1s, color 0.1s, border-color 0.1s;
   line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.hw-index a:hover  { background: #ede4d4; color: var(--ink); }
-.hw-index a.active { background: #e8d8b8; color: var(--ink); font-weight: 500; border-left-color: var(--gold); }
+.hw-index a:hover  { background: #d9e7f4; color: var(--ink); }
+.hw-index a.active { background: #c6ddf1; color: var(--ink); font-weight: 500; border-left-color: var(--gold); }
 .hw-letter-divider {
-  font-family: 'Crimson Pro', serif; font-size: 0.68rem;
-  letter-spacing: 0.13em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif; font-size: 0.68rem;
+  letter-spacing: 0.02em;
   color: var(--ink-light); padding: 0.55rem 0.85rem 0.15rem;
 }
 
@@ -85,16 +85,16 @@ body { overflow: hidden; }
 
 .result-bar {
   position: sticky; top: 0; z-index: 10;
-  background: #f0e8d8; border-bottom: 1px solid var(--border);
+  background: #dfecf8; border-bottom: 1px solid var(--border);
   padding: 0.38rem 3.5rem;
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--ink-light);
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink-light);
   display: flex; align-items: center; gap: 0.6rem;
 }
 .result-bar .rbar-lang { font-weight: 600; color: var(--ink-mid); }
 
 /* ── Loading / error ── */
 .dict-status {
-  font-family: 'Crimson Pro', serif; font-style: italic;
+  font-family: 'DejaVu Serif', serif; font-style: italic;
   font-size: 1.05rem; color: var(--ink-light);
   padding: 3rem 0 1rem;
 }
@@ -105,7 +105,7 @@ body { overflow: hidden; }
 ═══════════════════════════════════════════════════════════════ */
 .letter-section { padding-top: 2rem; scroll-margin-top: 0; }
 .letter-heading {
-  font-family: 'EB Garamond', serif; font-size: 1.9rem; font-weight: 500;
+  font-family: 'DejaVu Serif', serif; font-size: 1.9rem; font-weight: 500;
   color: var(--ink); display: inline-block;
   border-bottom: 2.5px solid var(--gold);
   padding-bottom: 0.1rem; margin-bottom: 0.6rem; min-width: 1.8rem;
@@ -116,7 +116,7 @@ body { overflow: hidden; }
   padding: 1.2rem 0 1.4rem; scroll-margin-top: 4px;
   transition: background 0.12s;
 }
-.entry:hover       { background: #fffdf7; }
+.entry:hover       { background: #f9fcfe; }
 .entry:last-child  { border-bottom: none; }
 
 .entry-header {
@@ -124,17 +124,17 @@ body { overflow: hidden; }
   gap: 0.45rem; margin-bottom: 0.5rem;
 }
 .entry-headword {
-  font-family: 'EB Garamond', serif; font-size: 2rem;
+  font-family: 'DejaVu Serif', serif; font-size: 2rem;
   font-weight: 500; letter-spacing: -0.01em; line-height: 1.1;
 }
 .entry-pos {
-  font-family: 'Crimson Pro', serif; font-style: italic;
+  font-family: 'DejaVu Serif', serif; font-style: italic;
   font-variant: small-caps; font-size: 0.88rem; color: var(--ink-light);
   border: 1px solid var(--border); border-radius: 2px; padding: 0 5px; line-height: 1.45;
 }
 .entry-domain {
-  font-family: 'Crimson Pro', serif; font-size: 0.73rem;
-  letter-spacing: 0.09em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif; font-size: 0.73rem;
+  letter-spacing: 0.02em;
   color: white; background: var(--gold); border-radius: 2px; padding: 1px 7px 2px;
 }
 
@@ -142,13 +142,13 @@ body { overflow: hidden; }
 .etym-badge { display: inline-flex; align-items: center; gap: 4px; }
 .etym-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  font-family: 'Crimson Pro', serif; font-size: 0.8rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.8rem;
   color: #4a2a6a; background: #f2eaf8; border: 1px solid #c8a8e0;
   border-radius: 3px; padding: 1px 8px 2px; text-decoration: none;
   transition: background 0.12s, color 0.12s; white-space: nowrap;
 }
 .etym-tag:hover { background: #4a2a6a; color: white; border-color: #4a2a6a; }
-.etym-tag .etym-pre  { font-size: 0.67rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+.etym-tag .etym-pre  { font-size: 0.67rem; letter-spacing: 0.02em; opacity: 0.6; }
 .etym-tag .etym-form { font-family: var(--font-ipa); font-size: 0.98rem; font-style: italic; }
 .etymograph-link {
   display: inline-flex; align-items: center; justify-content: center;
@@ -162,17 +162,17 @@ body { overflow: hidden; }
 
 
 /* Entry modal form */
-.em-label { font-family:'Crimson Pro',serif; font-size:0.8rem; color:var(--ink-light); align-self:center; }
+.em-label { font-family:'DejaVu Serif',serif; font-size:0.8rem; color:var(--ink-light); align-self:center; }
 /* Edit / Delete per-entry buttons */
 .entry-actions { display:none; gap:0.4rem; margin-top:0.4rem; }
 .entry-actions.visible { display:flex; }
 .entry-action-btn {
-  font-family:'Crimson Pro',serif; font-size:0.75rem;
+  font-family:'DejaVu Serif',serif; font-size:0.75rem;
   padding:2px 10px 3px; border-radius:3px; cursor:pointer;
   border:1px solid var(--border); background:white; color:var(--ink-mid);
   transition:background 0.12s, border-color 0.12s;
 }
-.entry-action-btn:hover { background:#f0e8d8; border-color:var(--gold); }
+.entry-action-btn:hover { background:#dfecf8; border-color:var(--gold); }
 .entry-action-btn.danger { border-color:#f0c0b0; color:#922810; }
 .entry-action-btn.danger:hover { background:#922810; color:white; }
 
@@ -193,11 +193,11 @@ body { overflow: hidden; }
   vertical-align: baseline;
 }
 .étiquette_lang a.lang-badge-link {
-  font-family: 'Crimson Pro', serif;
+  font-family: 'DejaVu Serif', serif;
   font-variant: small-caps;
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.02em;
   color: white;
   text-decoration: none;
   line-height: 1;
@@ -208,9 +208,9 @@ body { overflow: hidden; }
   position: absolute;
   left: 50%; transform: translateX(-50%);
   bottom: calc(100% + 5px);
-  background: #1c0f06;
-  color: #f0dfc0;
-  font-family: 'Crimson Pro', serif;
+  background: #16314d;
+  color: #e3f0fb;
+  font-family: 'DejaVu Serif', serif;
   font-size: 0.75rem;
   white-space: nowrap;
   padding: 3px 9px 4px;
@@ -225,7 +225,7 @@ body { overflow: hidden; }
 
 /* The form in the other language */
 .idiome_lang {
-  font-family: 'EB Garamond', serif;
+  font-family: 'DejaVu Serif', serif;
   font-size: 1.1rem;
   margin-right: 1.1rem;
   vertical-align: baseline;
@@ -233,50 +233,50 @@ body { overflow: hidden; }
 .idiome_lang.missing { color: #ccc; font-size: 0.95rem; }
 
 /* Gloss & notes */
-.entry-gloss  { font-family: 'Crimson Pro', serif; font-size: 1.08rem; color: var(--ink-mid); line-height: 1.72; margin-bottom: 0.5rem; }
+.entry-gloss  { font-family: 'DejaVu Serif', serif; font-size: 1.08rem; color: var(--ink-mid); line-height: 1.72; margin-bottom: 0.5rem; }
 .entry-gloss em { font-style: italic; }
-.entry-notes  { font-family: 'Crimson Pro', serif; font-size: 0.95rem; font-style: italic; color: var(--ink-light); line-height: 1.68; margin-bottom: 0.9rem; max-width: 68ch; }
+.entry-notes  { font-family: 'DejaVu Serif', serif; font-size: 0.95rem; font-style: italic; color: var(--ink-light); line-height: 1.68; margin-bottom: 0.9rem; max-width: 68ch; }
 
 /* Example block */
 .entry-example-block { margin-top: 0.2rem; }
-.example-source { font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--ink-light); margin-bottom: 4px; }
+.example-source { font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink-light); margin-bottom: 4px; }
 .example-source a { color: var(--ink-light); text-decoration: none; border-bottom: 1px solid var(--border-lt); }
 .example-source a:hover { color: var(--gold); border-bottom-color: var(--gold); }
-.example-wrap  { background: #faf6ef; border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; padding: 0.65rem 1.1rem 0.8rem; overflow-x: auto; display: inline-block; min-width: 240px; max-width: 100%; }
+.example-wrap  { background: #f1f7fd; border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; padding: 0.65rem 1.1rem 0.8rem; overflow-x: auto; display: inline-block; min-width: 240px; max-width: 100%; }
 .ex-table      { border-collapse: collapse; white-space: nowrap; }
-.ex-table .ex-abbr  { font-family: 'Crimson Pro', serif; font-variant: small-caps; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; padding: 2px 14px 2px 0; vertical-align: baseline; border: none; }
+.ex-table .ex-abbr  { font-family: 'DejaVu Serif', serif; font-variant: small-caps; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; padding: 2px 14px 2px 0; vertical-align: baseline; border: none; }
 .ex-table .ex-cell  { font-style: italic; padding: 2px 16px 2px 0; vertical-align: baseline; border: none; }
-.ex-table .ex-cell.ex-dash { font-family: 'EB Garamond', serif; font-size: 1.12rem; color: #ccc; }
-.ex-table .ex-cell.ex-own strong { font-family: 'EB Garamond', serif; font-size: 1.18rem; font-weight: 700; border-bottom: 2px solid currentColor; padding: 0 2px; }
-.ex-table .ex-cell a.lexlink { font-family: 'EB Garamond', serif; font-size: 1.12rem; color: var(--ink); text-decoration: none; border-bottom: 1.5px dotted var(--gold); border-radius: 2px; padding: 0 2px; transition: color 0.12s, border-color 0.12s, background 0.12s; }
-.ex-table .ex-cell a.lexlink:hover { color: #b84c10; border-bottom-color: #b84c10; background: #fff5e8; }
+.ex-table .ex-cell.ex-dash { font-family: 'DejaVu Serif', serif; font-size: 1.12rem; color: #ccc; }
+.ex-table .ex-cell.ex-own strong { font-family: 'DejaVu Serif', serif; font-size: 1.18rem; font-weight: 700; border-bottom: 2px solid currentColor; padding: 0 2px; }
+.ex-table .ex-cell a.lexlink { font-family: 'DejaVu Serif', serif; font-size: 1.12rem; color: var(--ink); text-decoration: none; border-bottom: 1.5px dotted var(--gold); border-radius: 2px; padding: 0 2px; transition: color 0.12s, border-color 0.12s, background 0.12s; }
+.ex-table .ex-cell a.lexlink:hover { color: #0f4175; border-bottom-color: #0f4175; background: #eef5fc; }
 .ex-table .ex-sep td    { border-top: 1px solid var(--border); padding: 0; height: 0; border-bottom: none; }
 .ex-table .ex-gloss-empty { border: none; padding: 5px 14px 3px 0; vertical-align: baseline; }
-.ex-table .ex-gloss { font-family: 'Source Code Pro', monospace; font-size: 0.64rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-light); padding: 5px 16px 3px 0; vertical-align: baseline; border: none; white-space: nowrap; }
-.ex-transl  { font-family: 'Crimson Pro', serif; font-style: normal; font-size: 1rem; color: var(--ink-mid); margin-top: 5px; }
+.ex-table .ex-gloss { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.64rem; letter-spacing: 0.04em; color: var(--ink-light); padding: 5px 16px 3px 0; vertical-align: baseline; border: none; white-space: nowrap; }
+.ex-transl  { font-family: 'DejaVu Serif', serif; font-style: normal; font-size: 1rem; color: var(--ink-mid); margin-top: 5px; }
 
 /* ── Example expand button ── */
 .ex-expand-btn {
-  font-family: 'Crimson Pro', serif; font-size: 0.78rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.78rem;
   color: var(--gold); background: none; border: none;
   cursor: pointer; padding: 4px 0 2px; display: block;
   transition: color 0.12s; letter-spacing: 0.04em;
 }
-.ex-expand-btn:hover { color: #b84c10; }
+.ex-expand-btn:hover { color: #0f4175; }
 
 
 /* Tooltip */
 #lex-tooltip { position: fixed; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.08s ease; max-width: 310px; }
 #lex-tooltip.visible { opacity: 1; }
-#lex-tooltip .tt-inner { background: #1c0f06; color: #f0dfc0; border-radius: 5px; padding: 9px 14px 10px; box-shadow: 0 4px 18px rgba(0,0,0,.38), 0 0 0 1px rgba(201,164,88,.25); font-family: 'Crimson Pro', serif; font-size: 0.9rem; line-height: 1.5; }
-#lex-tooltip .tt-hw  { font-family: 'EB Garamond', serif; font-size: 1.12rem; font-weight: 500; color: #fdeec8; margin-right: 6px; }
-#lex-tooltip .tt-pos { font-style: italic; font-size: 0.76rem; color: #c9a458; }
-#lex-tooltip .tt-gloss  { color: #e8d0a8; margin-top: 3px; font-size: 0.86rem; }
+#lex-tooltip .tt-inner { background: #16314d; color: #e3f0fb; border-radius: 5px; padding: 9px 14px 10px; box-shadow: 0 4px 18px rgba(0,0,0,.38), 0 0 0 1px rgba(127,178,224,.25); font-family: 'DejaVu Serif', serif; font-size: 0.9rem; line-height: 1.5; }
+#lex-tooltip .tt-hw  { font-family: 'DejaVu Serif', serif; font-size: 1.12rem; font-weight: 500; color: #e3f0fb; margin-right: 6px; }
+#lex-tooltip .tt-pos { font-style: italic; font-size: 0.76rem; color: #7fb2e0; }
+#lex-tooltip .tt-gloss  { color: #b5d2ec; margin-top: 3px; font-size: 0.86rem; }
 #lex-tooltip .tt-equivs { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
-#lex-tooltip .tt-eq { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; background: rgba(255,255,255,.09); border-radius: 2px; padding: 1px 5px; }
-#lex-tooltip .tt-eq b { color: #c9a458; font-weight: 500; }
+#lex-tooltip .tt-eq { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.7rem; background: rgba(255,255,255,.09); border-radius: 2px; padding: 1px 5px; }
+#lex-tooltip .tt-eq b { color: #7fb2e0; font-weight: 500; }
 #lex-tooltip .tt-eq.tt-eq-hl { background: rgba(255,255,255,.22); outline: 1px solid rgba(255,255,255,.18); }
-#lex-tooltip .tt-eq.tt-eq-hl b { color: #fdeec8; }
+#lex-tooltip .tt-eq.tt-eq-hl b { color: #e3f0fb; }
 
 
 
@@ -284,9 +284,9 @@ body { overflow: hidden; }
 .ex-table tr.ex-other { display: none; }
 .ex-table.ex-expanded tr.ex-other { display: table-row; }
 .ex-table .ex-gloss.txt { text-transform: none; font-size: 0.72rem; letter-spacing: 0.02em; }
-.ex-more-btn { font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: var(--gold);
+.ex-more-btn { font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: var(--gold);
   background: none; border: none; cursor: pointer; padding: 6px 0 0; }
-.ex-more-btn:hover { color: #b84c10; }
+.ex-more-btn:hover { color: #0f4175; }
 
 
 
@@ -295,7 +295,7 @@ body { overflow: hidden; }
 .ipa-badge {
   display: inline-flex; align-items: center; justify-content: center;
   width: 15px; height: 15px; min-width: 15px; border-radius: 50%;
-  background: #1c0f06; color: white; font-size: 0.62rem; font-weight: 700; line-height: 1;
+  background: #16314d; color: white; font-size: 0.62rem; font-weight: 700; line-height: 1;
   user-select: none; position: relative; margin-left: 5px; vertical-align: middle; cursor: default;
 }
 .ipa-badge.confirmed { background: #267040; }
@@ -303,72 +303,71 @@ body { overflow: hidden; }
 .ipa-badge.can-click:hover { transform: scale(1.12); }
 .ipa-badge::after {
   content: attr(data-tooltip); position: absolute; left: 130%; top: 50%; transform: translateY(-50%);
-  background: #1c0f06; color: #f0dfc0; font-family: 'Crimson Pro', serif; font-size: 0.78rem; font-weight: 400;
+  background: #16314d; color: #e3f0fb; font-family: 'DejaVu Serif', serif; font-size: 0.78rem; font-weight: 400;
   white-space: normal; width: max-content; max-width: min(280px, 72vw); line-height: 1.3; padding: 4px 10px 5px; border-radius: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.35);
   pointer-events: none; opacity: 0; transition: opacity 0.12s; z-index: 200; letter-spacing: 0;
 }
 .ipa-badge:hover::after { opacity: 1; }
 /* editor: orthography + IPA side by side */
 .em-lang-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.35rem 0.8rem; margin-bottom: 0.9rem; align-items: center; }
-.em-lang-grid .em-colhead { font-family: 'Crimson Pro', serif; font-size: 0.68rem; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--ink-light); }
+.em-lang-grid .em-colhead { font-family: 'DejaVu Serif', serif; font-size: 0.68rem; letter-spacing: 0.02em; color: var(--ink-light); }
 .em-ipa { font-family: var(--font-ipa); }
 .em-input[data-f="ipa"], #st-try-ipa-in, #st-try-ipa, .ipa-from { font-family: var(--font-ipa); }
 .em-ipa.auto { color: #8a6a3a; font-style: italic; }
 
 
 /* ── Homonyms and senses ── */
-sup.hom-num { font-family: 'Crimson Pro', serif; font-size: 0.55em; font-weight: 600; margin-left: 1px;
+sup.hom-num { font-family: 'DejaVu Serif', serif; font-size: 0.55em; font-weight: 600; margin-left: 1px;
   color: var(--ink-light); vertical-align: super; letter-spacing: 0; }
 .hw-index a sup.hom-num { font-size: 0.7em; }
 .senses { margin-top: 0.3rem; }
 .sense { position: relative; padding: 0.55rem 0 0.35rem 2rem; border-top: 1px dotted var(--border); }
 .sense:first-child { border-top: none; }
 .sense-head { display: flex; align-items: baseline; gap: 0.6rem; }
-.sense-n { position: absolute; left: 0; top: 0.55rem; font-family: 'EB Garamond', serif; font-weight: 600;
+.sense-n { position: absolute; left: 0; top: 0.55rem; font-family: 'DejaVu Serif', serif; font-weight: 600;
   font-size: 1.05rem; color: var(--gold); min-width: 1.4rem; }
-.sense-gloss { font-family: 'Source Code Pro', monospace; font-size: 0.7rem; letter-spacing: 0.04em;
-  color: var(--ink-light); background: #f0e8d8; border-radius: 2px; padding: 1px 7px 2px; }
+.sense-gloss { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.7rem; letter-spacing: 0.04em;
+  color: var(--ink-light); background: #dfecf8; border-radius: 2px; padding: 1px 7px 2px; }
 .sense .entry-gloss { margin-top: 0.2rem; }
 
 /* Sense cards in the entry editor */
 .em-senses-head { display: flex; align-items: center; justify-content: space-between; margin: 0.2rem 0 0.4rem;
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem; letter-spacing: 0.06em; color: var(--ink-light); }
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem; letter-spacing: 0.02em; color: var(--ink-light); }
 .em-sense { border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0;
-  background: #fffdf8; padding: 0.5rem 0.8rem 0.7rem; margin-bottom: 0.6rem; }
+  background: #f8fbfe; padding: 0.5rem 0.8rem 0.7rem; margin-bottom: 0.6rem; }
 .em-sense-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem;
-  font-family: 'EB Garamond', serif; font-size: 1rem; color: var(--ink); }
+  font-family: 'DejaVu Serif', serif; font-size: 1rem; color: var(--ink); }
 .em-sense-btns button { font-size: 0.7rem; color: var(--ink-light); background: none; border: 1px solid var(--border);
   border-radius: 3px; padding: 0 6px 1px; margin-left: 3px; cursor: pointer; }
 .em-sense-btns button:hover { color: var(--gold); border-color: var(--gold); }
 .em-sense-btns button.del:hover { color: #922810; border-color: #922810; }
-.em-sense label { display: block; font-family: 'Crimson Pro', serif; font-size: 0.78rem; color: var(--ink-light); margin: 0.35rem 0 0.1rem; }
-.em-hint { grid-column: 1 / -1; font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: #8a5f18;
+.em-sense label { display: block; font-family: 'DejaVu Serif', serif; font-size: 0.78rem; color: var(--ink-light); margin: 0.35rem 0 0.1rem; }
+.em-hint { grid-column: 1 / -1; font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: #1d5c9a;
   background: #f7efdc; border-radius: 3px; padding: 3px 8px 4px; display: none; }
 .em-hint.visible { display: block; }
 
 /* ── Cognates, senses for one language, and the language ticks of the editor ── */
-.entry-hidden-forms { display: none; font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: var(--ink-light); margin: 0.1rem 0 0.4rem;
+.entry-hidden-forms { display: none; font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: var(--ink-light); margin: 0.1rem 0 0.4rem;
   padding: 0.15rem 0.5rem; border-left: 2px dashed var(--border); }
 .entry-hidden-forms.visible { display: block; }
 .entry-hidden-forms .hf-set { background: none; border: none; color: var(--gold); cursor: pointer; font: inherit; text-decoration: underline; padding: 0 0 0 0.4rem; }
-.em-etym-grid label { font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: var(--ink-light); margin: 0; }
+.em-etym-grid label { font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: var(--ink-light); margin: 0; }
 .sidebar-mode { padding: 0.65rem 0.85rem 0.7rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .sidebar-mode .sidebar-head-label { margin-bottom: 0.35rem; }
 .mode-switch { display: flex; margin-top: 0.15rem; border: 1px solid var(--gold); border-radius: 3px; overflow: hidden; }
 .mode-switch button { flex: 1; background: transparent; color: var(--ink-light); border: none; padding: 0.28rem 0.4rem; cursor: pointer;
-  font-family: 'Crimson Pro', serif; font-size: 0.82rem; letter-spacing: 0.04em; }
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem; letter-spacing: 0.04em; }
 .mode-switch button + button { border-left: 1px solid var(--gold); }
-.mode-switch button.active { background: #e8c887; color: #1c0f06; font-weight: 700; }
+.mode-switch button.active { background: #a9cdee; color: #16314d; font-weight: 700; }
 .sense-group { padding: 0.55rem 0 0.7rem; border-bottom: 1px solid var(--border-lt); }
-.sg-label { font-family: 'EB Garamond', serif; font-size: 1.45rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
+.sg-label { font-family: 'DejaVu Serif', serif; font-size: 1.45rem; font-weight: 500; color: var(--ink); line-height: 1.2; }
 .sg-item { margin: 0.55rem 0 0.9rem 0.15rem; padding-left: 0.8rem; border-left: 2px solid var(--border); }
 .sg-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.1rem 0.45rem; }
-.sg-hw { font-family: 'EB Garamond', serif; font-size: 1.45rem; font-weight: 500; text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }
+.sg-hw { font-family: 'DejaVu Serif', serif; font-size: 1.45rem; font-weight: 500; text-decoration: none; border-bottom: 1px dotted currentColor; cursor: pointer; }
 .em-sub { font-weight: 400; color: var(--ink-light); font-size: 0.75rem; }
-.em-code { width: 100%; box-sizing: border-box; height: 3.3rem; resize: vertical; font-family: 'Source Code Pro', monospace; font-size: 0.8rem; }
+.em-code { width: 100%; box-sizing: border-box; height: 3.3rem; resize: vertical; font-family: 'DejaVu Sans Mono', monospace; font-size: 0.8rem; }
 .em-attested { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.25rem 0 0.2rem; }
-.em-attested .lbl { font-family: 'Crimson Pro', serif; font-size: 0.78rem; color: var(--ink-light); }
+.em-attested .lbl { font-family: 'DejaVu Serif', serif; font-size: 0.78rem; color: var(--ink-light); }
 .em-rel-hit { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; padding: 2px 0; }
 .em-rel-hit > span { flex: 1 1 12rem; }
 .em-rel-hit button { background: #fff; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; font-size: 0.78rem; padding: 0.05rem 0.4rem; }
@@ -376,42 +375,42 @@ sup.hom-num { font-family: 'Crimson Pro', serif; font-size: 0.55em; font-weight:
 .em-corpus { display: block; border: 1px dashed var(--border); border-radius: 4px; padding: 0.3rem 0.5rem; }
 .em-corpus-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .em-corpus-list { max-height: 11rem; overflow-y: auto; margin-top: 0.25rem; }
-.em-corpus-row { display: flex; gap: 0.4rem; align-items: flex-start; padding: 0.2rem 0; border-top: 1px solid var(--border-lt); font-family: 'Crimson Pro', serif; font-size: 0.9rem; }
+.em-corpus-row { display: flex; gap: 0.4rem; align-items: flex-start; padding: 0.2rem 0; border-top: 1px solid var(--border-lt); font-family: 'DejaVu Serif', serif; font-size: 0.9rem; }
 .em-corpus-row.other { opacity: 0.6; }
 .em-corpus-row.done { opacity: 0.55; }
 .em-corpus-txt { display: flex; flex-direction: column; }
-.em-corpus-lang { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 0.3rem; }
+.em-corpus-lang { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.02em; margin-right: 0.3rem; }
 .em-corpus-tr { color: var(--ink-light); }
 .em-corpus-src { font-size: 0.75rem; color: var(--ink-light); }
-.em-ex-add { background: #fff; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; padding: 0.1rem 0.45rem; font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: var(--ink); }
-.em-ex-add:hover:not(:disabled) { border-color: var(--gold); background: #faf1dc; }
+.em-ex-add { background: #fff; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; padding: 0.1rem 0.45rem; font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: var(--ink); }
+.em-ex-add:hover:not(:disabled) { border-color: var(--gold); background: #e2eefa; }
 .em-ex-add:disabled { opacity: 0.45; cursor: default; }
 .em-hw-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.6rem; }
 .em-hw-row select { width: auto; }
-.em-hw-label, .em-cog-head { font-family: 'Crimson Pro', serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; color: var(--ink-light); }
-.em-cog { margin: -0.3rem 0 0.9rem; padding: 0.45rem 0.7rem; background: #faf6ef; border: 1px solid var(--border); border-radius: 3px; }
+.em-hw-label, .em-cog-head { font-family: 'DejaVu Serif', serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; color: var(--ink-light); }
+.em-cog { margin: -0.3rem 0 0.9rem; padding: 0.45rem 0.7rem; background: #f1f7fd; border: 1px solid var(--border); border-radius: 3px; }
 .em-cog-sub { font-weight: 400; letter-spacing: 0; }
 .em-cog .em-langs { margin: 0.25rem 0 0; }
-.em-others { font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--ink-light); margin: 0 0 0.9rem; }
+.em-others { font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink-light); margin: 0 0 0.9rem; }
 .em-lang-row { display: contents; }
-.cog-label { font-family: 'Crimson Pro', serif; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+.cog-label { font-family: 'DejaVu Serif', serif; font-size: 0.68rem; letter-spacing: 0.02em;
   color: var(--ink-light); margin-right: 0.55rem; }
 .entry-cognates { margin-bottom: 0.3rem; }
 .em-etym-card { border-left: 3px solid var(--border); padding: 0.1rem 0 0.3rem 0.6rem; margin-bottom: 0.5rem; position: relative; }
 .em-etym-card .st-del { position: absolute; right: 0; top: 0; background: none; border: none; color: #c06060; cursor: pointer; font-size: 0.78rem; }
 .etym-chain { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0; margin-bottom: 0.45rem; }
-.etym-arrow { margin: 0 0.45rem; color: var(--ink-light); font-family: 'Source Code Pro', monospace; font-size: 0.85rem; }
+.etym-arrow { margin: 0 0.45rem; color: var(--ink-light); font-family: 'DejaVu Sans Mono', monospace; font-size: 0.85rem; }
 .no-sense { color: var(--ink-light); font-style: italic; font-size: 0.95rem; }
 .em-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.8rem; margin: 0.45rem 0 0.1rem; }
-.em-langs .lbl { font-family: 'Crimson Pro', serif; font-size: 0.78rem; color: var(--ink-light); }
+.em-langs .lbl { font-family: 'DejaVu Serif', serif; font-size: 0.78rem; color: var(--ink-light); }
 .em-sense .em-lang-tick { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .em-etym-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 0.3rem 0.8rem; align-items: center; }
 .em-etym-grid label { margin: 0; }
 
 /* ── Proposed (ghost) dictionary entries ── */
 .proposed-section-hdr {
-  font-family: 'Crimson Pro', serif;
-  font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase;
+  font-family: 'DejaVu Serif', serif;
+  font-size: 0.72rem; letter-spacing: 0.02em;
   color: var(--ink-light); padding: 1.6rem 0 0.4rem;
   border-bottom: 1px dashed var(--border); margin-bottom: 0.8rem;
 }
@@ -421,26 +420,26 @@ sup.hom-num { font-family: 'Crimson Pro', serif; font-size: 0.55em; font-weight:
 }
 .entry.proposed:hover { opacity: 0.85; }
 .proposed-badge {
-  font-family: 'Source Code Pro', monospace; font-size: 0.65rem;
-  letter-spacing: 0.09em; text-transform: uppercase;
-  background: #f5f0e8; border: 1px dashed var(--gold);
+  font-family: 'DejaVu Sans Mono', monospace; font-size: 0.65rem;
+  letter-spacing: 0.02em;
+  background: #edf4fb; border: 1px dashed var(--gold);
   border-radius: 3px; padding: 1px 7px 2px; color: var(--gold);
   vertical-align: middle; margin-right: 6px;
 }
 .proposed-actions { margin-top: 0.6rem; display: flex; gap: 0.5rem; }
 .proposed-btn {
-  font-family: 'Crimson Pro', serif; font-size: 0.8rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.8rem;
   padding: 2px 12px 3px; border-radius: 3px; cursor: pointer;
   border: 1px solid var(--border); background: white; color: var(--ink-mid);
   transition: background 0.12s, border-color 0.12s;
 }
-.proposed-btn:hover { background: #f0e8d8; border-color: var(--gold); }
+.proposed-btn:hover { background: #dfecf8; border-color: var(--gold); }
 .proposed-btn.add { border-color: #267040; color: #267040; }
 .proposed-btn.add:hover { background: #267040; color: white; }
 .proposed-btn.dismiss { border-color: #c06060; color: #c06060; }
 .proposed-btn.dismiss:hover { background: #c06060; color: white; }
 .proposed-example {
-  font-family: 'Crimson Pro', serif; font-size: 0.88rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.88rem;
   font-style: italic; color: var(--ink-light);
   margin-top: 0.3rem; line-height: 1.5;
 }
@@ -494,7 +493,7 @@ sup.hom-num { font-family: 'Crimson Pro', serif; font-size: 0.55em; font-weight:
   </aside>
 
   <main class="dict-main" id="dict-main">
-    <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.5rem;padding:0.25rem 3.5rem 0;background:#f0e8d8;border-bottom:1px solid var(--border);">
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:0.5rem;padding:0.25rem 3.5rem 0;background:#dfecf8;border-bottom:1px solid var(--border);">
       <button class="edit-tab" id="ortho-btn" title="Convert forms written in IPA to the orthography">🔤 IPA → orthography</button>
       <button class="edit-tab" id="add-entry-btn" title="Add a new dictionary entry">＋ Add entry</button>
       <button class="edit-tab" id="dict-edit-tab" title="Upload new dictionary XML">⬆ Upload XML</button>
@@ -515,6 +514,7 @@ sup.hom-num { font-family: 'Crimson Pro', serif; font-size: 0.55em; font-weight:
 <script src="auth.js"></script>
 <script src="settings.js"></script>
 <script src="display.js"></script>
+<script src="leipzig.js"></script>
 <script>
 'use strict';
 
@@ -815,7 +815,7 @@ function oneTextExample(entry, ex, uid, extra) {
 
   const sep   = '<td></td>'.repeat(nCols + 1);
   const gloss = Array.from({ length: nCols }, (_, i) =>
-    `<td class="ex-gloss txt">${escHTML((ex.glosses || [])[i] || '')}</td>`).join('');
+    `<td class="ex-gloss txt">${window.dbtGlossHTML((ex.glosses || [])[i] || '')}</td>`).join('');
 
   const anchor = '#' + encodeURIComponent(ex.sentence_id);
   const href = isFN
@@ -1259,7 +1259,7 @@ function bindTooltip() {
     // Use the hovered word's own language for the headword display,
     // falling back to activeLang for non-example lexlinks (no data-lang)
     const hoverLang  = a.dataset.lang || activeLang;
-    const hoverColor = COLORS[hoverLang] || '#fdeec8';
+    const hoverColor = COLORS[hoverLang] || '#e3f0fb';
     ttHw.textContent  = entry.langs[hoverLang] || entry.hw;
     ttHw.style.color  = hoverColor;
     ttPos.textContent = '  ' + entry.pos;
@@ -1897,7 +1897,7 @@ function buildLangRows() {
   if (grid.dataset.built) return;
   grid.dataset.built = '1';
   grid.insertAdjacentHTML('beforeend', DBT.langs.map(l => `<div class="em-lang-row" data-lang="${escHTML(l.name)}">
-      <label style="font-family:'Crimson Pro',serif;font-size:0.8rem;font-weight:600;color:var(--c-${l.code});">${escHTML(l.name)}</label>
+      <label style="font-family:'DejaVu Serif',serif;font-size:0.8rem;font-weight:600;color:var(--c-${l.code});">${escHTML(l.name)}</label>
       <input id="ef-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" placeholder="orthography" spellcheck="false">
       <input id="ef-ipa-${l.code}" class="em-input em-ipa" style="border-bottom-color:var(--c-${l.code});" placeholder="IPA" spellcheck="false" title="Phonetic form, shown as [ ] next to the headword"></div>`).join(''));
 }
@@ -2058,11 +2058,11 @@ async function openOrthoPreview() {
       d.changes.map(c => {
         const lang = CODE2LANG[c.lang], col = COLORS[lang] || '#888';
         return `<tr style="border-bottom:1px solid var(--border-lt);">
-          <td style="padding:2px 8px 2px 0;font-family:'Source Code Pro',monospace;font-size:0.72rem;color:var(--ink-light);">${escHTML(c.id)}</td>
+          <td style="padding:2px 8px 2px 0;font-family:'DejaVu Sans Mono',monospace;font-size:0.72rem;color:var(--ink-light);">${escHTML(c.id)}</td>
           <td style="padding:2px 8px 2px 0;color:${col};font-weight:600;font-variant:small-caps;">${ABBRS[lang]}</td>
           <td class="ipa-from" style="padding:2px 6px 2px 0;color:var(--ink-light);">${escHTML(c.from)}</td>
           <td style="padding:2px 6px;color:var(--ink-light);">→</td>
-          <td style="padding:2px 0;font-family:'EB Garamond',serif;font-size:1.05rem;color:${col};">${escHTML(c.to)}</td></tr>`;
+          <td style="padding:2px 0;font-family:'DejaVu Serif',serif;font-size:1.05rem;color:${col};">${escHTML(c.to)}</td></tr>`;
       }).join('') + '</table>';
     apply.style.display = '';
   } catch (e) {
@@ -2183,7 +2183,7 @@ init();
     <div id="em-senses"></div>
 
     <details id="em-etym-box" style="margin-bottom:0.9rem;">
-      <summary style="font-family:'Crimson Pro',serif;font-size:0.82rem;color:var(--ink-light);
+      <summary style="font-family:'DejaVu Serif',serif;font-size:0.82rem;color:var(--ink-light);
                       cursor:pointer;letter-spacing:0.05em;">Etymology of the headword and its cognates (optional)</summary>
       <div id="em-etym-list" style="margin-top:0.5rem;"></div>
       <button type="button" class="fn-col-add" id="em-etym-add" style="margin-top:0.3rem;">＋ Add an etymon (another stage of the chain)</button>
