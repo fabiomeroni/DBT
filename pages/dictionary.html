@@ -1064,6 +1064,10 @@ function senseItemHTML(entry, sn) {
       <span class="entry-pos">${entry.pos}</span>
       <span class="entry-domain">${entry.domain}</span>
     </div>
+    <div class="entry-actions${isLoggedIn ? ' visible' : ''}">
+      <button class="entry-action-btn" onclick="openEditEntry('${entry.id}')">✏ Edit</button>
+      <button class="entry-action-btn danger" onclick="deleteEntry('${entry.id}')">🗑 Delete</button>
+    </div>
     <div class="entry-gloss">${glos(xref(sn.definition))}</div>
     ${eb.html}
     <div class="entry-notes">${glos(xref(sn.notes))}</div>
