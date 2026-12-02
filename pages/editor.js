@@ -104,7 +104,7 @@ function mdEditorHTML(id, o) {
       </div>
       <div class="ed-pane" data-pane="text">
       <div class="editor-toolbar">
-        <span style="font-family:'Crimson Pro',serif;font-size:0.75rem;
+        <span style="font-family:'DejaVu Serif',serif;font-size:0.75rem;
                      letter-spacing:0.08em;text-transform:uppercase;
                      color:var(--ink-light);margin-right:0.3rem;">Insert</span>
         <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','bold')"
