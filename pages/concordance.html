@@ -8,23 +8,23 @@
 <script src="/colors.js"></script>
 <link rel="stylesheet" href="style.css">
 <style>
-.texts-tabs { display: flex; align-items: stretch; background: var(--nav-bg); border-bottom: 2px solid #3a2010; padding: 0 2rem; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.texts-tabs { display: flex; align-items: stretch; background: var(--nav-bg); border-bottom: 2px solid #2b4d72; padding: 0 2rem; gap: 0; overflow-x: auto; scrollbar-width: none; }
 .texts-tabs::-webkit-scrollbar { display: none; }
-.tab-btn { font-family: 'Crimson Pro', serif; font-size: 1rem; font-weight: 500; color: rgba(240,223,192,0.5); text-decoration: none; display: flex; align-items: center; line-height: normal;
+.tab-btn { font-family: 'DejaVu Serif', serif; font-size: 1rem; font-weight: 500; color: rgba(240,223,192,0.5); text-decoration: none; display: flex; align-items: center; line-height: normal;
   border-bottom: 3px solid transparent; padding: 0.85rem 1.6rem 0.7rem; margin-bottom: -2px; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
-.tab-btn:hover { color: #c9a458; }
-.tab-btn.active { color: #f0dfc0; border-bottom-color: var(--gold); }
+.tab-btn:hover { color: #7fb2e0; }
+.tab-btn.active { color: #e3f0fb; border-bottom-color: var(--gold); }
 
 .cc-main { padding: 1.6rem 4rem 5rem; max-width: 1240px; margin: 0 auto; }
-.cc-main h1 { font-family: 'EB Garamond', serif; font-size: 2rem; font-weight: 500; margin: 0 0 0.2rem; color: var(--ink); }
+.cc-main h1 { font-family: 'DejaVu Serif', serif; font-size: 2rem; font-weight: 500; margin: 0 0 0.2rem; color: var(--ink); }
 .cc-corpus { color: var(--ink-light); font-size: 0.92rem; margin: 0 0 1rem; }
-.cc-form { background: #faf6ef; border: 1px solid var(--border); border-radius: 4px; padding: 0.9rem 1.1rem 0.7rem; }
+.cc-form { background: #f1f7fd; border: 1px solid var(--border); border-radius: 4px; padding: 0.9rem 1.1rem 0.7rem; }
 .cc-row { display: flex; gap: 0.6rem; }
 .cc-row input[type=search] { flex: 1; min-width: 0; font: inherit; font-size: 1.25rem; padding: 0.4rem 0.7rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; color: var(--ink); }
-.cc-btn { font-family: 'Crimson Pro', serif; font-size: 1rem; font-weight: 600; background: #efe4cd; color: var(--ink); border: 1px solid var(--border); border-radius: 3px; padding: 0.35rem 1.1rem; cursor: pointer; white-space: nowrap; }
-.cc-btn:hover { background: #e8d8b8; border-color: var(--gold); }
-.cc-btn.primary { background: #8a5f18; border-color: #8a5f18; color: #fff; }
-.cc-btn.primary:hover { background: #a2721f; }
+.cc-btn { font-family: 'DejaVu Serif', serif; font-size: 1rem; font-weight: 600; background: #d6e6f5; color: var(--ink); border: 1px solid var(--border); border-radius: 3px; padding: 0.35rem 1.1rem; cursor: pointer; white-space: nowrap; }
+.cc-btn:hover { background: #c6ddf1; border-color: var(--gold); }
+.cc-btn.primary { background: #1d5c9a; border-color: #1d5c9a; color: #fff; }
+.cc-btn.primary:hover { background: #2a6aa8; }
 .cc-opts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; align-items: center; margin-top: 0.7rem; font-size: 0.92rem; color: var(--ink-light); }
 .cc-opts label { display: inline-flex; align-items: center; gap: 0.35rem; }
 .cc-opts select, .cc-opts input[type=number] { font: inherit; font-size: 0.92rem; padding: 0.2rem 0.4rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; color: var(--ink); }
@@ -39,34 +39,34 @@
 .cc-tools select { font: inherit; font-size: 0.9rem; padding: 0.15rem 0.35rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; }
 
 .cc-hit { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) auto minmax(0, 1fr) 13rem; column-gap: 0.7rem; align-items: baseline;
-  padding: 0.38rem 0.3rem 0.1rem; border-top: 1px solid var(--border-lt); font-family: 'EB Garamond', serif; font-size: 1.14rem; line-height: 1.45; }
-.cc-hit:hover { background: #fbf6ea; }
-.cc-lang { font-family: 'Crimson Pro', serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; text-align: center; border-radius: 3px; padding: 0.05rem 0.25rem; align-self: center; }
-.cc-left { text-align: right; color: #4a3520; overflow-wrap: anywhere; }
-.cc-right { text-align: left; color: #4a3520; overflow-wrap: anywhere; }
-.cc-match { background: #f4dfa4; color: #1c0f06; font-weight: 600; border-radius: 2px; padding: 0 0.12rem; white-space: pre-wrap; }
+  padding: 0.38rem 0.3rem 0.1rem; border-top: 1px solid var(--border-lt); font-family: 'DejaVu Serif', serif; font-size: 1.14rem; line-height: 1.45; }
+.cc-hit:hover { background: #eff6fc; }
+.cc-lang { font-family: 'DejaVu Serif', serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; text-align: center; border-radius: 3px; padding: 0.05rem 0.25rem; align-self: center; }
+.cc-left { text-align: right; color: #2a4766; overflow-wrap: anywhere; }
+.cc-right { text-align: left; color: #2a4766; overflow-wrap: anywhere; }
+.cc-match { background: #f4dfa4; color: #16314d; font-weight: 600; border-radius: 2px; padding: 0 0.12rem; white-space: pre-wrap; }
 .cc-hit .adj-l { padding-right: 0; margin-right: -0.7rem; }
 .cc-hit .adj-r { padding-left: 0; margin-left: -0.7rem; }
-.cc-src { font-family: 'Crimson Pro', serif; font-size: 0.8rem; color: var(--ink-light); text-align: right; overflow-wrap: anywhere; }
+.cc-src { font-family: 'DejaVu Serif', serif; font-size: 0.8rem; color: var(--ink-light); text-align: right; overflow-wrap: anywhere; }
 .cc-src a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted var(--gold); }
-.cc-transl { grid-column: 2 / -1; font-family: 'Crimson Pro', serif; font-size: 0.92rem; color: var(--ink-light); font-style: italic; padding: 0 0 0.25rem; overflow-wrap: anywhere; }
-.cc-transl .cc-form { font-style: normal; color: #4a3520; font-family: 'EB Garamond', serif; margin-right: 0.5rem; }
-.cc-transl .cc-gloss { font-style: normal; font-family: 'Source Code Pro', monospace; font-size: 0.74rem; background: #efe6d3; border-radius: 2px; padding: 0 0.3rem; margin-left: 0.5rem; }
+.cc-transl { grid-column: 2 / -1; font-family: 'DejaVu Serif', serif; font-size: 0.92rem; color: var(--ink-light); font-style: italic; padding: 0 0 0.25rem; overflow-wrap: anywhere; }
+.cc-transl .cc-form { font-style: normal; color: #2a4766; font-family: 'DejaVu Serif', serif; margin-right: 0.5rem; }
+.cc-transl .cc-gloss { font-style: normal; font-family: 'DejaVu Sans Mono', monospace; font-size: 0.74rem; background: #dae8f5; border-radius: 2px; padding: 0 0.3rem; margin-left: 0.5rem; }
 .cc-views { display: flex; gap: 0; margin: 1rem 0 0; border-bottom: 2px solid var(--border-lt); }
-.cc-view { font-family: 'Crimson Pro', serif; font-size: 1rem; font-weight: 600; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px;
+.cc-view { font-family: 'DejaVu Serif', serif; font-size: 1rem; font-weight: 600; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px;
   padding: 0.4rem 1.1rem; color: var(--ink-light); cursor: pointer; }
 .cc-view:hover { color: var(--gold); }
 .cc-view.active { color: var(--ink); border-bottom-color: var(--gold); }
 body[data-view="kwic"] .cc-ng-only, body[data-view="ngrams"] .cc-kwic-only { display: none !important; }
 .cc-ng { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem 5rem minmax(0, 14rem) 9rem; column-gap: 0.8rem; align-items: baseline; padding: 0.35rem 0.3rem;
-  border-top: 1px solid var(--border-lt); font-family: 'EB Garamond', serif; font-size: 1.14rem; line-height: 1.45; }
-.cc-ng.head { font-family: 'Crimson Pro', serif; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-light); border-top: none; padding-bottom: 0.15rem; }
-.cc-ng:not(.head):hover { background: #fbf6ea; }
+  border-top: 1px solid var(--border-lt); font-family: 'DejaVu Serif', serif; font-size: 1.14rem; line-height: 1.45; }
+.cc-ng.head { font-family: 'DejaVu Serif', serif; font-size: 0.68rem; letter-spacing: 0.02em; color: var(--ink-light); border-top: none; padding-bottom: 0.15rem; }
+.cc-ng:not(.head):hover { background: #eff6fc; }
 .cc-ng .n-gram { overflow-wrap: anywhere; }
-.cc-ng .n-count, .cc-ng .n-sent { text-align: right; font-variant-numeric: tabular-nums; font-family: 'Crimson Pro', serif; font-size: 1rem; }
+.cc-ng .n-count, .cc-ng .n-sent { text-align: right; font-variant-numeric: tabular-nums; font-family: 'DejaVu Serif', serif; font-size: 1rem; }
 .cc-ng .n-count { font-weight: 700; color: var(--ink); background: linear-gradient(90deg, transparent calc(100% - var(--w, 0%)), #f1e3bd var(--w, 0%)) no-repeat; padding-right: 0.15rem; }
-.cc-ng .n-lang { font-family: 'Crimson Pro', serif; font-size: 0.82rem; color: var(--ink-light); }
-.cc-ng .n-act { text-align: right; font-family: 'Crimson Pro', serif; font-size: 0.82rem; white-space: nowrap; }
+.cc-ng .n-lang { font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink-light); }
+.cc-ng .n-act { text-align: right; font-family: 'DejaVu Serif', serif; font-size: 0.82rem; white-space: nowrap; }
 .cc-ng .n-act a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted var(--gold); margin-left: 0.5rem; }
 .cc-empty { color: var(--ink-light); font-style: italic; padding: 1rem 0; }
 
@@ -183,6 +183,7 @@ body[data-view="kwic"] .cc-ng-only, body[data-view="ngrams"] .cc-kwic-only { dis
 <script src="auth.js"></script>
 <script src="settings.js"></script>
 <script src="display.js"></script>
+<script src="leipzig.js"></script>
 <script>
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const $ = id => document.getElementById(id);
@@ -309,7 +310,7 @@ function render() {
     const second = scope === 'forms'
       ? (h.translation ? `‘${esc(h.translation)}’` : '')
       : `<span class="cc-form">${esc(h.sentence)}</span>${h.translation && scope !== 'translation' ? '‘' + esc(h.translation) + '’' : ''}`;
-    const gloss = scope === 'forms' && h.gloss ? `<span class="cc-gloss">${esc(h.gloss)}</span>` : '';
+    const gloss = scope === 'forms' && h.gloss ? `<span class="cc-gloss">${window.dbtGlossHTML(h.gloss)}</span>` : '';
     return `<div class="cc-hit">
       <span class="cc-lang" style="background:${colorOf(h.lang)};" title="${esc(nameOf(h.lang))}">${esc(abbrOf(h.lang))}</span>
       <span class="cc-left${h.leftAdj ? ' adj-l' : ''}">${h.leftCut ? '… ' : ''}${esc(h.left)}</span>${h.leftAdj ? '' : ' '}<mark class="cc-match" title="${esc(tip)}">${esc(h.match)}</mark>${h.rightAdj ? '' : ' '}<span class="cc-right${h.rightAdj ? ' adj-r' : ''}">${esc(h.right)}${h.rightCut ? ' …' : ''}</span>
