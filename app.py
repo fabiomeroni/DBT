@@ -289,18 +289,31 @@ def _load_stored_glosses(key):
             pass
         return {}
 
+_GLOSS_SPLIT = re.compile(r'([.\-=~:;,()<>/\s]+)')
+def _gloss_caps(seg):
+    """A segment of a gloss written in capitals (3SG, PFV, NONDUM): a grammatical label, as the Leipzig Glossing Rules write them."""
+    return bool(re.fullmatch(r'[A-Z0-9\u2080-\u2089]+', seg)) and bool(re.search(r'[A-Z]', seg))
+
+def _gloss_html(text):
+    """A gloss as HTML (escaped), the Leipzig conventions in small caps (<span class="sc">)."""
+    return ''.join(f'<span class="sc">{_esc(seg)}</span>' if _gloss_caps(seg) else _esc(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
+
+def _gloss_latex(text):
+    """A gloss for LaTeX, the Leipzig conventions in small caps: \\textsc{3sg}."""
+    return ''.join(f'\\textsc{{{seg.lower()}}}' if _gloss_caps(seg) else _le(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
+
 def _cite_ilg_table(words, stored_gloss, lang_code='', form=''):
     """Word-aligned interlinear table from _parse_tx words + stored gloss. `form` is the whole sentence, shown
     when the sentence has no word-by-word glosses (yet)."""
     if words and any(w.get('gloss') for w in words):
         fc = ''.join(f'<td class="cite-form-cell" data-lang="{lang_code}" data-form="{w["form"]}">{w["form"]}</td>' for w in words)
-        gc = ''.join(f'<td class="cite-gloss-cell">{w["gloss"] or ""}</td>' for w in words)
+        gc = ''.join(f'<td class="cite-gloss-cell">{_gloss_html(w["gloss"])}</td>' for w in words)
         return f'<table class="cite-ilg-table"><tr>{fc}</tr><tr class="cite-gloss-row">{gc}</tr></table>'
     elif isinstance(stored_gloss, str) and stored_gloss:
         form = words[0]['form'] if words else form
         return (f'<table class="cite-ilg-table">'
                 f'<tr><td class="cite-form-cell">{form}</td></tr>'
-                f'<tr class="cite-gloss-row"><td class="cite-gloss-cell">{stored_gloss}</td></tr>'
+                f'<tr class="cite-gloss-row"><td class="cite-gloss-cell">{_gloss_html(stored_gloss)}</td></tr>'
                 f'</table>')
     else:
         form = words[0]['form'] if words else form
@@ -486,7 +499,7 @@ def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None,
             cells += f'<td class="cite-fn-form" style="color:{color};"{attrs}>{_esc(shown)}</td>'
         lang_rows += f'<tr><td class="cite-fn-abbr" style="color:{color};">{abbr if show_abbr else ""}</td>{cells}</tr>'
     sep    = '<td></td>' * (n_cols + 1)
-    gcells = ''.join(f'<td class="cite-fn-gloss">{_esc(col_glosses[i]) if i < len(col_glosses) else ""}</td>'
+    gcells = ''.join(f'<td class="cite-fn-gloss">{_gloss_html(col_glosses[i]) if i < len(col_glosses) else ""}</td>'
                      for i in range(n_cols))
     return (f'<div class="grammar-cite">'
             f'<span class="cite-n">({n})</span>'
@@ -596,7 +609,7 @@ def build_example_table(ex_id, n=None):
     # Separator + gloss row
     n_cols     = len(glosses)
     sep_cells  = '<td></td>' + '<td></td>' * n_cols
-    gloss_cells = ''.join(f'<td class="ex-gloss">{_esc(g)}</td>' for g in glosses)
+    gloss_cells = ''.join(f'<td class="ex-gloss">{_gloss_html(g)}</td>' for g in glosses)
 
     pangloss_link = ''
     if pangloss_url:
@@ -3987,7 +4000,7 @@ def _example_latex(ex_id, n):
     glosses_raw = (ex.findtext('Glosses') or '').split()
     translation = (ex.findtext('Translation[@lang="eng"]') or '').strip()
     label = (ex.findtext('Label') or '').strip()
-    cols = [_le(g) for g in glosses_raw]
+    cols = [_gloss_latex(g) for g in glosses_raw]
     rows = []
     for code in LANG_CODES:
         lang = LANG_MAP[code]
@@ -4065,7 +4078,7 @@ def _cite_fieldnotes_latex(group_index, sent_id, n):
     for code, abbr, _ in _FN_LANGS:
         cells = [_le(tokens[code][i] if i < len(tokens[code]) else '---') for i in range(n_cols)]
         rows.append(f'\\textit{{{_le(abbr)}}} & ' + ' & '.join(cells) + r' \\')
-    gloss_cells = [_le(col_glosses[i] if i < len(col_glosses) else '') for i in range(n_cols)]
+    gloss_cells = [_gloss_latex(col_glosses[i] if i < len(col_glosses) else '') for i in range(n_cols)]
     sep      = 'l' * (n_cols + 1)
     gloss_row = ' & '.join([''] + gloss_cells) + r' \\'
     tabular = (f'\\begin{{tabular}}[t]{{@{{}}{sep}@{{}}}}\n'
@@ -4097,18 +4110,18 @@ def _cite_narrative_latex(filename, sent_id, n):
         toks = _stored_tokens(stored, _TX_LANG_TO_CODE.get(lang_code) or lang_code)
         gl = stored.get('glosses', [])
         form_cells  = ' & '.join(_le(t) for t in toks)
-        gloss_cells = ' & '.join(_le(gl[i] if i < len(gl) else '') for i in range(len(toks)))
+        gloss_cells = ' & '.join(_gloss_latex(gl[i] if i < len(gl) else '') for i in range(len(toks)))
         body = (f'\\begin{{tabular}}[t]{{@{{}}{"l" * len(toks)}@{{}}}}\n'
                 f'{form_cells}\\\\\n{gloss_cells}\\\\\n\\end{{tabular}}')
     elif sent['has_gloss'] and sent['words']:
         form_cells  = ' & '.join(_le(w['form'])  for w in sent['words'])
-        gloss_cells = ' & '.join(_le(w['gloss'] or '') for w in sent['words'])
+        gloss_cells = ' & '.join(_gloss_latex(w['gloss'] or '') for w in sent['words'])
         sep = 'l' * len(sent['words'])
         body = (f'\\begin{{tabular}}[t]{{@{{}}{sep}@{{}}}}\n'
                 f'{form_cells}\\\\\n{gloss_cells}\\\\\n\\end{{tabular}}')
     else:
         manual = (stored if isinstance(stored, str) else '')
-        body = f'\\gll {_le(sent["form"])} \\\\\n     {_le(manual)} \\\\'
+        body = f'\\gll {_le(sent["form"])} \\\\\n     {_gloss_latex(manual)} \\\\'
     return (f'\\begin{{exe}}\n\\ex\\label{{ex:{n}}}\n'
             f'{body}\\\\\n'
             f'\\trans `{_le(transl)}\'\n'
@@ -4612,9 +4625,9 @@ _DEFAULT_CARDS = {
 
 _MORE_LINK_STYLE = """
         display:inline-block; margin-top:1.2rem;
-        font-family:'Crimson Pro',serif; font-size:0.9rem; font-weight:600;
-        letter-spacing:0.06em; color:#c9a458; text-decoration:none;
-        border:1px solid rgba(201,164,88,0.4); border-radius:3px;
+        font-family:'DejaVu Serif',serif; font-size:0.9rem; font-weight:600;
+        letter-spacing:0.02em; color:#7fb2e0; text-decoration:none;
+        border:1px solid rgba(127,178,224,0.5); border-radius:3px;
         padding:5px 18px 6px; transition:background 0.15s, color 0.15s;
       """
 
@@ -4755,7 +4768,7 @@ def project_js():
 # ── Static files: only the site's own pages and images, never code or data ────
 _SITE_DIRS = ('pages', 'logos')                         # where the pages (with their CSS and JS) and the images live, served flat
 _PUBLIC_EXT = {'.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.woff', '.woff2', '.ttf'}
-_FONT_FILE = re.compile(r'fonts/(?:[A-Za-z0-9][A-Za-z0-9._-]*\.woff2|OFL\.txt)')   # no sub-folder, no other type
+_FONT_FILE = re.compile(r'fonts/(?:[A-Za-z0-9][A-Za-z0-9._-]*\.woff2|OFL\.txt|DEJAVU-LICENSE\.txt)')   # no sub-folder, no other type
 
 @app.route('/')
 def index():
