@@ -1693,6 +1693,14 @@ def suite_dictionary(browser, args):
         open_page(page, site, "dictionary.html?lang=Koro", "#dict-content .entry", 400)
         check(S, "…and so is going back to Entries", page.evaluate("viewMode") == "entries" and page.locator(".sense-group").count() == 0)
         check(S, "no JavaScript or loading error in the senses list", not errs, "; ".join(errs[:2]))
+        actx = new_context(browser, site, 1280, author=True); apage = actx.new_page(); aerrs = []; watch(apage, aerrs)
+        open_page(apage, site, "dictionary.html?lang=Dorig&mode=senses", ".sg-item", 600)
+        n_items = apage.locator(".sg-item").count()
+        check(S, "author, Senses list: every item has its Edit and Delete buttons (not only the ones with missing examples)", n_items > 0 and apage.locator(".sg-item .entry-action-btn:has-text('Edit'):visible").count() == n_items and apage.locator(".sg-item .entry-action-btn.danger:visible").count() == n_items)
+        apage.locator(".sg-item .entry-action-btn:has-text('Edit')").first.click(); apage.wait_for_selector("#entry-modal.visible", timeout=4000)
+        apage.keyboard.type("ab", delay=80); apage.wait_for_timeout(700)
+        check(S, "…and the editor it opens stays open while the author types", apage.locator("#entry-modal.visible").count() == 1 and not aerrs, "; ".join(aerrs[:2]))
+        actx.close()
         vis.close()
 
         # ── the server, through the API ──
