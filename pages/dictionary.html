@@ -309,9 +309,13 @@ body { overflow: hidden; }
 }
 .ipa-badge:hover::after { opacity: 1; }
 /* editor: orthography + IPA side by side */
-.em-lang-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.35rem 0.8rem; margin-bottom: 0.9rem; align-items: center; }
+.em-lang-grid { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 0.35rem 0.8rem; margin-bottom: 0.9rem; align-items: center; }
 .em-lang-grid .em-colhead { font-family: 'DejaVu Serif', serif; font-size: 0.68rem; letter-spacing: 0.02em; color: var(--ink-light); }
 .em-ipa { font-family: var(--font-ipa); }
+.hw-variant { font-weight: 400; color: var(--ink-light); font-size: 0.85em; }
+.entry-see { font-size: 0.92rem; color: var(--ink-light); margin: 0.15rem 0 0.4rem; }
+.entry-see-link { font-weight: 700; }
+.em-redirect-note { background: #e3f0fb; border-left: 3px solid var(--gold-lt); padding: 0.5rem 0.8rem; margin: 0 0 0.9rem; font-size: 0.85rem; color: var(--ink-mid); }
 .em-input[data-f="ipa"], #st-try-ipa-in, #st-try-ipa, .ipa-from { font-family: var(--font-ipa); }
 .em-ipa.auto { color: #8a6a3a; font-style: italic; }
 
@@ -617,6 +621,14 @@ async function parseLexicaXML(url) {
       langs[lang] = node ? node.textContent.trim() : '';
     });
 
+    // ── Form variants: Lemme/VarianteDeForme[@langue] (haɣ ~ rɔka); an entry that is only the 'see …' of a variant has <VarianteDe langue>main id</VarianteDe> ──
+    const variants = {};
+    LANGS.forEach(lang => {
+      variants[lang] = [...el.querySelectorAll(`:scope > Lemme > VarianteDeForme[langue="${LANG_CODE[lang]}"]`)].map(n => n.textContent.trim()).filter(Boolean);
+    });
+    const vd = el.querySelector(':scope > VarianteDe');
+    const variantOf = vd ? { lang: LANGS.find(l => LANG_CODE[l] === vd.getAttribute('langue')) || '', id: vd.textContent.trim() } : null;
+
     // Fallback headword: first non-empty, non-dash form
     const hw = langs[LANGS.find(l => langs[l] && langs[l] !== '—')] || id;
 
@@ -668,7 +680,7 @@ async function parseLexicaXML(url) {
       langs:      langsAttr(x),
     }));
 
-    return { id, hw, langs, ipa, pos, domain, homonym, senses, gloss, glossRich, notes, etyms, shortGloss };
+    return { id, hw, langs, ipa, variants, variantOf, pos, domain, homonym, senses, gloss, glossRich, notes, etyms, shortGloss };
   });
 }
 
@@ -913,7 +925,9 @@ function ipaHTML(entry) {
 
 function headwordHTML(entry) {
   const hw = entry.langs[activeLang] || entry.hw;
-  return hw + (entry.homonym ? `<sup class="hom-num">${entry.homonym}</sup>` : '');
+  const vs = (entry.variants && entry.variants[entry.langs[activeLang] ? activeLang : headwordLang(entry)]) || [];
+  return hw + (entry.homonym ? `<sup class="hom-num">${entry.homonym}</sup>` : '')
+    + vs.map(v => ` <span class="hw-variant">~ ${escHTML(v)}</span>`).join('');
 }
 
 // An entry is shown in the headword language: its etymology (the one that applies to this form) and its senses
@@ -938,8 +952,8 @@ function exInActiveLang(entry, ex, chosen) {
   const code = LANG_CODE[activeLang];
   if (ex.type === 'fieldnotes' || ex.type === 'papers') {
     if (chosen) return true;                                   // the author picked this parallel sentence: it stays
-    const form = cleanForm(entry.langs[activeLang]), toks = (ex.tokens || {})[code] || [];
-    return !!form && (ex.match_cols || []).some(i => cleanForm(toks[i]) === form);
+    const forms = [entry.langs[activeLang], ...((entry.variants || {})[activeLang] || [])].map(cleanForm).filter(Boolean), toks = (ex.tokens || {})[code] || [];
+    return forms.length > 0 && (ex.match_cols || []).some(i => forms.includes(cleanForm(toks[i])));
   }
   return ex.lang === code;
 }
@@ -1001,7 +1015,26 @@ function etymBlock(entry) {
   return { html, cognate };
 }
 
+// The entry made for a variant says only "see …" and points to the main entry; it keeps its cognates and its etymology
+function redirectHTML(entry) {
+  const color = COLORS[activeLang], main = DICT_MAP[entry.variantOf.id], lang = entry.variantOf.lang || activeLang;
+  const target = main ? (main.langs[lang] || main.hw) : entry.variantOf.id;
+  const { html: etymRow } = etymBlock(entry);
+  return `<div class="entry entry-redirect" id="${entry.id}">
+    <div class="entry-header">
+      <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}
+    </div>
+    <div class="entry-actions${isLoggedIn ? ' visible' : ''}">
+      <button class="entry-action-btn" onclick="openEditEntry('${entry.id}')">✏ Edit</button>
+      <button class="entry-action-btn danger" onclick="deleteEntry('${entry.id}')">🗑 Delete</button>
+    </div>
+    <div class="entry-see">variant of <a href="?lang=${encodeURIComponent(lang)}#${entry.variantOf.id}" class="entry-see-link">${escHTML(target)}</a></div>
+    ${etymRow}
+  </div>`;
+}
+
 function entryHTML(entry) {
+  if (entry.variantOf) return redirectHTML(entry);
   const color = COLORS[activeLang];
   const { html: etymRow, cognate } = etymBlock(entry);
   const vis   = visibleSenses(entry);
@@ -1759,7 +1792,7 @@ function suggestIpa(code) {
 function _openEntryModal(title, entry) {
   _editingId = entry ? entry.id : null;
   _etymDirty = false; _homTouched = false;
-  _hw = activeLang;                                        // the entry is edited from the headword language being viewed
+  _hw = (entry && entry.variantOf && entry.variantOf.lang) || activeLang;     // the entry is edited from the headword language being viewed (a variant's: its own language)
   const hwSel = document.getElementById('em-hw-lang');
   hwSel.innerHTML = LANGS.map(l => `<option value="${escHTML(l)}">${escHTML(l)}</option>`).join('');
   hwSel.value = _hw; hwSel.disabled = !!entry;
@@ -1768,7 +1801,7 @@ function _openEntryModal(title, entry) {
   document.getElementById('em-msg').textContent = '';
 
   // Clear all inputs first
-  [...DBT.codes, 'pos','domain','hom'].forEach(id => {
+  [...DBT.codes, ...DBT.codes.map(c => 'var-' + c), 'pos','domain','hom'].forEach(id => {
     const el = document.getElementById('ef-'+id);
     if (el) el.value = '';
   });
@@ -1778,6 +1811,8 @@ function _openEntryModal(title, entry) {
     LANGS.forEach(lang => {
       const el = document.getElementById('ef-' + LANG_CODE[lang]);
       if (el) el.value = entry.langs[lang] || '';
+      const vb = document.getElementById('ef-var-' + LANG_CODE[lang]);
+      if (vb) vb.value = ((entry.variants || {})[lang] || []).join('; ');
     });
     LANGS.forEach(lang => {
       const v = entry.ipa?.[lang];
@@ -1796,6 +1831,18 @@ function _openEntryModal(title, entry) {
     _etyms = [];
   }
   showEditorRows();
+  // the 'see …' entry of a variant: its form, meaning and variants are those of the main entry; only its cognates and etymology are the author's
+  const isRedirect = !!(entry && entry.variantOf);
+  document.getElementById('em-redirect-note').style.display = isRedirect ? '' : 'none';
+  if (isRedirect) {
+    const main = DICT_MAP[entry.variantOf.id], mainForm = main ? (main.langs[entry.variantOf.lang] || main.hw) : entry.variantOf.id;
+    document.getElementById('em-redirect-note').innerHTML = `This entry only says “see <b>${escHTML(mainForm)}</b>”: it is the variant of that entry, whose form and senses it shares. Here you can give it cognates and an etymology.`;
+    _senses = [];
+  }
+  ['em-fields', 'em-senses-head', 'em-senses'].forEach(id => document.getElementById(id).style.display = isRedirect ? 'none' : '');
+  LANGS.forEach(l => { document.getElementById('ef-var-' + LANG_CODE[l]).style.visibility = isRedirect ? 'hidden' : ''; });
+  document.getElementById('ef-' + LANG_CODE[_hw]).readOnly = isRedirect;
+  document.querySelectorAll('#em-lang-grid .em-colhead')[1].style.visibility = isRedirect ? 'hidden' : '';
   document.getElementById('em-etym-box').open = groupIdx() >= 0 && chainIdx().some(i => !!_etyms[i].form);
   _sugg = []; _suggState = 'idle'; _suggSeq++;
   renderSenseCards();
@@ -1819,8 +1866,10 @@ function _collectEntryData() {
     const c = LANG_CODE[lang], box = document.getElementById('ef-ipa-' + c), text = box.value.trim();
     ipa[c] = { text, auto: box.dataset.auto === '1' && !!text };
   });
+  const variants = {};
+  LANGS.forEach(lang => { const c = LANG_CODE[lang]; variants[c] = document.getElementById('ef-var-' + c)?.value.trim() || ''; });
   return {
-    forms, ipa,
+    forms, ipa, variants,
     pos:     document.getElementById('ef-pos')?.value.trim()    || '',
     domain:  document.getElementById('ef-domain')?.value.trim() || '',
     homonym: document.getElementById('ef-hom')?.value.trim()    || '',
@@ -1847,7 +1896,10 @@ async function deleteEntry(entryId) {
   if (!isLoggedIn) { showLoginModal(); return; }
   const entry = DICT_MAP[entryId];
   const hw = entry ? (entry.langs[activeLang] || entry.hw) : entryId;
-  if (!confirm(`Delete "${hw}"?\n\nThis removes it from the dictionary XML and cannot be undone.`)) return;
+  const seeAlso = entry && !entry.variantOf && LANGS.some(l => (entry.variants[l] || []).length)
+    ? `\n\nIts variants (${LANGS.flatMap(l => entry.variants[l]).join(', ')}) and their “see …” entries are deleted with it.` : '';
+  const isVar = entry && entry.variantOf ? `\n\nThis variant is also removed from the main entry.` : '';
+  if (!confirm(`Delete "${hw}"?${seeAlso}${isVar}\n\nThis removes it from the dictionary XML and cannot be undone.`)) return;
   try {
     const r = await fetch(`/api/dictionary/entry/${encodeURIComponent(entryId)}`,
                          { method: 'DELETE' });
@@ -1917,6 +1969,7 @@ function buildLangRows() {
   grid.insertAdjacentHTML('beforeend', DBT.langs.map(l => `<div class="em-lang-row" data-lang="${escHTML(l.name)}">
       <label style="font-family:'DejaVu Serif',serif;font-size:0.8rem;font-weight:600;color:var(--c-${l.code});">${escHTML(l.name)}</label>
       <input id="ef-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" placeholder="orthography" spellcheck="false">
+      <input id="ef-var-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" placeholder="variant (optional)" spellcheck="false" title="A form variant of the headword, shown as ~ variant. Several: separate them with ;. It gets an entry of its own that says “see …”.">
       <input id="ef-ipa-${l.code}" class="em-input em-ipa" style="border-bottom-color:var(--c-${l.code});" placeholder="IPA" spellcheck="false" title="Phonetic form, shown as [ ] next to the headword"></div>`).join(''));
 }
 
@@ -2176,7 +2229,7 @@ init();
     </div>
 
     <div class="em-lang-grid" id="em-lang-grid">
-      <span></span><span class="em-colhead">Orthography</span><span class="em-colhead">IPA [ ]</span>
+      <span></span><span class="em-colhead">Orthography</span><span class="em-colhead">Variant ~</span><span class="em-colhead">IPA [ ]</span>
     </div>
 
     <div class="em-cog" id="em-cog">
@@ -2184,7 +2237,9 @@ init();
       <div class="em-langs" id="em-cog-ticks"></div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;margin-bottom:0.9rem;">
+    <div class="em-redirect-note" id="em-redirect-note" style="display:none;"></div>
+
+    <div id="em-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;margin-bottom:0.9rem;">
       <label class="em-label">Part of speech</label>
       <input id="ef-pos" class="em-input" placeholder="n., v.tr., part.…">
       <label class="em-label">Semantic domain</label>
@@ -2194,7 +2249,7 @@ init();
       <div class="em-hint" id="em-hom-hint"></div>
     </div>
 
-    <div class="em-senses-head">
+    <div class="em-senses-head" id="em-senses-head">
       <span>Senses</span>
       <button type="button" class="fn-col-add" id="em-add-sense">＋ Add sense</button>
     </div>
