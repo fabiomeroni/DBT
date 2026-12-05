@@ -3004,9 +3004,29 @@ def _apply_etymons(el, payload):
     for n in ordered:
         ety_el.append(n)
 
+def _split_variants(value, own_form=''):
+    """The variants typed for one language: separated by ; or ~, no repeat, never the headword itself."""
+    if isinstance(value, list):
+        value = ';'.join(str(v) for v in value)
+    out, own = [], _clean_form(own_form)
+    for part in re.split(r'[;~]', str(value or '')):
+        v = unicodedata.normalize('NFC', part.strip())
+        if v and v != '\u2014' and _clean_form(v) != own and _clean_form(v) not in [_clean_form(x) for x in out]:
+            out.append(v)
+    return out
+
+def _redirect_of(el):
+    """(language code, id of the main entry) when this entry is the automatic 'see …' entry of a variant, else None."""
+    vd = el.find('VarianteDe')
+    return (vd.get('langue', ''), (vd.text or '').strip()) if vd is not None else None
+
 def _apply_entry_data(el, eid, data):
     forms = data.get('forms') or {}
     lemme = _entry_child(el, 'Lemme', create=True)
+    redirect = _redirect_of(el)
+    if redirect:                                   # the form of a variant is the one its main entry gives: only the cognates are free
+        cur = lemme.find(f'ReprésentationDeForme[@langue="{redirect[0]}"]')
+        forms = dict(forms); forms[redirect[0]] = _text_of(cur) if cur is not None else ''
     for code in LANG_CODES:
         form = unicodedata.normalize('NFC', (forms.get(code) or '').strip())
         node = lemme.find(f'ReprésentationDeForme[@langue="{code}"]')
@@ -3016,6 +3036,14 @@ def _apply_entry_data(el, eid, data):
             _set_text(node, form)
         elif node is not None:
             lemme.remove(node)
+
+    # form variants (haɣ ~ rɔka): {code: 'rɔka; …'}; absent = left as they are. Their 'see …' entries are made by _sync_variants
+    if not redirect and isinstance(data.get('variants'), dict):
+        for code in LANG_CODES:
+            for n in lemme.findall(f'VarianteDeForme[@langue="{code}"]'):
+                lemme.remove(n)
+            for v in _split_variants(data['variants'].get(code), forms.get(code)):
+                etree.SubElement(lemme, 'VarianteDeForme', langue=code).text = v
 
     # phonetic forms: {code: {text, auto}}; a language whose form was removed loses its IPA too
     ipa = data.get('ipa') if isinstance(data.get('ipa'), dict) else {}
@@ -3041,13 +3069,15 @@ def _apply_entry_data(el, eid, data):
 
     hom = str(data.get('homonym') or '').strip()
     h = _entry_child(el, 'NuméroDHomonyme')
-    if hom.isdigit():
+    if redirect:
+        pass                                       # a 'see …' entry has no homonym number, part of speech, domain or senses of its own
+    elif hom.isdigit():
         h = _entry_child(el, 'NuméroDHomonyme', create=True)
         _set_text(h, hom)
     elif h is not None:
         el.remove(h)
 
-    for tag, key in (('ClasseGrammaticale', 'pos'), ('DomaineSémantique', 'domain')):
+    for tag, key in ((() if redirect else (('ClasseGrammaticale', 'pos'), ('DomaineSémantique', 'domain')))):
         val = (data.get(key) or '').strip()
         c = _entry_child(el, tag)
         if val:
@@ -3069,7 +3099,8 @@ def _apply_entry_data(el, eid, data):
                 first = etree.SubElement(_entry_child(el, 'Étymologie'), 'Étymon')
             _fill_etymon(first, e)
 
-    _apply_senses(el, eid, _senses_payload(data))
+    if not redirect:
+        _apply_senses(el, eid, _senses_payload(data))
     _ensure_ipa(el)                              # whatever is still missing is derived
 
 def _build_entry_el(data, existing_ids=None, force_id=None):
@@ -3640,6 +3671,57 @@ def dictionary_xml():
     return Response(data, mimetype='application/xml',
                     headers={'Cache-Control': 'no-store'})
 
+def _has_own_data(r):
+    """A 'see …' entry the author has worked on: a cognate in another language, or an etymology."""
+    vd = _redirect_of(r)
+    others = [n for n in r.findall('Lemme/ReprésentationDeForme') if n.get('langue') != (vd[0] if vd else '') and _text_of(n) not in ('', '\u2014')]
+    return bool(others or r.findall('Étymologie/Étymon'))
+
+def _sync_variants(root, el):
+    """Each variant written for an entry has an entry of its own that only says 'see …': made here, renamed when the variant is rewritten,
+    removed when the variant is (kept as an ordinary entry if the author has given it cognates or an etymology)."""
+    eid = el.get('identifiant', '')
+    lemme = el.find('Lemme')
+    dictionnaire = root.find('Dictionnaire')
+    if lemme is None or dictionnaire is None or _redirect_of(el):
+        return
+    mine = [r for r in root.findall('.//EntréeLexicale') if (_redirect_of(r) or ('', ''))[1] == eid and r is not el]
+    taken = {e.get('identifiant', '') for e in root.findall('.//EntréeLexicale')}
+    for code in LANG_CODES:
+        want = [_text_of(n) for n in lemme.findall(f'VarianteDeForme[@langue="{code}"]') if _text_of(n)]
+        have = [r for r in mine if _redirect_of(r)[0] == code]
+        def form_of(r):
+            n = r.find(f'Lemme/ReprésentationDeForme[@langue="{code}"]')
+            return _clean_form(_text_of(n)) if n is not None else ''
+        have_forms = {form_of(r) for r in have}
+        stale = [r for r in have if form_of(r) not in {_clean_form(w) for w in want}]
+        for w in want:
+            if _clean_form(w) in have_forms:
+                continue
+            if stale:                                          # the variant was rewritten: its entry follows, with what the author gave it
+                r = stale.pop(0)
+                _set_text(r.find(f'Lemme/ReprésentationDeForme[@langue="{code}"]'), w)
+                for ph in r.findall(f'Lemme/FormePhonétique[@langue="{code}"]'):
+                    r.find('Lemme').remove(ph)
+                _ensure_ipa(r)
+                continue
+            base = _slug_id(w) or 'variant'
+            rid, n = base, 2
+            while rid in taken:
+                rid = f'{base}_{n}'; n += 1
+            taken.add(rid)
+            r = etree.Element('EntréeLexicale', identifiant=rid)
+            lm = etree.SubElement(r, 'Lemme')
+            etree.SubElement(lm, 'ReprésentationDeForme', langue=code).text = w
+            etree.SubElement(r, 'VarianteDe', langue=code).text = eid
+            _ensure_ipa(r)
+            dictionnaire.append(r)
+        for r in stale:
+            if _has_own_data(r):
+                r.remove(r.find('VarianteDe'))                 # the author's work on it is not thrown away
+            else:
+                r.getparent().remove(r)
+
 @app.route('/api/dictionary/entry', methods=['POST'])
 def add_dict_entry():
     if not session.get('author'):
@@ -3656,6 +3738,7 @@ def add_dict_entry():
         el, eid = _build_entry_el(data, existing_ids=existing)
         dictionnaire.append(el)
         _number_homonyms(root, el)
+        _sync_variants(root, el)
         _write_dict(tree)
         return jsonify({'ok': True, 'id': eid})
     except Exception as e:
@@ -3677,6 +3760,7 @@ def update_dict_entry(entry_id):
         _apply_entry_data(old, entry_id, data)      # in place: nothing else in the entry is lost
         _drop_relations_to(root, before - {s.get('identifiant') for s in old.findall('Sens')})     # a sense the author removed: no relation points to it any more
         _number_homonyms(root, old)
+        _sync_variants(root, old)
         _write_dict(tree)
         return jsonify({'ok': True})
     except Exception as e:
@@ -3693,6 +3777,17 @@ def delete_dict_entry(entry_id):
         if el is None:
             return jsonify({'error': 'Entry not found'}), 404
         gone = {s.get('identifiant') for s in el.findall('Sens')} | {entry_id}
+        redirect = _redirect_of(el)
+        if redirect:                                           # deleting a 'see …' entry takes the variant off its main entry
+            main = root.find(f'.//EntréeLexicale[@identifiant="{redirect[1]}"]')
+            mine = _clean_form(_text_of(el.find(f'Lemme/ReprésentationDeForme[@langue="{redirect[0]}"]')))
+            if main is not None:
+                for n in main.findall(f'Lemme/VarianteDeForme[@langue="{redirect[0]}"]'):
+                    if _clean_form(_text_of(n)) == mine:
+                        n.getparent().remove(n)
+        else:                                                  # deleting an entry deletes its 'see …' entries
+            for r in [r for r in root.findall('.//EntréeLexicale') if (_redirect_of(r) or ('', ''))[1] == entry_id]:
+                gone.add(r.get('identifiant', '')); r.getparent().remove(r)
         el.getparent().remove(el)
         _drop_relations_to(root, gone)
         _write_dict(tree)
@@ -3937,6 +4032,12 @@ def dictionary_examples():
                             'lang': code, 'sentence_id': sid,
                             'tokens': raw_toks, 'glosses': g.get('glosses', []),
                             'translation': transl, 'match_cols': cols})
+        for r in d.findall('.//EntréeLexicale'):                  # a sentence with a variant is an example of the main entry
+            rd, rid = _redirect_of(r), r.get('identifiant', '')
+            if rd and rd[1] in result and rid in result and rid != rd[1]:
+                seen = {(x.get('file') or x.get('type'), x.get('sentence_id')) for x in result[rd[1]]}
+                result[rd[1]] += [x for x in result[rid] if (x.get('file') or x.get('type'), x.get('sentence_id')) not in seen]
+                result[rid] = []
         return jsonify({k: v for k, v in result.items() if v})
     except Exception as e:
         import traceback
