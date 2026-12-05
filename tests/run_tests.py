@@ -2018,6 +2018,38 @@ def suite_dictionary(browser, args):
               srcs[0] == "Fieldnotes · D01 ~ Trigeta i mit long rot · d01.Road:02" and srcs[1] == "Examples from papers · negation_example_01" and srcs[2].endswith(" · en_fr_Drg_Farfadets_02") and len(srcs[2]) > len(" · en_fr_Drg_Farfadets_02"), str(srcs))
         check(S, "…with no brackets, no label such as “Example · fieldnotes”, and no second line of source below the example", not any("[" in s_ or "]" in s_ or s_.upper().startswith("EXAMPLE ·") for s_ in srcs) and page.locator(f"#{j['id']} .example-label, #{j['id']} .ex-ref").count() == 0)
         check(S, "…and the source is the link to the sentence in its text", hrefs[0] == "transcription.html?fieldnotes=1&index=0&title=D01%20~%20Trigeta%20i%20mit%20long%20rot#d01.Road%3A02" and hrefs[1].startswith("transcription.html?papers=1&index=0") and hrefs[2].startswith("transcription.html?key=crdo-WWO_FARFADETS.xml"), str(hrefs))
+        # form variants: haɣ ~ rɔka has an automatic "see haɣ" entry, which follows the variant and keeps the author's cognates and etymology
+        def dxml(): return aa.get(site.url + "api/dictionary/xml").text()
+        def ent_xml(eid):
+            m = re.search(r'<EntréeLexicale identifiant="%s">.*?</EntréeLexicale>' % re.escape(eid), dxml(), re.S); return m.group(0) if m else ""
+        sv, main = send("post", "api/dictionary/entry", dict(forms={"lkn": "zzmain"}, variants={"lkn": "zzvar; zzvar2"}, pos="n.", domain="", senses=[{"ref": None, "definition": "the main one", "shortGloss": "mainone", "examples": ""}]))
+        mx = ent_xml(main.get("id", "")); rx1, rx2 = ent_xml("zzvar"), ent_xml("zzvar2")
+        check(S, "a variant written for an entry is stored with it (Lemme/VarianteDeForme), and each variant gets an entry of its own that only says “see …”", sv == 200 and mx.count("<VarianteDeForme langue=\"lkn\">") == 2 and "<VarianteDe langue=\"lkn\">%s</VarianteDe>" % main.get("id") in rx1 and "<Sens" not in rx1 and "<Sens" in mx and "zzvar2" in rx2, str((sv, mx[:300], rx1[:300])))
+        # the author gives the 'see' entry a cognate and an etymology
+        sr, _ = send("put", "api/dictionary/entry/zzvar", dict(forms={"lkn": "CHANGED", "num": "zzvarnum"}, etyms=[{"ref": None, "lang": "POc", "form": "*zzproto", "gloss": "", "tlopo": "", "etymograph": "", "langs": ["lkn", "num"]}], senses=[{"ref": None, "definition": "ignored", "shortGloss": "x", "examples": ""}], pos="v.", variants={"lkn": "no"}))
+        rx1 = ent_xml("zzvar")
+        check(S, "the 'see' entry can take cognates and an etymology, but its form, senses, part of speech and variants are not the author's to change", sr == 200 and "zzvarnum" in rx1 and "*zzproto" in rx1 and ">zzvar</ReprésentationDeForme>" in rx1 and "CHANGED" not in rx1 and "<Sens" not in rx1 and "<ClasseGrammaticale>v." not in rx1 and "VarianteDeForme" not in rx1, rx1[:500])
+        # the variant is rewritten: its entry follows and keeps the cognate; the other variant is removed: its entry (nothing of the author's) goes
+        sp, _ = send("put", "api/dictionary/entry/" + main.get("id", ""), dict(forms={"lkn": "zzmain"}, variants={"lkn": "zzvarB"}, pos="n.", domain="", senses=[{"ref": 0, "definition": "the main one", "shortGloss": "mainone", "examples": ""}]))
+        ids = re.findall(r'identifiant="(zzvar[^"]*)"', dxml())
+        rb = ent_xml("zzvar")
+        check(S, "when a variant is rewritten its 'see' entry takes the new form and keeps its cognate and etymology; a variant that is removed loses its (empty) entry", sp == 200 and ">zzvarB</ReprésentationDeForme>" in rb and "zzvarnum" in rb and "*zzproto" in rb and ids == ["zzvar"], str((ids, rb[:300])))
+        # in the browser
+        vpage = new_context(browser, site, 1280, author=True).new_page(); verrs = []; watch(vpage, verrs)
+        open_page(vpage, site, "dictionary.html?lang=Lakon", ".entry", 800)
+        hwtxt = vpage.locator(".entry", has_text="zzmain").first.locator(".entry-headword").inner_text()
+        redir = vpage.locator(".entry-redirect", has_text="zzvarB").first
+        check(S, "the headword of the main entry shows its variant (zzmain ~ zzvarB), and the variant's entry reads “variant of zzmain” with a link to it", hwtxt.replace("\n", " ").strip() == "zzmain ~ zzvarB" and "variant of zzmain" in redir.inner_text() and redir.locator("a.entry-see-link").get_attribute("href").endswith("#" + main.get("id", "")), hwtxt + " | " + redir.inner_text())
+        redir.locator(".entry-action-btn:has-text('Edit')").click(); vpage.wait_for_selector("#entry-modal.visible", timeout=4000)
+        check(S, "editing a 'see' entry: no senses, part of speech or variant boxes; the form cannot be typed over; an explanation says where the entry points", not vpage.locator("#em-senses").is_visible() and not vpage.locator("#ef-pos").is_visible() and not vpage.locator("#ef-var-lkn").is_visible() and vpage.locator("#ef-lkn").get_attribute("readonly") is not None and "see zzmain" in vpage.locator("#em-redirect-note").inner_text(), vpage.locator("#em-redirect-note").inner_text())
+        vpage.click("#em-cancel")
+        # deleting the 'see' entry takes the variant off the main entry; deleting the main entry deletes its 'see' entries
+        sd, _ = send("delete", "api/dictionary/entry/zzvar", None)
+        check(S, "deleting a 'see' entry removes the variant from its main entry", sd == 200 and "VarianteDeForme" not in ent_xml(main.get("id", "")), ent_xml(main.get("id", ""))[:300])
+        send("put", "api/dictionary/entry/" + main.get("id", ""), dict(forms={"lkn": "zzmain"}, variants={"lkn": "zzvarC"}, pos="n.", domain="", senses=[{"ref": 0, "definition": "the main one", "shortGloss": "mainone", "examples": ""}]))
+        had = "zzvarC" in dxml() and 'identifiant="zzvarc"' in dxml().lower() or "zzvarC</ReprésentationDeForme>" in dxml()
+        send("delete", "api/dictionary/entry/" + main.get("id", ""), None)
+        check(S, "deleting a main entry deletes its 'see' entries too", had and "zzvarC" not in dxml() and "zzmain" not in dxml())
         # a bound morpheme and a word of the same form are two entries, and a text example goes to the one it is attested for
         st1, free = send("post", "api/dictionary/entry", dict(forms={"drg": "zzbnd"}, pos="n.", domain="", senses=[{"ref": None, "definition": "free word", "shortGloss": "freew", "examples": ""}]))
         st2, bound = send("post", "api/dictionary/entry", dict(forms={"drg": "-zzbnd"}, pos="suf.", domain="", senses=[{"ref": None, "definition": "suffix", "shortGloss": "suff", "examples": ""}]))
