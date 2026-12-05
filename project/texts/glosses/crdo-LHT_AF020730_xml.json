@@ -1,0 +1,75 @@
+{
+  "Num_Wenawon2_02": {
+    "confirmed": false,
+    "glosses": [
+      "one",
+      "day",
+      "DX2",
+      "Wenagon",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tokens": {
+      "num": [
+        "Tuar",
+        "qōn̄",
+        "nen",
+        "Wenagon",
+        "mēlē",
+        "vaten",
+        "iasan",
+        "vaten",
+        "ra",
+        "nutnutun"
+      ]
+    },
+    "translation": "Once upon a time, Wenagon was with his wife and his children."
+  },
+  "Num_Wenawon2_03": {
+    "confirmed": false,
+    "glosses": [
+      "3PL",
+      "PFV",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "go",
+      "",
+      "",
+      ""
+    ],
+    "tokens": {
+      "num": [
+        "Nir",
+        "me",
+        "sasa",
+        "vavvan",
+        "nen",
+        "nir",
+        "tov",
+        "van",
+        "be",
+        "dēdē",
+        "n̄a"
+      ]
+    },
+    "translation": "They were living like that, until one day they went to gather canarium almonds."
+  },
+  "Num_Wenawon2_01": {
+    "tokens": {
+      "num": [
+        "Kekkeom"
+      ]
+    },
+    "glosses": [
+      "story"
+    ],
+    "confirmed": true
+  }
+}

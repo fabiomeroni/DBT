@@ -1,0 +1,119 @@
+{
+  "Kro_Anguille_01": {
+    "tokens": {
+      "kro": [
+        "Na",
+        "v-",
+        "mōrōs",
+        "na",
+        "v-",
+        "usräg",
+        "sur",
+        "tuar",
+        "ususräg",
+        "m-",
+        "daw",
+        "l-",
+        "muk",
+        "o",
+        "vōnō",
+        "a",
+        "Kōrō",
+        "o",
+        "ususräg",
+        "vet",
+        "l-",
+        "mere"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "story",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "village",
+      "",
+      "Koro",
+      "",
+      "story",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Kro_Anguille_02": {
+    "tokens": {
+      "kro": [
+        "Na-",
+        "ssa",
+        "-n",
+        "Wusēmelmel"
+      ]
+    },
+    "glosses": [
+      "ART",
+      "name",
+      "3SG",
+      "Wusēmelmel"
+    ],
+    "confirmed": true
+  },
+  "Kro_Anguille_03": {
+    "tokens": {
+      "kro": [
+        "Nēr",
+        "ta-",
+        "sasaa",
+        "ti",
+        "nēr",
+        "t-",
+        "mumug",
+        "ti",
+        "nēr",
+        "t-",
+        "riv",
+        "o",
+        "lem",
+        "ti",
+        "Sur",
+        "vōsōg",
+        "o",
+        "däm",
+        "iē"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "ART",
+      "",
+      "",
+      "",
+      "",
+      "ART",
+      "",
+      ""
+    ],
+    "confirmed": false
+  }
+}

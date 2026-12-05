@@ -1,7 +1,6 @@
 {
  "references": [
   {
-   "id": "francois2026b",
    "type": "chapter",
    "authors": [
     {
@@ -19,12 +18,25 @@
      "given": "L."
     }
    ],
-   "year": "2026",
    "title": "Negation in Dorig",
-   "container": "Negation in the world’s languages III: Papunesia, Australia, and the Americas",
+   "container": "Negation in the world’s languages",
+   "volume": "III: Papunesia, Australia, and the Americas",
+   "issue": "",
    "pages": "73–128",
+   "edition": "",
    "publisher": "Language Science Press",
-   "doi": "10.5281/zenodo.18234067"
+   "place": "",
+   "number": "",
+   "level": "",
+   "institution": "",
+   "descriptor": "",
+   "dateText": "",
+   "accessed": "",
+   "note": "",
+   "doi": "10.5281/zenodo.18234067",
+   "url": "",
+   "year": "2026",
+   "id": "francois2026"
   }
  ]
 }

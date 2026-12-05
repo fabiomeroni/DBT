@@ -1,0 +1,445 @@
+{
+  "ve|m-|||'n": {
+    "gloss": "PRF",
+    "forms": {
+      "num": "ve",
+      "drg": "m-",
+      "kro": "",
+      "olr": "",
+      "lkn": "'n"
+    },
+    "examples": [
+      {
+        "sentence_id": "d02.Krae:05",
+        "translation": "Mi harem faol i singsing finis,",
+        "title": "D02 ~ Mi no slip gut long naet"
+      }
+    ]
+  },
+  "|me-|||": {
+    "gloss": "PRF-",
+    "forms": {
+      "drg": "Me-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_54",
+        "translation": "[A] It started here, and then went on and on all around the island.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|qtēg|||": {
+    "gloss": "begin",
+    "forms": {
+      "drg": "qtēg"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_54",
+        "translation": "[A] It started here, and then went on and on all around the island.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|aē|||": {
+    "gloss": "DX1",
+    "forms": {
+      "drg": "aē"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_54",
+        "translation": "[A] It started here, and then went on and on all around the island.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "||||lakon]": {
+    "gloss": "Gaua",
+    "forms": {
+      "lkn": "Lakon]"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Lkn_Qat_058",
+        "translation": "So on they went, closer and closer till they reached our island of Gaua.",
+        "title": "Kpwat et ses frères"
+      }
+    ]
+  },
+  "|wrisris|||": {
+    "gloss": "Wrisris",
+    "forms": {
+      "drg": "Wrisris"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_05",
+        "translation": "Wrisris is a highly significant figure for us, on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_39",
+        "translation": "Such is the story of Wrisris. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|lwo|||": {
+    "gloss": "big",
+    "forms": {
+      "drg": "lwo"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_05",
+        "translation": "Wrisris is a highly significant figure for us, on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_07",
+        "translation": "He is the most important personality of Gaua. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_06",
+        "translation": "He’s one of those major personalities we call “Above the Sky”.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tdun|||": {
+    "gloss": "other",
+    "forms": {
+      "drg": "tdun"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_07",
+        "translation": "He is the most important personality of Gaua. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_06",
+        "translation": "He’s one of those major personalities we call “Above the Sky”.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|a|||": {
+    "gloss": "LOC",
+    "forms": {
+      "drg": "a"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_07",
+        "translation": "He is the most important personality of Gaua. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|igēn|||": {
+    "gloss": "1INC.PL",
+    "forms": {
+      "drg": "igēn"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|||pal|": {
+    "gloss": "kidnap",
+    "forms": {
+      "olr": "pal"
+    },
+    "examples": [
+      {
+        "sentence_id": "Olr_JonYoung_04",
+        "translation": "They kidnapped him and took him away.",
+        "title": "Histoire de Jon Young"
+      }
+    ]
+  },
+  "|||mē|": {
+    "gloss": "thither",
+    "forms": {
+      "olr": "mē"
+    },
+    "examples": [
+      {
+        "sentence_id": "Olr_JonYoung_04",
+        "translation": "They kidnapped him and took him away.",
+        "title": "Histoire de Jon Young"
+      }
+    ]
+  },
+  "kekkeom||||": {
+    "gloss": "story",
+    "forms": {
+      "num": "Kekkeom"
+    },
+    "examples": [
+      {
+        "sentence_id": "Num_Wenawon2_01",
+        "translation": "A story.",
+        "title": "The story of Wenagon"
+      }
+    ]
+  },
+  "|le|||": {
+    "gloss": "LOC",
+    "forms": {
+      "drg": "Le"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|wōr|||": {
+    "gloss": "reason",
+    "forms": {
+      "drg": "wōr"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|bas|||": {
+    "gloss": "disappear",
+    "forms": {
+      "drg": "bas"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|bētās|||": {
+    "gloss": "Betaas",
+    "forms": {
+      "drg": "Bētās"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|s-|||": {
+    "gloss": "IRR",
+    "forms": {
+      "drg": "s-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_33",
+        "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|sag|||": {
+    "gloss": "up",
+    "forms": {
+      "drg": "sag"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_33",
+        "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tek|||": {
+    "gloss": "see",
+    "forms": {
+      "drg": "tek"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_33",
+        "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|t-|||": {
+    "gloss": "IPFV1",
+    "forms": {
+      "drg": "t-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|gāngēn|||": {
+    "gloss": "eat:REDUP",
+    "forms": {
+      "drg": "gāngēn"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|ti|||": {
+    "gloss": "IPFV2",
+    "forms": {
+      "drg": "ti"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tin|||": {
+    "gloss": "tin",
+    "forms": {
+      "drg": "tin"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|mit|||": {
+    "gloss": "meat",
+    "forms": {
+      "drg": "mit"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|vara|||": {
+    "gloss": "place",
+    "forms": {
+      "drg": "vara"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|wetman|||": {
+    "gloss": "white.man",
+    "forms": {
+      "drg": "Wetman"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_31",
+        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_33",
+        "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|susrig|||": {
+    "gloss": "story",
+    "forms": {
+      "drg": "susrig"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_39",
+        "translation": "Such is the story of Wrisris. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  }
+}

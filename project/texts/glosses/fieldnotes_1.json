@@ -1,0 +1,105 @@
+{
+  "d02.Krae:01": {
+    "tokens": {
+      "num": [
+        "Nik",
+        "te",
+        "tavraket"
+      ],
+      "drg": [
+        "Nēk",
+        "togvut",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Nēk",
+        "turag",
+        ""
+      ]
+    },
+    "glosses": [
+      "2SG",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d02.Krae:05": {
+    "tokens": {
+      "num": [
+        "Na",
+        "ve",
+        "ron̄ote",
+        "",
+        "to",
+        "ve",
+        "tottorak",
+        "(v)ata"
+      ],
+      "drg": [
+        "Na",
+        "m-",
+        "ron̄",
+        "o",
+        "to",
+        "m-",
+        "totrak",
+        "nok"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Na",
+        "'n",
+        "ron̄",
+        "",
+        "to",
+        "ēn",
+        "jajak",
+        "nok"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "PRF",
+      "hear",
+      "ART",
+      "",
+      "IAM1",
+      "sing",
+      "IAM2"
+    ],
+    "confirmed": true
+  },
+  "d02.Krae:26": {
+    "translation": "ale paliga (bl. mi) hem i harem voes bl. pikinini,"
+  }
+}

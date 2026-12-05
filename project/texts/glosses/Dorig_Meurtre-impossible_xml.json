@@ -1,0 +1,60 @@
+{
+  "Drg_Vusvusmat_01": {
+    "confirmed": false,
+    "glosses": [
+      "1SG",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tokens": {
+      "drg": [
+        "Na",
+        "na",
+        "i",
+        "John",
+        "Collection",
+        "Na",
+        "t-",
+        "tog",
+        "t'",
+        "a",
+        "Dōrig"
+      ]
+    },
+    "translation": ""
+  },
+  "Drg_Vusvusmat_14": {
+    "tokens": [
+      "Tōlnēr",
+      "so",
+      "kal",
+      "sag",
+      "a",
+      "gmāl",
+      "tōlnēr",
+      "so",
+      "tog"
+    ],
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false,
+    "translation": ""
+  }
+}

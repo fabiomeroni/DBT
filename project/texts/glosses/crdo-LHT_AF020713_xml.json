@@ -1,0 +1,470 @@
+{
+  "Olr_JonYoung_01": {
+    "confirmed": false,
+    "glosses": [
+      "POSS.Gen",
+      "1SG",
+      "",
+      "tell",
+      "POSS.Gen",
+      "1SG",
+      "",
+      "story",
+      "",
+      "",
+      ""
+    ],
+    "tokens": {
+      "olr": [
+        "Mu",
+        "-k",
+        "tay",
+        "valvalaw",
+        "mu",
+        "-k",
+        "tay",
+        "ususraa",
+        "pulē",
+        "maraw",
+        "mula"
+      ]
+    },
+    "translation": "I have another story to tell, a legend."
+  },
+  "Olr_JonYoung_02": {
+    "confirmed": false,
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Queensland"
+    ],
+    "tokens": {
+      "olr": [
+        "M̄ay",
+        "mō",
+        "jaw",
+        "m̄o",
+        "nak",
+        "palpal",
+        "men",
+        "Qinsēlan"
+      ]
+    }
+  },
+  "Olr_JonYoung_03": {
+    "tokens": {
+      "olr": [
+        "Nēy",
+        "van",
+        "ma",
+        "nēy",
+        "mō",
+        "la",
+        "jujun̄",
+        "ne",
+        "rēslav",
+        "Jujun̄",
+        "ne",
+        "ni",
+        "men",
+        "Ōlrat"
+      ]
+    },
+    "glosses": [
+      "",
+      "go",
+      "",
+      "",
+      "",
+      "",
+      "man",
+      "",
+      "",
+      "man",
+      "",
+      "",
+      "",
+      "Olrat"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_04": {
+    "tokens": {
+      "olr": [
+        "Nēy",
+        "mō",
+        "pal",
+        "ni",
+        "nēy",
+        "van",
+        "mē",
+        "ni"
+      ]
+    },
+    "glosses": [
+      "3PL",
+      "PRF",
+      "kidnap",
+      "3SG",
+      "3PL",
+      "go",
+      "thither",
+      "3SG"
+    ],
+    "confirmed": true,
+    "translation": "They kidnapped him and took him away."
+  },
+  "Olr_JonYoung_06": {
+    "tokens": {
+      "olr": [
+        "Ni",
+        "m-",
+        "van",
+        "roy",
+        "ka",
+        "ni",
+        "tav",
+        "naw",
+        "ni",
+        "m-",
+        "gis",
+        "mon",
+        "pō",
+        "suy",
+        "naw",
+        "ni",
+        "van",
+        "roy",
+        "ka",
+        "ni",
+        "tav",
+        "naw"
+      ]
+    },
+    "glosses": [
+      "3SG",
+      "PRF",
+      "go",
+      "",
+      "",
+      "",
+      "",
+      "salt.water",
+      "3SG",
+      "PRF",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "go",
+      "",
+      "",
+      "3SG",
+      "",
+      "salt.water"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_07": {
+    "translation": "As soon as the recruiting ship had reached the island, a dinghy was sent to row across among the large rocks and reefs, while the ship was anchored further away in the sea.",
+    "tokens": {
+      "olr": [
+        "Alē",
+        "nak",
+        "palpal",
+        "ne",
+        "m-",
+        "van",
+        "ma",
+        "ni",
+        "mō",
+        "ukaa",
+        "pōt",
+        "lē",
+        "qētē",
+        "vat",
+        "pōt",
+        "tē",
+        "van",
+        "ti",
+        "lē",
+        "lēwa",
+        "vat",
+        "nak",
+        "le",
+        "lam"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "PRF",
+      "go",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "NONDUM₁",
+      "",
+      "",
+      "NONDUM₁",
+      "go",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "LOC",
+      "sea"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_08": {
+    "tokens": {
+      "olr": [
+        "Van",
+        "ma",
+        "vejēn̄",
+        "mē",
+        "jujun̄",
+        "ne",
+        "tē",
+        "tav",
+        "naw",
+        "ti"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "man",
+      "",
+      "",
+      "",
+      "salt.water",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_10": {
+    "tokens": {
+      "olr": [
+        "Mō",
+        "la",
+        "m̄arat",
+        "ne",
+        "van",
+        "mē",
+        "ni",
+        "Qinsēlan"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "go",
+      "thither",
+      "3SG",
+      "Queensland"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_11": {
+    "tokens": {
+      "olr": [
+        "Ni",
+        "m-",
+        "saa",
+        "Qinsēlan",
+        "van",
+        "va–",
+        "van",
+        "tay",
+        "raqa",
+        "ti",
+        "M̄otlav",
+        "saa",
+        "ti",
+        "Qinsēlan",
+        "ni",
+        "m-",
+        "la",
+        "ni"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "Queensland",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Motalava",
+      "live",
+      "",
+      "Queensland",
+      "3SG",
+      "",
+      "",
+      "3SG"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_11_1": {
+    "tokens": {
+      "olr": [
+        "Ni",
+        "m-",
+        "laa",
+        "mēn",
+        "raqa",
+        "ne",
+        "nōrō",
+        "mulē",
+        "ma",
+        "ti",
+        "M̄otlav"
+      ]
+    },
+    "glosses": [
+      "3SG",
+      "PRF",
+      "",
+      "",
+      "",
+      "",
+      "3DU",
+      "",
+      "",
+      "",
+      "Motalava"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_12": {
+    "tokens": {
+      "olr": [
+        "Nōrō",
+        "m-",
+        "saa",
+        "van",
+        "van",
+        "va–",
+        "van",
+        "raqa",
+        "ni",
+        "mō",
+        "la",
+        "putē",
+        "Jarē",
+        "jujun̄",
+        "men",
+        "Ōlrat"
+      ]
+    },
+    "glosses": [
+      "3DU",
+      "PRF",
+      "live",
+      "go",
+      "go",
+      "REDUP",
+      "go",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "man",
+      "",
+      "Olrat"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_13": {
+    "tokens": {
+      "olr": [
+        "Alē",
+        "jujun̄",
+        "nan̄",
+        "mō",
+        "la",
+        "jujun̄",
+        "nok",
+        "Jon",
+        "Young",
+        "Jon",
+        "Young",
+        "Henry"
+      ]
+    },
+    "glosses": [
+      "",
+      "man",
+      "",
+      "",
+      "",
+      "man",
+      "",
+      "John",
+      "Young",
+      "John",
+      "Young",
+      "Henry"
+    ],
+    "confirmed": false
+  },
+  "Olr_JonYoung_14": {
+    "tokens": {
+      "olr": [
+        "Qirii",
+        "ga",
+        "saa",
+        "ti",
+        "qirii",
+        "nōtnōtōn",
+        "Jon",
+        "Young",
+        "mō",
+        "van",
+        "jēn",
+        "Ōlrat"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "John",
+      "Young",
+      "",
+      "go",
+      "",
+      "Olrat"
+    ],
+    "confirmed": false
+  }
+}

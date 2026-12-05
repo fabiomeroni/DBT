@@ -47,14 +47,11 @@
       </Étymologie>
       <Sens identifiant="3plⓢ1">
         <NuméroDeSens>1</NuméroDeSens>
-        <Glose langue="eng">3PL — third person plural subject</Glose>
+        <Glose langue="eng">Third person plural personal pronoun</Glose>
         <gloss>3PL</gloss>
         <Définition>
-          <ReprésentationDeTexte langue="eng">3PL — third person plural subject</ReprésentationDeTexte>
+          <ReprésentationDeTexte langue="eng">Third person plural personal pronoun</ReprésentationDeTexte>
         </Définition>
-        <Notes>
-          <ReprésentationDeTexte langue="eng">Free subject pronoun referring to a plural group not including the speaker. The form varies considerably across the dialect chain, with Lakon showing the most divergent reflex.</ReprésentationDeTexte>
-        </Notes>
         <RelationSémantique>
           <Type>exemple</Type>
           <Cible cible="nondum1">NONDUM₁</Cible>
@@ -117,7 +114,7 @@
           <ReprésentationDeTexte langue="eng">Transitive verb of knowledge. The eastern languages (Nume, Dorig) retain fuller forms with more syllables, while central and western varieties show convergence on a monosyllabic root.</ReprésentationDeTexte>
         </Notes>
       </Sens>
-    </EntréeLexicale>
+    <Sens identifiant="knowⓢ2"><NuméroDeSens>2</NuméroDeSens><Glose langue="eng">hear</Glose><gloss>hear</gloss></Sens></EntréeLexicale>
 
     <!-- ══════════════════════════════════════════════════════════
          ENTRY 4 — properly
@@ -214,9 +211,9 @@
         <ReprésentationDeForme langue="lkn">eln̄a</ReprésentationDeForme>
       <FormePhonétique langue="num">luwluw</FormePhonétique><FormePhonétique langue="drg">lŋa</FormePhonétique><FormePhonétique langue="kro">βalβalaw</FormePhonétique><FormePhonétique langue="olr">ususraː</FormePhonétique><FormePhonétique langue="lkn">ɛlŋa</FormePhonétique></Lemme>
       <ClasseGrammaticale>n.</ClasseGrammaticale>
-      <DomaineSémantique>Language</DomaineSémantique>
+      <DomaineSémantique/>
       <Étymologie>
-        <Étymon>
+        <Étymon langues="drg lkn">
           <Langue>POc</Langue>
           <Forme>*[qa]liŋa-</Forme>
           <Glose langue="eng">voice</Glose>
@@ -225,21 +222,18 @@
           <LienEtymograph>https://evosem.huma-num.fr/etymograph.html?etym=Oceanic/qali%C5%8Ba-&amp;node1=voice</LienEtymograph>
         </Étymon>
       </Étymologie>
-      <Sens identifiant="speechⓢ1">
-        <NuméroDeSens>1</NuméroDeSens>
-        <Glose langue="eng">speech, language, word</Glose>
+      <Sens identifiant="speechⓢ2" langues="drg lkn"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">voice</Glose><gloss>voice</gloss></Sens><Sens identifiant="speechⓢ1">
+        <NuméroDeSens>2</NuméroDeSens>
+        <Glose langue="eng">language</Glose>
         <Définition>
-          <ReprésentationDeTexte langue="eng">speech, language, word</ReprésentationDeTexte>
+          <ReprésentationDeTexte langue="eng">language</ReprésentationDeTexte>
         </Définition>
-        <Notes>
-          <ReprésentationDeTexte langue="eng">Noun denoting spoken language or speech in general. All five languages show distinct forms, reflecting the high rate of lexical differentiation across the Gaua dialect chain.</ReprésentationDeTexte>
-        </Notes>
         <RelationSémantique>
           <Type>renvoi</Type>
           <Cible cible="poss">POSS:1INCL.PL</Cible>
           <GloseRelation langue="eng">possessive in example</GloseRelation>
         </RelationSémantique>
-      </Sens>
+      <Exemples>{{cite: papers#negation_example_01}}</Exemples></Sens>
     </EntréeLexicale>
 
     <!-- ══════════════════════════════════════════════════════════
@@ -254,7 +248,7 @@
         <ReprésentationDeForme langue="lkn">-ngēj</ReprésentationDeForme>
       <FormePhonétique langue="num">namɣin</FormePhonétique><FormePhonétique langue="drg">-ɣɪn</FormePhonétique><FormePhonétique langue="kro">namɪɣɪn</FormePhonétique><FormePhonétique langue="olr">mʊt͡ʃ</FormePhonétique><FormePhonétique langue="lkn">-nɣɪt͡ʃ</FormePhonétique></Lemme>
       <ClasseGrammaticale>poss.</ClasseGrammaticale>
-      <DomaineSémantique>Grammar</DomaineSémantique>
+      <DomaineSémantique/>
       <Sens identifiant="possⓢ1">
         <NuméroDeSens>1</NuméroDeSens>
         <Glose langue="eng">POSS:1INCL.PL — 1st person inclusive plural possessive</Glose>
@@ -263,13 +257,12 @@
           <ReprésentationDeTexte langue="eng">POSS:1INCL.PL — 1st person inclusive plural possessive</ReprésentationDeTexte>
         </Définition>
         <Notes>
-          <ReprésentationDeTexte langue="eng">Possessive marker encoding the 1st person inclusive plural possessor (speaker + addressee + others). Appears as a suffix or clitic on the possessed noun. The inclusive/exclusive distinction in possessives is a well-preserved Oceanic feature across all five languages.</ReprésentationDeTexte>
+          <ReprésentationDeTexte langue="eng">Possessive marker encoding the 1st person inclusive plural possessor (speaker + addressee + others).</ReprésentationDeTexte>
         </Notes>
-      </Sens>
+      <Exemples>{{cite: papers#negation_example_01}}</Exemples></Sens>
     </EntréeLexicale>
 
-      <!-- ══════════ PRONOUN — 1SG ══════════ -->
-    <EntréeLexicale identifiant="1sg">
+  <EntréeLexicale identifiant="proposed_morning"><Lemme><ReprésentationDeForme langue="num">Talōw</ReprésentationDeForme><ReprésentationDeForme langue="drg">Rorwor</ReprésentationDeForme><ReprésentationDeForme langue="kro">Rorwor</ReprésentationDeForme><ReprésentationDeForme langue="olr">Matvas</ReprésentationDeForme><ReprésentationDeForme langue="lkn">Matpäh</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">talʊw</FormePhonétique><FormePhonétique langue="drg" statut="auto">rɔrwɔr</FormePhonétique><FormePhonétique langue="kro" statut="auto">rɔrwɔr</FormePhonétique><FormePhonétique langue="olr" statut="auto">matβas</FormePhonétique><FormePhonétique langue="lkn" statut="auto">matpæh</FormePhonétique></Lemme><ClasseGrammaticale/><DomaineSémantique/><Sens identifiant="proposed_morning⒢1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">morning</Glose><gloss>morning</gloss><Exemples>{{cite: fieldnotes#0#d01.Road:01}}</Exemples></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_good"><Lemme><ReprésentationDeForme langue="num">bon̄</ReprésentationDeForme><ReprésentationDeForme langue="drg">wē</ReprésentationDeForme><ReprésentationDeForme langue="kro">wē</ReprésentationDeForme><ReprésentationDeForme langue="olr">wē</ReprésentationDeForme><ReprésentationDeForme langue="lkn">wē</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">ᵐbɔŋ</FormePhonétique><FormePhonétique langue="drg" statut="auto">wɪ</FormePhonétique><FormePhonétique langue="kro" statut="auto">wɪ</FormePhonétique><FormePhonétique langue="olr" statut="auto">wɪ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">wɪ</FormePhonétique></Lemme><ClasseGrammaticale/><DomaineSémantique/><Sens identifiant="proposed_good⒢1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">good</Glose><gloss>good</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_sta"><Lemme><ReprésentationDeForme langue="num">ve-</ReprésentationDeForme><ReprésentationDeForme langue="drg">va-</ReprésentationDeForme><ReprésentationDeForme langue="kro">v-</ReprésentationDeForme><ReprésentationDeForme langue="olr">ga</ReprésentationDeForme><ReprésentationDeForme langue="lkn">ga</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">βɛ-</FormePhonétique><FormePhonétique langue="drg" statut="auto">βa-</FormePhonétique><FormePhonétique langue="kro" statut="auto">β-</FormePhonétique><FormePhonétique langue="olr" statut="auto">ɣa</FormePhonétique><FormePhonétique langue="lkn" statut="auto">ɣa</FormePhonétique></Lemme><ClasseGrammaticale/><DomaineSémantique/><Sens identifiant="proposed_sta⒢1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">STA</Glose><gloss>STA</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_afternoon"><Lemme><ReprésentationDeForme langue="num">Revrev</ReprésentationDeForme><ReprésentationDeForme langue="drg">Qōn̄</ReprésentationDeForme><ReprésentationDeForme langue="kro">Qōn̄</ReprésentationDeForme><ReprésentationDeForme langue="olr">Ravrav</ReprésentationDeForme><ReprésentationDeForme langue="lkn">Qēn̄</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">rɛβrɛβ</FormePhonétique><FormePhonétique langue="drg" statut="auto">k͡pʷʊŋ</FormePhonétique><FormePhonétique langue="kro">k͡pʷʊŋ</FormePhonétique><FormePhonétique langue="olr" statut="auto">raβraβ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">k͡pʷɪŋ</FormePhonétique></Lemme><ClasseGrammaticale/><DomaineSémantique/><Étymologie><Étymon langues="drg kro lkn"/></Étymologie><Sens identifiant="proposed_afternoon⒢1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">afternoon</Glose><gloss>afternoon</gloss><Exemples>{{cite: fieldnotes#0#d01.Road:02}}</Exemples></Sens><Sens identifiant="proposed_afternoonⓢ1"><NuméroDeSens>2</NuméroDeSens><Glose langue="eng">full day of 24 hours</Glose><gloss>full day of 24 hours</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_3sg"><Lemme><ReprésentationDeForme langue="kro">-n</ReprésentationDeForme><FormePhonétique langue="kro" statut="auto">-n</FormePhonétique></Lemme><Sens identifiant="proposed_3sgⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">3SG</Glose><gloss>3SG</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_want"><Lemme><ReprésentationDeForme langue="num">mōrōs</ReprésentationDeForme><ReprésentationDeForme langue="drg">mrōs</ReprésentationDeForme><ReprésentationDeForme langue="kro">mōrōs</ReprésentationDeForme><ReprésentationDeForme langue="olr">mērēs</ReprésentationDeForme><ReprésentationDeForme langue="lkn">marēs</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">mʊrʊs</FormePhonétique><FormePhonétique langue="drg" statut="auto">mrʊs</FormePhonétique><FormePhonétique langue="kro" statut="auto">mʊrʊs</FormePhonétique><FormePhonétique langue="olr" statut="auto">mɪrɪs</FormePhonétique><FormePhonétique langue="lkn" statut="auto">marɪs</FormePhonétique></Lemme><ClasseGrammaticale>v</ClasseGrammaticale><Étymologie><Étymon langues="num drg kro olr lkn"/></Étymologie><Sens identifiant="proposed_wantⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">want</Glose><gloss>want</gloss></Sens><Sens identifiant="proposed_wantⓢ2"><NuméroDeSens>2</NuméroDeSens><Glose langue="eng">love</Glose><gloss>love</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_iam2"><Lemme><ReprésentationDeForme langue="num">(v)ata</ReprésentationDeForme><ReprésentationDeForme langue="drg">nok</ReprésentationDeForme><ReprésentationDeForme langue="lkn">nok</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">(β)ata</FormePhonétique><FormePhonétique langue="drg" statut="auto">nɔk</FormePhonétique><FormePhonétique langue="lkn" statut="auto">nɔk</FormePhonétique></Lemme><Sens identifiant="proposed_iam2ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">IAM2</Glose><gloss>IAM2</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_properly"><Lemme><ReprésentationDeForme langue="num">lin̄lin̄i</ReprésentationDeForme><ReprésentationDeForme langue="drg">tavul</ReprésentationDeForme><ReprésentationDeForme langue="kro">tavul</ReprésentationDeForme><ReprésentationDeForme langue="olr">vēlēē</ReprésentationDeForme><ReprésentationDeForme langue="lkn">kere</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">liŋliŋi</FormePhonétique><FormePhonétique langue="drg" statut="auto">taβul</FormePhonétique><FormePhonétique langue="kro" statut="auto">taβul</FormePhonétique><FormePhonétique langue="olr" statut="auto">βɪlɪː</FormePhonétique><FormePhonétique langue="lkn" statut="auto">kɛrɛ</FormePhonétique></Lemme><Sens identifiant="proposed_properlyⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">properly</Glose><gloss>properly</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_well"><Lemme><ReprésentationDeForme langue="num">mēlē</ReprésentationDeForme><ReprésentationDeForme langue="drg">mlē</ReprésentationDeForme><ReprésentationDeForme langue="kro">mala</ReprésentationDeForme><ReprésentationDeForme langue="olr">mula</ReprésentationDeForme><ReprésentationDeForme langue="lkn">lēh</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">mɪlɪ</FormePhonétique><FormePhonétique langue="drg" statut="auto">mlɪ</FormePhonétique><FormePhonétique langue="kro" statut="auto">mala</FormePhonétique><FormePhonétique langue="olr" statut="auto">mula</FormePhonétique><FormePhonétique langue="lkn" statut="auto">lɪh</FormePhonétique></Lemme><Sens identifiant="proposed_wellⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">well</Glose><gloss>well</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_dx2"><Lemme><ReprésentationDeForme langue="num">nen</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">nɛn</FormePhonétique></Lemme><Sens identifiant="proposed_dx2ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">DX2</Glose><gloss>DX2</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_sing"><Lemme><ReprésentationDeForme langue="num">tottorak</ReprésentationDeForme><ReprésentationDeForme langue="drg">totrak</ReprésentationDeForme><ReprésentationDeForme langue="lkn">jajak</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">tɔttɔrak</FormePhonétique><FormePhonétique langue="drg" statut="auto">tɔtrak</FormePhonétique><FormePhonétique langue="lkn" statut="auto">t͡ʃat͡ʃak</FormePhonétique></Lemme><Sens identifiant="proposed_singⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">sing</Glose><gloss>sing</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_one"><Lemme><ReprésentationDeForme langue="num">Tuar</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">tuar</FormePhonétique></Lemme><Sens identifiant="proposed_oneⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">one</Glose><gloss>one</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_go"><Lemme><ReprésentationDeForme langue="num">van</ReprésentationDeForme><ReprésentationDeForme langue="drg">van</ReprésentationDeForme><ReprésentationDeForme langue="kro">van</ReprésentationDeForme><ReprésentationDeForme langue="olr">van</ReprésentationDeForme><ReprésentationDeForme langue="lkn">van</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">βan</FormePhonétique><FormePhonétique langue="drg" statut="auto">βan</FormePhonétique><FormePhonétique langue="kro" statut="auto">βan</FormePhonétique><FormePhonétique langue="olr" statut="auto">βan</FormePhonétique><FormePhonétique langue="lkn" statut="auto">βan</FormePhonétique></Lemme><Sens identifiant="proposed_goⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">go</Glose><gloss>go</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_where"><Lemme><ReprésentationDeForme langue="num">ve</ReprésentationDeForme><ReprésentationDeForme langue="drg">a ve</ReprésentationDeForme><ReprésentationDeForme langue="kro">ave</ReprésentationDeForme><ReprésentationDeForme langue="olr">ave</ReprésentationDeForme><ReprésentationDeForme langue="lkn">have</ReprésentationDeForme><FormePhonétique langue="num">βɛ</FormePhonétique><FormePhonétique langue="drg" statut="auto">a βɛ</FormePhonétique><FormePhonétique langue="kro" statut="auto">aβɛ</FormePhonétique><FormePhonétique langue="olr" statut="auto">aβɛ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">haβɛ</FormePhonétique></Lemme><Étymologie><Étymon langues="num drg kro olr lkn"/></Étymologie><Sens identifiant="proposed_whereⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">where</Glose><gloss>where</gloss><Exemples>{{cite: fieldnotes#0#d01.Road:06}}</Exemples></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_iam1"><Lemme><ReprésentationDeForme langue="num">ve</ReprésentationDeForme><ReprésentationDeForme langue="drg">m-</ReprésentationDeForme><ReprésentationDeForme langue="lkn">ēn</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">βɛ</FormePhonétique><FormePhonétique langue="drg" statut="auto">m-</FormePhonétique><FormePhonétique langue="lkn" statut="auto">ɪn</FormePhonétique></Lemme><Sens identifiant="proposed_iam1ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">IAM1</Glose><gloss>IAM1</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_nondum_"><Lemme><ReprésentationDeForme langue="num">vitis</ReprésentationDeForme><ReprésentationDeForme langue="drg">sowse</ReprésentationDeForme><ReprésentationDeForme langue="kro">tē</ReprésentationDeForme><ReprésentationDeForme langue="olr">tē</ReprésentationDeForme><ReprésentationDeForme langue="lkn">atē</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">βitis</FormePhonétique><FormePhonétique langue="drg" statut="auto">sɔwsɛ</FormePhonétique><FormePhonétique langue="kro" statut="auto">tɪ</FormePhonétique><FormePhonétique langue="olr" statut="auto">tɪ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">atɪ</FormePhonétique></Lemme><Sens identifiant="proposed_nondum_ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">NONDUM₁</Glose><gloss>NONDUM₁</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_wenagon"><Lemme><ReprésentationDeForme langue="num">Wenagon</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">wɛnaɣɔn</FormePhonétique></Lemme><Sens identifiant="proposed_wenagonⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Wenagon</Glose><gloss>Wenagon</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_a_lot"><Lemme><ReprésentationDeForme langue="num">wos</ReprésentationDeForme><ReprésentationDeForme langue="drg">adan</ReprésentationDeForme><ReprésentationDeForme langue="kro">mamaavis</ReprésentationDeForme><ReprésentationDeForme langue="olr">sasa</ReprésentationDeForme><ReprésentationDeForme langue="lkn">siisa</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">wɔs</FormePhonétique><FormePhonétique langue="drg" statut="auto">aⁿdan</FormePhonétique><FormePhonétique langue="kro" statut="auto">mamaːβis</FormePhonétique><FormePhonétique langue="olr" statut="auto">sasa</FormePhonétique><FormePhonétique langue="lkn" statut="auto">siːsa</FormePhonétique></Lemme><Sens identifiant="proposed_a_lotⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">a.lot</Glose><gloss>a.lot</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_2sg_1"><Lemme><ReprésentationDeForme langue="drg">Nēk</ReprésentationDeForme><ReprésentationDeForme langue="lkn">Nēk</ReprésentationDeForme><FormePhonétique langue="drg" statut="auto">nɪk</FormePhonétique><FormePhonétique langue="lkn" statut="auto">nɪk</FormePhonétique></Lemme><Sens identifiant="proposed_2sg_1ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">2SG</Glose><gloss>2SG</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_art"><Lemme><ReprésentationDeForme langue="kro">Na-</ReprésentationDeForme><FormePhonétique langue="kro" statut="auto">na-</FormePhonétique></Lemme><Sens identifiant="proposed_artⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">ART</Glose><gloss>ART</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_name"><Lemme><ReprésentationDeForme langue="kro">ssa</ReprésentationDeForme><FormePhonétique langue="kro" statut="auto">ssa</FormePhonétique></Lemme><Sens identifiant="proposed_nameⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">name</Glose><gloss>name</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_wus_melmel"><Lemme><ReprésentationDeForme langue="kro">Wusēmelmel</ReprésentationDeForme><FormePhonétique langue="kro" statut="auto">wusɪmɛlmɛl</FormePhonétique></Lemme><Sens identifiant="proposed_wus_melmelⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Wusēmelmel</Glose><gloss>Wusēmelmel</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_intj"><Lemme><ReprésentationDeForme langue="olr">E</ReprésentationDeForme><ReprésentationDeForme langue="lkn">E</ReprésentationDeForme><FormePhonétique langue="olr" statut="auto">ɛ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">ɛ</FormePhonétique></Lemme><Sens identifiant="proposed_intjⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">INTJ</Glose><gloss>INTJ</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_prf"><Lemme><ReprésentationDeForme langue="olr">mō</ReprésentationDeForme><ReprésentationDeForme langue="lkn">ēn</ReprésentationDeForme><FormePhonétique langue="olr" statut="auto">mʊ</FormePhonétique><FormePhonétique langue="lkn" statut="auto">ɪn</FormePhonétique></Lemme><Sens identifiant="proposed_prfⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">PRF</Glose><gloss>PRF</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_2sg_2"><Lemme><ReprésentationDeForme langue="olr">nēk</ReprésentationDeForme><ReprésentationDeForme langue="lkn">nēk</ReprésentationDeForme><FormePhonétique langue="olr" statut="auto">nɪk</FormePhonétique><FormePhonétique langue="lkn" statut="auto">nɪk</FormePhonétique></Lemme><Sens identifiant="proposed_2sg_2ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">2SG</Glose><gloss>2SG</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="1sg">
       <Lemme>
         <ReprésentationDeForme langue="num">na</ReprésentationDeForme>
         <ReprésentationDeForme langue="drg">na</ReprésentationDeForme>
@@ -306,7 +299,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 2SG ══════════ -->
     <EntréeLexicale identifiant="2sg">
       <Lemme>
         <ReprésentationDeForme langue="num">nik</ReprésentationDeForme>
@@ -344,7 +336,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 3SG ══════════ -->
     <EntréeLexicale identifiant="3sg">
       <Lemme>
         <ReprésentationDeForme langue="num">ni</ReprésentationDeForme>
@@ -382,7 +373,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1INC.DU ══════════ -->
     <EntréeLexicale identifiant="1incdu">
       <Lemme>
         <ReprésentationDeForme langue="num">duru</ReprésentationDeForme>
@@ -420,7 +410,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1EXC.DU ══════════ -->
     <EntréeLexicale identifiant="1excdu">
       <Lemme>
         <ReprésentationDeForme langue="num">kamar</ReprésentationDeForme>
@@ -450,15 +439,14 @@
       </Étymologie>
       <Sens identifiant="1excduⓢ1">
         <NuméroDeSens>1</NuméroDeSens>
-        <Glose langue="eng">1EXC.DU — first person exclusive dual independent pronoun</Glose>
+        <Glose langue="eng">us two (exclusive)</Glose>
         <gloss>1EXC.DU</gloss>
         <Définition>
-          <ReprésentationDeTexte langue="eng">1EXC.DU — first person exclusive dual independent pronoun</ReprésentationDeTexte>
+          <ReprésentationDeTexte langue="eng">us two (exclusive)</ReprésentationDeTexte>
         </Définition>
-      </Sens>
+      <RelationSémantique><Type>synonym</Type><Cible cible="1incduⓢ1">duru</Cible></RelationSémantique></Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 2DU ══════════ -->
     <EntréeLexicale identifiant="2du">
       <Lemme>
         <ReprésentationDeForme langue="num">kumur</ReprésentationDeForme>
@@ -496,7 +484,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 3DU ══════════ -->
     <EntréeLexicale identifiant="3du">
       <Lemme>
         <ReprésentationDeForme langue="num">ruru</ReprésentationDeForme>
@@ -534,7 +521,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1INC.TRI ══════════ -->
     <EntréeLexicale identifiant="1inctri">
       <Lemme>
         <ReprésentationDeForme langue="num">dōtōl</ReprésentationDeForme>
@@ -564,15 +550,14 @@
       </Étymologie>
       <Sens identifiant="1inctriⓢ1">
         <NuméroDeSens>1</NuméroDeSens>
-        <Glose langue="eng">1INC.TRI — first person inclusive trial independent pronoun</Glose>
+        <Glose langue="eng">First person inclusive trial independent pronoun</Glose>
         <gloss>1INC.TRI</gloss>
         <Définition>
-          <ReprésentationDeTexte langue="eng">1INC.TRI — first person inclusive trial independent pronoun</ReprésentationDeTexte>
+          <ReprésentationDeTexte langue="eng">First person inclusive trial independent pronoun</ReprésentationDeTexte>
         </Définition>
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1EXC.TRI ══════════ -->
     <EntréeLexicale identifiant="1exctri">
       <Lemme>
         <ReprésentationDeForme langue="num">kamatōl</ReprésentationDeForme>
@@ -610,7 +595,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 2TRI ══════════ -->
     <EntréeLexicale identifiant="2tri">
       <Lemme>
         <ReprésentationDeForme langue="num">kōmtōl</ReprésentationDeForme>
@@ -648,7 +632,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 3TRI ══════════ -->
     <EntréeLexicale identifiant="3tri">
       <Lemme>
         <ReprésentationDeForme langue="num">rōtōl</ReprésentationDeForme>
@@ -686,7 +669,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1INC.PL ══════════ -->
     <EntréeLexicale identifiant="1incpl">
       <Lemme>
         <ReprésentationDeForme langue="num">gin</ReprésentationDeForme>
@@ -724,7 +706,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 1EXC.PL ══════════ -->
     <EntréeLexicale identifiant="1excpl">
       <Lemme>
         <ReprésentationDeForme langue="num">kama</ReprésentationDeForme>
@@ -762,7 +743,6 @@
       </Sens>
     </EntréeLexicale>
 
-    <!-- ══════════ PRONOUN — 2PL ══════════ -->
     <EntréeLexicale identifiant="2pl">
       <Lemme>
         <ReprésentationDeForme langue="num">kimi</ReprésentationDeForme>
@@ -800,6 +780,7 @@
       </Sens>
     </EntréeLexicale>
 
-  </Dictionnaire>
+    <EntréeLexicale identifiant="proposed_gaua"><Lemme><ReprésentationDeForme langue="drg">Lkon</ReprésentationDeForme><FormePhonétique langue="drg" statut="auto">lkɔn</FormePhonétique><ReprésentationDeForme langue="lkn">Lakon</ReprésentationDeForme><FormePhonétique langue="lkn" statut="auto">lakɔn</FormePhonétique><ReprésentationDeForme langue="olr">Lakon</ReprésentationDeForme><FormePhonétique langue="olr" statut="auto">lakɔn</FormePhonétique></Lemme><Étymologie><Étymon langues="drg olr lkn"/></Étymologie><Sens identifiant="proposed_gauaⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">The island of Gaua as a whole</Glose><gloss>Gaua</gloss><Exemples>{{cite: crdo-LHT_AF020604.xml#en_fr_Drg_Wrisris_05}}
+{{cite: crdo-LKN_QAT.xml#en_Lkn_Qat_112}}</Exemples></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_gaua_1"><Lemme><ReprésentationDeForme langue="lkn">Lakon</ReprésentationDeForme><FormePhonétique langue="lkn" statut="auto">lakɔn</FormePhonétique></Lemme><Sens identifiant="proposed_gaua_1ⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Gaua</Glose><gloss>Gaua</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="go"><Lemme><ReprésentationDeForme langue="kro">Gō</ReprésentationDeForme><FormePhonétique langue="kro" statut="auto">ɣʊ</FormePhonétique></Lemme><Sens identifiant="goⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">The island of Gaua as a whole</Glose><gloss>Gaua</gloss><Exemples>{{cite: fieldnotes#2#d03.Torba:11}}</Exemples></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed_1exc_pl"><Lemme><ReprésentationDeForme langue="drg">-kma</ReprésentationDeForme><FormePhonétique langue="drg" statut="auto">-kma</FormePhonétique></Lemme><ClasseGrammaticale>poss.</ClasseGrammaticale><Sens identifiant="proposed_1exc_plⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Inalienable possession suffix for first person plural exclusive.</Glose><gloss>1EXC.PL</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed__thither__form"><Lemme><ReprésentationDeForme langue="num">at</ReprésentationDeForme><ReprésentationDeForme langue="drg">aat</ReprésentationDeForme><ReprésentationDeForme langue="kro">ät</ReprésentationDeForme><ReprésentationDeForme langue="olr">at</ReprésentationDeForme><ReprésentationDeForme langue="lkn">at</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">at</FormePhonétique><FormePhonétique langue="drg" statut="auto">aːt</FormePhonétique><FormePhonétique langue="kro" statut="auto">æt</FormePhonétique><FormePhonétique langue="olr" statut="auto">at</FormePhonétique><FormePhonétique langue="lkn" statut="auto">at</FormePhonétique></Lemme><Étymologie><Étymon langues="num drg kro olr lkn"/></Étymologie><Sens identifiant="proposed__thither__formⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Centrifugal, allotropic directional (targeted towards anyone but the speaker)</Glose><gloss>thither</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed__hither__form"><Lemme><ReprésentationDeForme langue="num">ma</ReprésentationDeForme><ReprésentationDeForme langue="drg">ma</ReprésentationDeForme><ReprésentationDeForme langue="kro">ma</ReprésentationDeForme><ReprésentationDeForme langue="olr">ma</ReprésentationDeForme><ReprésentationDeForme langue="lkn">ma</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">ma</FormePhonétique><FormePhonétique langue="drg" statut="auto">ma</FormePhonétique><FormePhonétique langue="kro" statut="auto">ma</FormePhonétique><FormePhonétique langue="olr" statut="auto">ma</FormePhonétique><FormePhonétique langue="lkn" statut="auto">ma</FormePhonétique></Lemme><Étymologie><Étymon langues="num drg kro olr lkn"/></Étymologie><Sens identifiant="proposed__hither__formⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">Centripetal, egotropic directional (targeted towards the speaker)</Glose><gloss>hither</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed__across__form"><Lemme><ReprésentationDeForme langue="drg">vak</ReprésentationDeForme><ReprésentationDeForme langue="kro">vak</ReprésentationDeForme><ReprésentationDeForme langue="olr">vak</ReprésentationDeForme><ReprésentationDeForme langue="lkn">päh</ReprésentationDeForme><FormePhonétique langue="drg" statut="auto">βak</FormePhonétique><FormePhonétique langue="kro" statut="auto">βak</FormePhonétique><FormePhonétique langue="olr" statut="auto">βak</FormePhonétique><FormePhonétique langue="lkn" statut="auto">pæh</FormePhonétique><ReprésentationDeForme langue="num">van</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">βan</FormePhonétique></Lemme><ClasseGrammaticale>dir</ClasseGrammaticale><Étymologie><Étymon langues="num drg kro olr lkn"><Langue>POc</Langue><Forme>*pano</Forme><Glose langue="eng">go (away), move in a transverse direction</Glose><LienTLOPO>https://tlopo.clld.org/parameters/5-6-3-1-389-POc-pano-a#4/-21.69/169.81</LienTLOPO></Étymon></Étymologie><Sens identifiant="proposed__across__formⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">across</Glose><gloss>across</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed__in__up__form"><Lemme><ReprésentationDeForme langue="num">sa</ReprésentationDeForme><ReprésentationDeForme langue="drg">sag</ReprésentationDeForme><ReprésentationDeForme langue="kro">sa</ReprésentationDeForme><ReprésentationDeForme langue="olr">saa</ReprésentationDeForme><ReprésentationDeForme langue="lkn">hag</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">sa</FormePhonétique><FormePhonétique langue="drg" statut="auto">saɣ</FormePhonétique><FormePhonétique langue="kro" statut="auto">sa</FormePhonétique><FormePhonétique langue="olr" statut="auto">saː</FormePhonétique><FormePhonétique langue="lkn" statut="auto">haɣ</FormePhonétique></Lemme><ClasseGrammaticale>dir</ClasseGrammaticale><Étymologie><Étymon langues="num drg kro olr lkn"><Langue>POc</Langue><Forme>*sake</Forme><Glose langue="eng">(go) upward</Glose><LienTLOPO>https://tlopo.clld.org/parameters/2-8-3-3-273-POc-sake-a#4/-6.44/179.57</LienTLOPO></Étymon></Étymologie><Sens identifiant="proposed__in__up__formⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">in, up</Glose><gloss>uphill</gloss></Sens></EntréeLexicale><EntréeLexicale identifiant="proposed__down__out__form"><Lemme><ReprésentationDeForme langue="num">ror</ReprésentationDeForme><ReprésentationDeForme langue="drg">ror</ReprésentationDeForme><ReprésentationDeForme langue="kro">ror</ReprésentationDeForme><ReprésentationDeForme langue="olr">roy</ReprésentationDeForme><ReprésentationDeForme langue="lkn">hōw</ReprésentationDeForme><FormePhonétique langue="num" statut="auto">rɔr</FormePhonétique><FormePhonétique langue="drg" statut="auto">rɔr</FormePhonétique><FormePhonétique langue="kro" statut="auto">rɔr</FormePhonétique><FormePhonétique langue="olr" statut="auto">rɔj</FormePhonétique><FormePhonétique langue="lkn" statut="auto">hʊw</FormePhonétique></Lemme><ClasseGrammaticale>dir</ClasseGrammaticale><Étymologie><Étymon langues="num drg kro olr lkn"><Langue>POc</Langue><Forme>*sipo</Forme><Glose langue="eng">(go) downwards</Glose><LienTLOPO>https://tlopo.clld.org/parameters/2-8-3-3-277-POc-sipo-a#5/-12.247/168.418</LienTLOPO><LienEtymograph>https://evosem.huma-num.fr/etymograph.html?etym=p-Oceanic/sipo</LienEtymograph></Étymon></Étymologie><Sens identifiant="proposed__down__out__formⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">down, out</Glose><gloss>downhill</gloss></Sens></EntréeLexicale></Dictionnaire>
 
 </RessourceLexicale>

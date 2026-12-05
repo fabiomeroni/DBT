@@ -1,0 +1,111 @@
+{
+  "Drg_Daughters_01": {
+    "tokens": {
+      "drg": [
+        "O",
+        "susrēg",
+        "ble",
+        "mraw",
+        "sa",
+        "m-",
+        "van",
+        "tm̄e",
+        "seg"
+      ]
+    },
+    "glosses": [
+      "ART",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Drg_Daughters_02": {
+    "tokens": {
+      "drg": [
+        "O",
+        "rqa",
+        "valrēg",
+        "ma",
+        "i",
+        "ntōn",
+        "wo",
+        "m̄erm̄er",
+        "rqa",
+        "sutwal",
+        "brēmalwo",
+        "tuar",
+        "otik"
+      ]
+    },
+    "glosses": [
+      "ART",
+      "woman",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "woman",
+      "",
+      "",
+      "other",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Drg_Daughters_03": {
+    "tokens": {
+      "drg": [
+        "Tōlnēr",
+        "togtog",
+        "avvan",
+        "tuar",
+        "rāvrēv",
+        "vverār",
+        "ron̄:",
+        "“Tōlgēn",
+        "s-",
+        "sēw",
+        "a",
+        "Tō",
+        "Tōlgēn",
+        "s-",
+        "van",
+        "sālsēl",
+        "ngatōlgēn",
+        "o",
+        "mās.”"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "other",
+      "",
+      "",
+      "",
+      "1 inclusive trial",
+      "",
+      "",
+      "",
+      "Tō",
+      "1 inclusive trial",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "negation_example_01": {
+    "confirmed": true,
+    "glosses": [
+      "3PL",
+      "NONDUM₁",
+      "know",
+      "properly",
+      "NONDUM₂",
+      "ART",
+      "speech",
+      "POSS:1INCL.PL"
+    ],
+    "tokens": {
+      "drg": [
+        "nēr",
+        "sowse",
+        "vrēgēl",
+        "tavul",
+        "te",
+        "na",
+        "ln̄a",
+        "-gēn"
+      ],
+      "kro": [
+        "nēr",
+        "tē",
+        "ron̄",
+        "tavul",
+        "wōs.mele",
+        "o",
+        "valvalaw",
+        "namēgēn"
+      ],
+      "lkn": [
+        "gēē",
+        "atē",
+        "ron̄",
+        "kere",
+        "avōh.male",
+        "",
+        "eln̄a",
+        "-ngēj"
+      ],
+      "num": [
+        "nir",
+        "vitis",
+        "gil",
+        "lin̄lin̄i",
+        "mi",
+        "u",
+        "luwluw",
+        "namgin"
+      ],
+      "olr": [
+        "nēy",
+        "tē",
+        "ron̄",
+        "vēlēē",
+        "wōs.mele",
+        "",
+        "ususraa",
+        "mōj"
+      ]
+    }
+  }
+}

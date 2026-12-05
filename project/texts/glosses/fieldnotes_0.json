@@ -1,12 +1,878 @@
 {
   "d01.Road:01": {
+    "confirmed": false,
+    "glosses": [
+      "morning",
+      "STA",
+      "good"
+    ],
     "tokens": {
-      "num": ["Talōw", "ve-", "bon̄"],
-      "drg": ["Rorwor", "va-", "wē"],
-      "kro": ["Rorwor", "v-", "wē"],
-      "olr": ["Matvas", "ga", "wē"],
-      "lkn": ["Matpäh", "ga", "wē"]
+      "num": [
+        "Talōw",
+        "ve-",
+        "bon̄"
+      ],
+      "drg": [
+        "Rorwor",
+        "va-",
+        "wē"
+      ],
+      "kro": [
+        "Rorwor",
+        "v-",
+        "wē"
+      ],
+      "olr": [
+        "Matvas",
+        "ga",
+        "wē"
+      ],
+      "lkn": [
+        "Matpäh",
+        "ga",
+        "wē"
+      ]
     },
-    "glosses": ["morning", "STA", "good"]
+    "translation": "Good morning."
+  },
+  "d01.Road:02": {
+    "tokens": {
+      "num": [
+        "Revrev",
+        "ve-",
+        "bon̄"
+      ],
+      "drg": [
+        "Qōn̄",
+        "va-",
+        "wē"
+      ],
+      "kro": [
+        "Qōn̄",
+        "v-",
+        "wē"
+      ],
+      "olr": [
+        "Ravrav",
+        "ga",
+        "wē"
+      ],
+      "lkn": [
+        "Qēn̄",
+        "ga",
+        "wē"
+      ]
+    },
+    "glosses": [
+      "afternoon",
+      "STA",
+      "good"
+    ],
+    "confirmed": true,
+    "translation": "Good afternoon."
+  },
+  "d01.Road:05": {
+    "confirmed": false,
+    "glosses": [
+      "1SG",
+      "well",
+      "1SG",
+      "STA",
+      "good",
+      "a.lot"
+    ],
+    "tokens": {
+      "num": [
+        "Na",
+        "mēlē",
+        "na",
+        "ve-",
+        "bon̄",
+        "wos"
+      ],
+      "drg": [
+        "Na",
+        "mlē",
+        "na",
+        "va-",
+        "wē",
+        "adan"
+      ],
+      "kro": [
+        "Na",
+        "mala",
+        "na",
+        "v-",
+        "wē",
+        "mamaavis"
+      ],
+      "olr": [
+        "Na",
+        "mula",
+        "na",
+        "ga",
+        "wē",
+        "sasa"
+      ],
+      "lkn": [
+        "Na",
+        "lēh",
+        "na",
+        "ga",
+        "wē",
+        "siisa"
+      ]
+    },
+    "translation": "I am also good."
+  },
+  "d01.Road:06": {
+    "confirmed": false,
+    "glosses": [
+      "2SG",
+      "STA",
+      "want",
+      "POT?",
+      "STA",
+      "go",
+      "where"
+    ],
+    "tokens": {
+      "num": [
+        "Nik",
+        "ve-",
+        "mōrōs",
+        "te",
+        "",
+        "van",
+        "ve?"
+      ],
+      "drg": [
+        "Nēk",
+        "va-",
+        "mrōs",
+        "",
+        "",
+        "van",
+        "a.ve?"
+      ],
+      "kro": [
+        "Nēk",
+        "v-",
+        "mōrōs",
+        "",
+        "v-",
+        "van",
+        "ave?"
+      ],
+      "olr": [
+        "Nēk",
+        "ga",
+        "mērēs",
+        "",
+        "",
+        "van",
+        "ave?"
+      ],
+      "lkn": [
+        "Nēk",
+        "ga",
+        "marēs",
+        "",
+        "ga",
+        "van",
+        "have?"
+      ]
+    },
+    "translation": "Where do you want to go?"
+  },
+  "d01.Road:18": {
+    "translation": "[lok hag]"
+  },
+  "d01.Road:20": {
+    "tokens": {
+      "num": [
+        "Auu",
+        "Aras",
+        "",
+        "wos"
+      ],
+      "drg": [
+        "Auu",
+        "Arās",
+        "soqsoq",
+        "sa"
+      ],
+      "kro": [
+        "Auu",
+        "Aräs",
+        "",
+        "mamaavis"
+      ],
+      "olr": [
+        "Auu",
+        "Ras",
+        "veve",
+        "sasa"
+      ],
+      "lkn": [
+        "Auu",
+        "Rah",
+        "",
+        "siisa"
+      ]
+    },
+    "glosses": [
+      "INTJ",
+      "far",
+      "",
+      "a.lot"
+    ],
+    "confirmed": false,
+    "translation": "Yo, that is so far away!"
+  },
+  "d01.Road:08": {
+    "translation": "(You want to go there) To do what?",
+    "tokens": {
+      "num": [
+        "",
+        "Nik",
+        "te",
+        "dese",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "Sur",
+        "nēk",
+        "s-",
+        "daksav",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "Dasva",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "Nēk",
+        "ga",
+        "",
+        "van",
+        "jaw",
+        "sa"
+      ],
+      "lkn": [
+        "",
+        "Nēk",
+        "ga",
+        "",
+        "van",
+        "",
+        "vaha"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d01.Road:04": {
+    "translation": "I am (very) good, and you?",
+    "tokens": {
+      "num": [
+        "Na",
+        "na",
+        "ve-",
+        "bon̄",
+        "",
+        "ba",
+        "nik",
+        "",
+        ""
+      ],
+      "drg": [
+        "Na",
+        "",
+        "va-",
+        "wē",
+        "wor",
+        "ti",
+        "nēk",
+        "va-",
+        "sav"
+      ],
+      "kro": [
+        "Na",
+        "",
+        "v-",
+        "wē",
+        "mamaavis",
+        "la",
+        "nēk",
+        "",
+        ""
+      ],
+      "olr": [
+        "Na",
+        "",
+        "ga",
+        "wē",
+        "sasa",
+        "le",
+        "nēk",
+        "ga-",
+        "sva"
+      ],
+      "lkn": [
+        "Na",
+        "",
+        "ga",
+        "wē",
+        "",
+        "le",
+        "inēk",
+        "ga",
+        "sa"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "1SG",
+      "STA",
+      "good",
+      "a.lot",
+      "and",
+      "2SG",
+      "STA",
+      "same"
+    ],
+    "confirmed": false
+  },
+  "d01.Road:07": {
+    "translation": "I want to go to the beach",
+    "tokens": {
+      "num": [
+        "Na",
+        "ve-",
+        "mōrōs",
+        "te",
+        "van",
+        "",
+        "ror",
+        "a",
+        "le",
+        "won"
+      ],
+      "drg": [
+        "Na",
+        "va-",
+        "mrōs",
+        "",
+        "van",
+        "swēl",
+        "",
+        "a",
+        "le",
+        "on"
+      ],
+      "kro": [
+        "Na",
+        "v-",
+        "mōrōs",
+        "",
+        "van",
+        "sēwēl",
+        "",
+        "a",
+        "la",
+        ""
+      ],
+      "olr": [
+        "Na",
+        "ga",
+        "mērēs",
+        "",
+        "van",
+        "sas",
+        "roy",
+        "",
+        "le",
+        "non"
+      ],
+      "lkn": [
+        "Na",
+        "ga",
+        "marēs",
+        "",
+        "van",
+        "sēwēl",
+        "rōkōw",
+        "",
+        "le",
+        "'en"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "POT?",
+      "go",
+      "up",
+      "down",
+      "",
+      "LOC",
+      "beach"
+    ],
+    "confirmed": false
+  },
+  "d01.Road:09": {
+    "tokens": {
+      "num": [
+        "Na",
+        "ve-",
+        "mōrōs",
+        "te",
+        "van",
+        "",
+        "be",
+        "reverev",
+        "",
+        "wēg"
+      ],
+      "drg": [
+        "Na",
+        "va-",
+        "mrōs",
+        "",
+        "",
+        "o",
+        "sāl",
+        "",
+        "",
+        "mās"
+      ],
+      "kro": [
+        "Na",
+        "v-",
+        "mōrōs",
+        "",
+        "van",
+        "",
+        "selsäl",
+        "",
+        "o",
+        "mäs"
+      ],
+      "olr": [
+        "Na",
+        "ga",
+        "mērēs",
+        "",
+        "van",
+        "",
+        "sal",
+        "",
+        "",
+        "mēs"
+      ],
+      "lkn": [
+        "Na",
+        "",
+        "marēs",
+        "",
+        "van",
+        "",
+        "häl",
+        "",
+        "",
+        "mäh"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "POT?",
+      "go",
+      "ART",
+      "?",
+      "?",
+      "ART",
+      "fish"
+    ],
+    "confirmed": false,
+    "translation": "I want to go fishing"
+  },
+  "d01.Road:10a": {
+    "confirmed": false,
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "fish"
+    ],
+    "tokens": {
+      "num": [
+        "Na",
+        "ve-",
+        "mōrōs",
+        "te",
+        "",
+        "van",
+        "be",
+        "venven",
+        "",
+        "wēg"
+      ],
+      "drg": [
+        "Na",
+        "va-",
+        "mrōs",
+        "",
+        "s-",
+        "vēn",
+        "so-",
+        "srig",
+        "o",
+        "mās"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "translation": "I want to go spearfishing"
+  },
+  "d01.Road:10b": {
+    "confirmed": false,
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "go",
+      "spear",
+      "ART",
+      "fish"
+    ],
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "Na",
+        "v-",
+        "mōrōs",
+        "van",
+        "tōw",
+        "o",
+        "mäs"
+      ],
+      "olr": [
+        "Na",
+        "ga",
+        "mērēs",
+        "van",
+        "waa",
+        "",
+        "mēs"
+      ],
+      "lkn": [
+        "Na",
+        "",
+        "marēs",
+        "van",
+        "wag",
+        "",
+        "mäh"
+      ]
+    },
+    "translation": "I want to go spearfishing"
+  },
+  "d01.Road:11": {
+    "tokens": {
+      "num": [
+        "Na",
+        "ve-",
+        "mōrōs",
+        "te",
+        "van",
+        "be",
+        "sivtē",
+        "net",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "Na",
+        "va-",
+        "mrōs",
+        "",
+        "van",
+        "rev",
+        "",
+        "",
+        "",
+        "o",
+        "sar"
+      ],
+      "kro": [
+        "Na",
+        "v-",
+        "mōrōs",
+        "",
+        "van",
+        "rev",
+        "",
+        "",
+        "",
+        "o",
+        "sar"
+      ],
+      "olr": [
+        "Na",
+        "ga",
+        "mērēs",
+        "",
+        "",
+        "vivis",
+        "",
+        "",
+        "",
+        "",
+        "say"
+      ],
+      "lkn": [
+        "Na",
+        "",
+        "marēs",
+        "",
+        "van",
+        "ran̄",
+        "",
+        "",
+        "",
+        "",
+        "saa"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d01.Road:12": {
+    "tokens": {
+      "num": [
+        "Wat",
+        "kumur",
+        "ten",
+        "",
+        "",
+        "ti.ve",
+        ""
+      ],
+      "drg": [
+        "La",
+        "ikmur",
+        "t-",
+        "van",
+        "i",
+        "ve",
+        "ti"
+      ],
+      "kro": [
+        "La",
+        "kumur",
+        "t-",
+        "van",
+        "ti",
+        "ve",
+        ""
+      ],
+      "olr": [
+        "La",
+        "kumuy",
+        "tē",
+        "van",
+        "ti",
+        "ve",
+        ""
+      ],
+      "lkn": [
+        "To",
+        "gamuu",
+        "tē",
+        "van",
+        "to",
+        "have",
+        ""
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d01.Road:13": {
+    "tokens": {
+      "num": [
+        "Kamar",
+        "te",
+        "van",
+        "ti",
+        "sa",
+        "e",
+        "a",
+        "le",
+        "wetan",
+        ""
+      ],
+      "drg": [
+        "Kmār",
+        "t-",
+        "van",
+        "kal",
+        "sag",
+        "(nen̄)",
+        "t'",
+        "a",
+        "le-",
+        "m̄sa"
+      ],
+      "kro": [
+        "Kämär",
+        "t-",
+        "van",
+        "ti",
+        "saa",
+        "ne",
+        "le",
+        "m̄as",
+        "",
+        ""
+      ],
+      "olr": [
+        "Kēmēy",
+        "tē",
+        "van",
+        "kal",
+        "ti",
+        "saa",
+        "le",
+        "tuqē",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Gamaa",
+        "tē",
+        "van",
+        "ajew",
+        "to",
+        "rokag",
+        "lē",
+        "m̄ēhm̄ēh",
+        "",
+        ""
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
   }
 }

@@ -1,0 +1,155 @@
+{
+  "d08.Rao:01": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "E",
+        "nēk",
+        "mō",
+        "ron̄"
+      ],
+      "lkn": [
+        "E",
+        "nēk",
+        "ēn",
+        "ron̄"
+      ]
+    },
+    "glosses": [
+      "INTJ",
+      "2SG",
+      "PRF",
+      "hear"
+    ],
+    "confirmed": true
+  },
+  "d08.Rao:19": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "Au",
+        "Va-",
+        "m̄ra",
+        "sa"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "Au",
+        "Ga",
+        "m̄ara",
+        ""
+      ],
+      "lkn": [
+        "Au",
+        "Ga",
+        "m̄ara",
+        "sa"
+      ]
+    },
+    "glosses": [
+      "INTJ",
+      "STA",
+      "funny",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d08.Rao:18": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "Dēkēn",
+        "o",
+        "mranga",
+        "to-",
+        "vgat",
+        "ma",
+        "rār",
+        "ti",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "Noknok",
+        "ne",
+        "maranaga",
+        "tē",
+        "rule",
+        "mē",
+        "nōrō",
+        "ti",
+        ""
+      ],
+      "lkn": [
+        "Noknok",
+        "heg",
+        "maranag(a)",
+        "gēn",
+        "tē",
+        "put",
+        "nok",
+        "wōrō",
+        "to"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "chief",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  }
+}

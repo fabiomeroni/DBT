@@ -1,0 +1,105 @@
+{
+  "en_Lkn_Qat_058": {
+    "confirmed": true,
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "go",
+      "",
+      "",
+      "Gaua"
+    ],
+    "tokens": {
+      "lkn": [
+        "We",
+        "gēē",
+        "tē",
+        "sō",
+        "va-",
+        "van",
+        "jēn̄",
+        "ma",
+        "Lakon"
+      ]
+    }
+  },
+  "en_Lkn_Qat_112": {
+    "tokens": {
+      "lkn": [
+        "Tē",
+        "'äqä",
+        "wutä",
+        "Tan̄ro",
+        "nen̄:",
+        "sēv",
+        "lōk",
+        "lēh",
+        "ma",
+        "Lakon"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Gaua"
+    ],
+    "confirmed": true,
+    "translation": "Yes, the Ogre was thrown into the air – and fell down all the way back to this land of Gaua."
+  },
+  "en_Lkn_Qat_054": {
+    "tokens": {
+      "lkn": [
+        "Nē",
+        "tē",
+        "hälä",
+        "m̄o",
+        "Van",
+        "jēn̄",
+        "to",
+        "Lakon"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Gaua"
+    ],
+    "confirmed": true
+  },
+  "en_Lkn_Qat_045": {
+    "tokens": {
+      "lkn": [
+        "Sa",
+        "gēē",
+        "a",
+        "van",
+        "mē",
+        "Lakon"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Gaua"
+    ],
+    "confirmed": true
+  }
+}

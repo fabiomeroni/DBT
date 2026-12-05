@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <database toolboxdatabasetype="Questionnaire" wrap="965" toolboxversion="1.6.4 May 2019" toolboxwrite="export">
 	<tiGroup>
 		<ti>D01 ~ Trigeta i mit long rot</ti>
@@ -124,17 +124,23 @@
 				<mrl>Na sa-van bē-rēvrēv.</mrl>
 			</bslGroup>
 		</rfGroup>
-		<rfGroup>
-			<rf>d01.Road:10</rf>
+		<rfGroup part="1">
+			<rf>d01.Road:10a</rf>
 			<bslGroup>
 				<bsl>Bl. / Mi wantem sperem fish</bsl>
 				<mtp>Nok so van { kaykay mōmō || ba-kaykay }.</mtp>
 				<num>Na ve-mōrōs te van be venven wēg.</num>
 				<drg>Na va-mrōs { s-vēn || so-srig } o mās.</drg>
+				<mrl>Na sa-van bē-vēn n-eag.</mrl>
+			</bslGroup>
+		</rfGroup>
+		<rfGroup part="1">
+			<rf>d01.Road:10b</rf>
+			<bslGroup>
+				<bsl>Bl. / Mi wantem sperem fish</bsl>
 				<kro>Na v-mōrōs van tōw o mäs.</kro>
 				<olr>Na ga mērēs van waa mēs.</olr>
 				<lkn>Na marēs van wag mäh.</lkn>
-				<mrl>Na sa-van bē-vēn n-eag.</mrl>
 			</bslGroup>
 		</rfGroup>
 		<rfGroup>

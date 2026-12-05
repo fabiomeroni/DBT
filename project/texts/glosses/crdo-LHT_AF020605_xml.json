@@ -1,0 +1,125 @@
+{
+  "en_fr_Drg_Wrisris_40": {
+    "confirmed": false,
+    "glosses": [
+      "",
+      "",
+      "PRF",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Gaua",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tokens": {
+      "drg": [
+        "Ba",
+        "nēk",
+        "m-",
+        "vit",
+        "min",
+        "na",
+        "sur",
+        "/",
+        "kak",
+        "am̄o",
+        "am̄o",
+        "ra",
+        "ta",
+        "Lkon",
+        "va-",
+        "vvōr",
+        "ra",
+        "sul",
+        "ta",
+        "Lkon"
+      ]
+    },
+    "translation": "Did you say that in the old days, Gaua had a huge population?"
+  },
+  "en_fr_Drg_Wrisris_54": {
+    "tokens": {
+      "drg": [
+        "Me-",
+        "qtēg",
+        "aē",
+        "sa",
+        "m-",
+        "van",
+        "tm̄e",
+        "seg",
+        "van",
+        "wālōg",
+        "Lkon"
+      ]
+    },
+    "glosses": [
+      "PRF-",
+      "begin",
+      "DX1",
+      "",
+      "PRF",
+      "go",
+      "",
+      "",
+      "go",
+      "",
+      "Gaua"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_53": {
+    "tokens": {
+      "drg": [
+        "Ave",
+        "Kēl",
+        "ave",
+        "Kēl",
+        "barbar"
+      ]
+    },
+    "glosses": [
+      "where",
+      "",
+      "where",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_41": {
+    "tokens": {
+      "drg": [
+        "Am̄o",
+        "ra",
+        "sul",
+        "ta",
+        "Lkon",
+        "va-",
+        "vvōr"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "Gaua",
+      "",
+      ""
+    ],
+    "confirmed": true
+  }
+}
