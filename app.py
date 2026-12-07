@@ -302,6 +302,10 @@ def _gloss_latex(text):
     """A gloss for LaTeX, the Leipzig conventions in small caps: \\textsc{3sg}."""
     return ''.join(f'\\textsc{{{seg.lower()}}}' if _gloss_caps(seg) else _le(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
 
+def _cite_ref_html(ref, link=None):
+    """The reference of a cited example; a link to that sentence in the corpus when it has one."""
+    return f'<a class="cite-ref-link" href="{_esc(link)}">{_esc(ref)}</a>' if link else _esc(ref)
+
 def _cite_ilg_table(words, stored_gloss, lang_code='', form=''):
     """Word-aligned interlinear table from _parse_tx words + stored gloss. `form` is the whole sentence, shown
     when the sentence has no word-by-word glosses (yet)."""
@@ -337,20 +341,21 @@ def build_narrative_citation(filename, sent_id, n):
     color     = LANG_COLORS.get(lang_name, '#8a5f18')
     credit    = ' '.join(x for x in (PROJECT['recordings'].get('author'), PROJECT['recordings'].get('year')) if x)
     ref       = ' · '.join(x for x in (lang_name, filename[:-4], sent_id, credit) if x)
+    nlink     = f"transcription.html?key={_urlq(filename)}&title={_urlq(data.get('title') or filename)}&lang={_urlq(lang_code)}#{_urlq(sent_id)}"
     if isinstance(stored, dict) and stored.get('tokens'):          # glossed and aligned in the viewer
         code = _TX_LANG_TO_CODE.get(lang_code) or lang_code
         toks = _stored_tokens(stored, code)
         transl = stored.get('translation') if stored.get('translation') is not None else sent['transl']
         abbr = next((x[1] for x in _FN_LANGS if x[0] == code), str(code).upper())
         return _cite_fn_table({code: toks}, stored.get('glosses', []), len(toks), transl, ref, n,
-                              langs=[(code, abbr, lang_name)], show_abbr=False)
+                              langs=[(code, abbr, lang_name)], show_abbr=False, ref_link=nlink)
     ilg       = _cite_ilg_table(sent.get('words', []), stored, lang_code, form=sent['form'])
     return (f'<div class="grammar-cite">'
             f'<span class="cite-n">({n})</span>'
             f'<div class="cite-body">'
             f'<div class="cite-ilg" style="--cite-color:{color};">{ilg}</div>'
             f'<div class="cite-transl">‘{sent["transl"]}’</div>'
-            f'<div class="cite-ref">[{ref}]</div>'
+            f'<div class="cite-ref">[{_cite_ref_html(ref, nlink)}]</div>'
             f'</div></div>')
 
 def build_fieldnotes_citation(group_index, sent_id, n):
@@ -394,7 +399,8 @@ def build_fieldnotes_citation(group_index, sent_id, n):
         else prompt
     )
     return _cite_fn_table(tokens, col_glosses, n_cols, display_transl,
-                          f'Fieldnotes \u00b7 {ti} \u00b7 {sent_id}', n)
+                          f'Fieldnotes \u00b7 {ti} \u00b7 {sent_id}', n,
+                          ref_link=f'transcription.html?fieldnotes=1&index={group_index}&title={_urlq(ti)}#{_urlq(sent_id)}')
 
 
 # ── "Examples from papers": a text made of the <Example>s of the corpus XML ──────────
@@ -478,7 +484,7 @@ def _paper_state(ex):
               else (ex.findtext('Translation[@lang="eng"]') or '').strip())
     return tokens, glosses, n_cols, transl
 
-def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None, langs=None, show_abbr=None):
+def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None, langs=None, show_abbr=None, ref_link=None):
     """Numbered example: the forms in each language, gloss line, translation, reference.
     Each form carries data-lang / data-form / data-gloss so the page can link it to the
     dictionary (only where the gloss agrees); words with a known entry also carry data-dict-id."""
@@ -508,7 +514,7 @@ def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None,
             f'<tr class="cite-fn-sep">{sep}</tr>'
             f'<tr><td></td>{gcells}</tr></table></div>'
             f'<div class="cite-transl">\u2018{_esc(transl)}\u2019</div>'
-            f'<div class="cite-ref">[{_esc(ref)}]</div>'
+            f'<div class="cite-ref">[{_cite_ref_html(ref, ref_link)}]</div>'
             f'</div></div>')
 
 def build_papers_citation(example_id, n):
@@ -519,7 +525,8 @@ def build_papers_citation(example_id, n):
     tokens, glosses, n_cols, transl = _paper_state(ex)
     label = (ex.findtext('Label') or '').strip()
     ref   = f'{PAPERS_TITLE} \u00b7 {label}' if label else f'{PAPERS_TITLE} \u00b7 {example_id}'
-    return _cite_fn_table(tokens, glosses, n_cols, transl, ref, n, _paper_link_map(ex))
+    return _cite_fn_table(tokens, glosses, n_cols, transl, ref, n, _paper_link_map(ex),
+                          ref_link=f'transcription.html?papers=1&index=0&title={_urlq(PAPERS_TITLE)}#{_urlq(example_id)}')
 
 def build_citation(spec, n):
     """Dispatch {{cite: spec}} — all exceptions become inline error spans, never HTML."""
@@ -4767,12 +4774,12 @@ def _lang_section_html(l):
     meta = ''.join(f'        <span>{x}</span>\n' for x in c.get('meta', []))
     meta = f'      <div class="lang-meta">\n{meta}      </div>\n' if meta else ''
     paras = ''.join(f'      <p>{_prose(p)}</p>\n' for p in c.get('text', []))
-    st = f'style="background:var(--c-{l["code"]});"'
-    return (f'    <div class="lang-section" id="{_anchor(l)}" style="border-color:var(--c-{l["code"]});">\n'
+    st = f'style="color:var(--c-{l["code"]});"'
+    return (f'    <div class="lang-section" id="{_anchor(l)}">\n'
             f'      <h3 style="color:var(--c-{l["code"]});">{_esc(l["name"])}{badge}</h3>\n{meta}{paras}'
-            f'      <div class="lang-links">\n        <a class="lang-link" href="grammar.html" {st}>Grammar →</a>\n'
-            f'        <a class="lang-link" href="dictionary.html?lang={quote(l["name"])}" {st}>Dictionary →</a>\n'
-            f'        <a class="lang-link" href="texts.html" {st}>Texts →</a>\n      </div>\n    </div>\n')
+            f'      <div class="lang-links">\n        <a class="lang-link" href="grammar.html" {st}>Grammar</a>\n'
+            f'        <a class="lang-link" href="dictionary.html?lang={quote(l["name"])}" {st}>Dictionary</a>\n'
+            f'        <a class="lang-link" href="texts.html" {st}>Texts</a>\n      </div>\n    </div>\n')
 
 def _block_about_sections():
     out = []
