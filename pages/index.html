@@ -239,6 +239,7 @@
   scroll-margin-top: 4.5rem;
 }
 .about-main h2:first-of-type { margin-top: 0; }
+.about-main h2, .lang-section { display: flow-root; }   /* beside the infobox, rules stop at its edge instead of running through it */
 
 .about-main h3 {
   font-family: 'DejaVu Serif', serif;
@@ -438,10 +439,6 @@
     <a class="btn-link" href="dictionary.html">Open Dictionary</a>
   </div>
 </section>
-
-<div class="lang-strip">
-{{block:home.langstrip}}
-</div>
 
 {{block:about.shell}}
 
