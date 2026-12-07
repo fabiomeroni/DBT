@@ -53,17 +53,7 @@
   margin: 0 auto;
   padding: 0 5vw 3rem;
 }
-.dbt-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1.6rem 1.8rem;
-  transition: box-shadow 0.2s, transform 0.2s;
-}
-.dbt-card:hover {
-  box-shadow: 0 6px 20px rgba(80,40,0,.1);
-  transform: translateY(-2px);
-}
+.dbt-card { padding: 0.2rem 0 0.4rem; }
 .dbt-card .card-icon { font-size: 1.8rem; margin-bottom: 0.7rem; display: block; }
 .dbt-card h3 {
   font-family: 'DejaVu Serif', serif;
@@ -164,7 +154,7 @@
   border: 1.5px solid #2b4d72;
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  
 }
 .map-img { display: block; width: 100%; height: auto; }
 
@@ -202,12 +192,12 @@
   line-height: 1.5;
 }
 .about-toc a:hover  { background: #d9e7f4; color: var(--ink); }
-.about-toc a.active { background: #c6ddf1; color: var(--ink); border-left-color: var(--gold); font-weight: 500; }
+.about-toc a.active { background: #c6ddf1; color: var(--ink); border-left-color: transparent; font-weight: 500; }
 .about-toc .sub a {
   font-size: 0.88rem; padding-left: 1.9rem; color: var(--ink-light);
 }
 .about-toc .sub a:hover { color: var(--ink); }
-.about-toc .sub a.active { color: var(--ink); border-left-color: var(--gold-lt); background: #dfecf8; }
+.about-toc .sub a.active { color: var(--ink); border-left-color: transparent; background: #dfecf8; }
 
 /* Map thumbnail in sidebar */
 .sidebar-map {
@@ -215,7 +205,7 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  
 }
 .sidebar-map img { display: block; width: 100%; height: auto; }
 
@@ -268,11 +258,9 @@
 
 /* ── Language cards ── */
 .lang-section {
-  border-left: 4px solid;
-  border-radius: 0 6px 6px 0;
-  padding: 1.4rem 1.8rem 1.6rem;
-  margin: 2rem 0 2.5rem;
-  background: #f6fafd;
+  border-top: 1px solid var(--border);
+  padding: 1.4rem 0 0.4rem;
+  margin: 2rem 0 1.5rem;
   scroll-margin-top: 4.5rem;
 }
 .lang-section h3 {
@@ -297,13 +285,9 @@
   display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;
 }
 .lang-link {
-  font-family: 'DejaVu Serif', serif;
-  font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em;
-  color: white; border-radius: 3px;
-  padding: 3px 14px 4px; text-decoration: none;
-  transition: opacity 0.15s;
+  font-family: 'DejaVu Serif', serif; font-size: 0.88rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px;
 }
-.lang-link:hover { opacity: 0.82; }
 
 /* Speaker count badge */
 .speaker-badge {
@@ -321,11 +305,8 @@
 .infobox {
   float: right; clear: right;
   margin: 0 0 1.5rem 2rem;
-  background: #f1f7fd;
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--gold);
-  border-radius: 0 0 4px 4px;
-  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--ink-mid); border-bottom: 1px solid var(--ink-mid);
+  padding: 0.7rem 0;
   width: 240px;
   font-family: 'DejaVu Serif', serif;
   font-size: 0.88rem;
@@ -369,7 +350,7 @@
     <li><a href="glossary.html">Glossary</a></li>
   </ul>
   <div class="topnav-auth">
-    <button class="auth-btn login-btn" title="Author login">🔒 Author</button>
+    <button class="auth-btn login-btn" title="Author login">Author</button>
     <button class="auth-btn logout-btn" style="display:none;">Logout</button>
   </div>
   <div class="topnav-right">{{project.nav.home}}</div>
@@ -410,21 +391,21 @@
             marker-end="url(#arr)" marker-start="url(#arr)"/>
 
       <a href="grammar.html" class="tri-node">
-        <circle cx="200" cy="58" r="56" fill="#16314d" filter="url(#glow)"/>
+        <circle cx="200" cy="58" r="56" fill="#16314d"/>
         <circle cx="200" cy="58" r="56" fill="none" stroke="#1d5c9a" stroke-width="1.5"/>
         <text x="200" y="58" text-anchor="middle" dominant-baseline="central"
               font-family="'DejaVu Serif',serif" font-size="19" font-weight="500" fill="#e3f0fb">Grammar</text>
       </a>
 
       <a href="dictionary.html" class="tri-node">
-        <circle cx="60" cy="302" r="56" fill="#1d5c9a" filter="url(#glow)"/>
+        <circle cx="60" cy="302" r="56" fill="#1d5c9a"/>
         <circle cx="60" cy="302" r="56" fill="none" stroke="#1d5c9a" stroke-width="1.5"/>
         <text x="60" y="302" text-anchor="middle" dominant-baseline="central"
               font-family="'DejaVu Serif',serif" font-size="15" font-weight="500" fill="#e3f0fb">Dictionary</text>
       </a>
 
       <a href="texts.html" class="tri-node">
-        <circle cx="340" cy="302" r="56" fill="#4a92cf" filter="url(#glow)"/>
+        <circle cx="340" cy="302" r="56" fill="#4a92cf"/>
         <circle cx="340" cy="302" r="56" fill="none" stroke="#1d5c9a" stroke-width="1.5"/>
         <text x="340" y="302" text-anchor="middle" dominant-baseline="central"
               font-family="'DejaVu Serif',serif" font-size="19" font-weight="500" fill="#e3f0fb">Texts</text>
@@ -441,20 +422,20 @@
 <hr class="divider">
 
 <section class="cards-strip" style="margin-top:2.5rem;">
-  <div class="dbt-card" style="border-top:3px solid #16314d;">
+  <div class="dbt-card">
     <h3>Comparative Grammar</h3>
     <p>{{block:home.card.grammar}}</p>
-    <a class="btn-link" href="grammar.html">Open Grammar →</a>
+    <a class="btn-link" href="grammar.html">Open Grammar</a>
   </div>
-  <div class="dbt-card" style="border-top:3px solid #4a92cf;">
+  <div class="dbt-card">
     <h3>Archived Texts</h3>
     <p>{{block:home.card.texts}}</p>
-    <a class="btn-link" href="texts.html">Open Texts →</a>
+    <a class="btn-link" href="texts.html">Open Texts</a>
   </div>
-  <div class="dbt-card" style="border-top:3px solid #1d5c9a;">
+  <div class="dbt-card">
     <h3>Dictionary</h3>
     <p>{{block:home.card.dictionary}}</p>
-    <a class="btn-link" href="dictionary.html">Open Dictionary →</a>
+    <a class="btn-link" href="dictionary.html">Open Dictionary</a>
   </div>
 </section>
 
