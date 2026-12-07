@@ -19,7 +19,7 @@ let isLoggedIn = false;
 function updateAuthUI() {
   // Auth button(s) in topnav
   document.querySelectorAll('.auth-btn.login-btn').forEach(btn => {
-    btn.textContent = isLoggedIn ? '🔓 Author' : '🔒 Author';
+    btn.textContent = isLoggedIn ? 'Author' : 'Author';
     btn.classList.toggle('is-logged-in', isLoggedIn);
   });
   document.querySelectorAll('.auth-btn.logout-btn').forEach(btn => {
@@ -29,7 +29,7 @@ function updateAuthUI() {
   document.querySelectorAll('.edit-tab').forEach(el => {
     el.classList.toggle('visible', isLoggedIn);
   });
-  if (typeof settingsUI === 'function') settingsUI(isLoggedIn);      // the ⚙ Settings button, likewise
+  if (typeof settingsUI === 'function') settingsUI(isLoggedIn);      // the Settings button, likewise
   backupUI(isLoggedIn);                      // the Backup button and its reminder: the author's, in the top bar of every page
   // Page-specific callback
   if (typeof onAuthChange === 'function') onAuthChange(isLoggedIn);
@@ -136,7 +136,7 @@ function backupUI(loggedIn) {
   if (!loggedIn) { if (box) box.remove(); const m = document.getElementById('backup-modal'); if (m) m.remove(); return; }
   if (!box) {
     box = document.createElement('div'); box.id = 'backup-box'; box.className = 'backup-box';
-    box.innerHTML = '<button type="button" class="auth-btn backup-btn" id="backup-btn" title="Download a backup of everything you have edited (one zip file)">💾 <span class="backup-btn-text">Backup</span></button>' +
+    box.innerHTML = '<button type="button" class="auth-btn backup-btn" id="backup-btn" title="Download a backup of everything you have edited (one zip file)"><span class="backup-btn-text">Backup</span></button>' +
                     '<button type="button" class="backup-note" id="backup-note" title="The last backup, and the daily snapshots kept on the server"></button>';
     bar.appendChild(box);
     document.getElementById('backup-btn').addEventListener('click', bkDownload);
@@ -181,10 +181,10 @@ async function bkOpenPanel() {
   const old = s.snapshots.eligible, days = sn.disposeAfterDays;
   const rows = sn.snapshots.map(x => `<tr><td>${bkEsc(x.date)}</td><td>${bkAgo(x.ageDays)}</td><td>${bkSize(x.bytes)}</td>
       <td><a href="/api/backup/snapshots/${encodeURIComponent(x.name)}" download>download</a></td>
-      <td>${x.eligible ? `<button type="button" class="bk-x" data-name="${bkEsc(x.name)}" title="Dispose of this snapshot">🗑</button>` : `<span class="bk-wait" title="A snapshot can be disposed of once it is ${days} days old">after ${days} days</span>`}</td></tr>`).join('');
+      <td>${x.eligible ? `<button type="button" class="bk-x" data-name="${bkEsc(x.name)}" title="Dispose of this snapshot"></button>` : `<span class="bk-wait" title="A snapshot can be disposed of once it is ${days} days old">after ${days} days</span>`}</td></tr>`).join('');
   m.innerHTML = `<div class="dbt-modal backup-panel">
     <h3>Backup</h3>
-    <p class="bk-line"><button type="button" class="modal-btn primary" id="bk-download">💾 Download a backup now</button></p>
+    <p class="bk-line"><button type="button" class="modal-btn primary" id="bk-download">Download a backup now</button></p>
     <p class="bk-line">${s.lastBackup ? 'Last backup downloaded <b>' + bkAgo(s.daysAgo) + '</b> (' + bkEsc(s.lastBackup.replace('T', ' ').slice(0, 16)) + '). ' + (s.changedSince ? 'You have edited since.' : 'Nothing has been edited since.') : '<b>You have not downloaded a backup yet.</b>'}</p>
     <p class="modal-desc">The backup is one zip file with everything you edit in the browser (the dictionary, the grammar, the glossary, the references, the texts and their glosses, the images, the settings). Keep it on your own computer: it is what protects you if the server is lost. The archive says inside how to restore it.</p>
     <h4 class="st-h">Daily snapshots, kept on the server</h4>
