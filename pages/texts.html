@@ -78,35 +78,24 @@
 .texts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: 1rem;
+  gap: 2.2rem 2.6rem;
 }
-.text-card {
-  background: white; border: 1px solid var(--border);
-  border-radius: 5px; padding: 1rem 1.2rem 1.1rem;
-  border-left: 4px solid;
-  transition: box-shadow 0.15s, transform 0.12s;
-}
-.text-card:hover { box-shadow: 0 4px 14px rgba(80,40,0,.09); transform: translateY(-1px); }
-.text-card .tc-lang {
-  font-family: 'DejaVu Serif', serif; font-variant: small-caps;
-  font-size: 0.72rem; letter-spacing: 0.02em; font-weight: 700;
-  margin-bottom: 0.3rem; display: block;
-}
+.text-card { padding: 0; display: flex; flex-direction: column; transition: transform 0.12s; }
+.text-card:hover { transform: translateY(-2px); }
+.text-card .tc-top, .text-card .tc-lang, .text-card .ttr-mini { display: none; }   /* the language is the colour of the title */
 .text-card .tc-title {
-  font-family: 'DejaVu Serif', serif; font-size: 1.12rem; font-weight: 500;
-  color: var(--ink); margin-bottom: 0.4rem; display: block;
+  font-family: 'DejaVu Serif', serif; font-size: 1.12rem; font-weight: 700;
+  line-height: 1.35; margin-bottom: 0.35rem; display: block;
 }
 .text-card .tc-meta {
   font-family: 'DejaVu Serif', serif; font-size: 0.8rem;
-  color: var(--ink-light); margin-bottom: 0.7rem; display: flex; gap: 0.8rem;
+  color: var(--ink-light); margin-bottom: 0.5rem; display: flex; gap: 0.8rem;
 }
 .text-card .tc-link {
-  font-family: 'DejaVu Serif', serif; font-size: 0.82rem;
-  font-weight: 600; letter-spacing: 0.05em; text-decoration: none;
-  color: var(--gold); border-bottom: 1px solid var(--border-lt);
-  transition: color 0.12s, border-color 0.12s;
+  font-family: 'DejaVu Serif', serif; font-size: 0.84rem; align-self: flex-start;
+  text-decoration: underline; text-underline-offset: 3px; color: var(--gold);
 }
-.text-card .tc-link:hover { color: #0f4175; border-color: #0f4175; }
+.text-card .tc-link:hover { color: #0f4175; }
 .no-results {
   font-family: 'DejaVu Serif', serif; font-style: italic;
   color: var(--ink-light); font-size: 1rem; padding: 1rem 0;
@@ -146,7 +135,7 @@
 .fn-group-item a:hover  { background: #d9e7f4; color: var(--ink); }
 .fn-group-item a.active {
   background: #c6ddf1; color: var(--ink);
-  border-left-color: var(--gold); font-weight: 500;
+  border-left-color: transparent; font-weight: 500;
 }
 .fn-group-item .fn-ref {
   font-family: 'DejaVu Sans Mono', monospace; font-size: 0.72rem;
@@ -258,7 +247,7 @@
     <li><a href="glossary.html">Glossary</a></li>
   </ul>
   <div class="topnav-auth">
-    <button class="auth-btn login-btn" title="Author login">🔒 Author</button>
+    <button class="auth-btn login-btn" title="Author login">Author</button>
     <button class="auth-btn logout-btn" style="display:none;">Logout</button>
   </div>
   <div class="topnav-right">{{project.nav.texts}}</div>
@@ -268,7 +257,7 @@
 <div class="texts-tabs">
   <button class="tab-btn active" data-tab="recordings">🎧 Texts from recordings</button>
   <button class="tab-btn" data-tab="fieldnotes">📋 Texts from fieldnotes</button>
-  <a class="tab-btn tab-link" href="concordance.html" title="Search the texts for a word, a morpheme or a phrase">🔍 Search the texts</a>
+  <a class="tab-btn tab-link" href="concordance.html" title="Search the texts for a word, a morpheme or a phrase">Search the texts</a>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
@@ -282,7 +271,7 @@
     </div>
 
     <div class="rec-edit-bar" style="gap:0.5rem;">
-      <button class="edit-tab" id="tx-upload-tab" title="Upload transcription XML">📜 Upload transcription</button>
+      <button class="edit-tab" id="tx-upload-tab" title="Upload transcription XML">Upload transcription</button>
     </div>
 
     <div class="filter-row filter-row-lang">
@@ -309,7 +298,7 @@
       <div class="ttr-box" id="ttr-fieldnotes"></div>
     </div>
     <div class="rec-edit-bar">
-      <button class="edit-tab" id="fn-edit-tab" title="Upload new fieldnotes XML">✏ Edit</button>
+      <button class="edit-tab" id="fn-edit-tab" title="Upload new fieldnotes XML">Edit</button>
     </div>
     <div id="fn-stats" class="stats-bar"></div>
     <div class="texts-grid" id="fn-grid">
@@ -410,15 +399,15 @@ async function renderRecordings() {
       const langName = langFromCode(tx.lang);
       const col = color(tx.lang);
       const txUrl = `transcription.html?key=${encodeURIComponent(tx.filename)}&title=${encodeURIComponent(tx.title)}&lang=${encodeURIComponent(tx.lang)}`;
-      return `<div class="text-card" style="border-left-color:${col};">
-        <div class="tc-top"><span class="tc-lang" style="color:${col};">${langName}</span>${TTR.miniHTML(((lex.texts || {})['recording:' + tx.filename]))}</div>
-        <span class="tc-title">${tx.title}</span>
+      return `<div class="text-card">
+        <div class="tc-top"><span class="tc-lang">${langName}</span>${TTR.miniHTML(((lex.texts || {})['recording:' + tx.filename]))}</div>
+        <span class="tc-title" style="color:${col};">${tx.title}</span>
         <div class="tc-meta">
           <span>${tx.n_sentences} phrases</span>
           ${(DBT.project.recordings || {}).year ? `<span>${DBT.project.recordings.year}</span>` : ''}
           ${(DBT.project.recordings || {}).author ? `<span>${DBT.project.recordings.author}</span>` : ''}
         </div>
-        <a class="tc-link" href="${txUrl}">📜 View transcription →</a>
+        <a class="tc-link" href="${txUrl}">View transcription</a>
       </div>`;
     }).join('');
   } catch(e) {
@@ -448,26 +437,26 @@ async function renderFieldnotesCards() {
     // "Examples from papers": published examples, opened in the same viewer as the fieldwork texts
     const paperCards = papers.map(g => {
       const url = `transcription.html?papers=1&index=${g.index}&title=${encodeURIComponent(g.title)}`;
-      return `<div class="text-card" style="border-left-color:#2a4a6a;">
-        <div class="tc-top"><span class="tc-lang" style="color:#2a4a6a;">Published examples</span>${TTR.miniHTML((lex.texts || {})['papers:' + g.index])}</div>
+      return `<div class="text-card">
+        <div class="tc-top"><span class="tc-lang">Published examples</span>${TTR.miniHTML((lex.texts || {})['papers:' + g.index])}</div>
         <span class="tc-title">${g.title}</span>
         <div class="tc-meta"><span>${g.count} example${g.count !== 1 ? 's' : ''}</span></div>
-        <a class="tc-link" href="${url}">📜 View transcription →</a>
+        <a class="tc-link" href="${url}">View transcription</a>
       </div>`;
     });
     const fnCards = groups.map(g => {
       const txUrl = `transcription.html?fieldnotes=1&index=${g.index}&title=${encodeURIComponent(g.title)}`;
-      return `<div class="text-card" style="border-left-color:var(--gold);">
-        <div class="tc-top"><span class="tc-lang" style="color:var(--gold);">All languages</span>${TTR.miniHTML((lex.texts || {})['fieldnotes:' + g.index])}</div>
+      return `<div class="text-card">
+        <div class="tc-top"><span class="tc-lang">All languages</span>${TTR.miniHTML((lex.texts || {})['fieldnotes:' + g.index])}</div>
         <span class="tc-title">${g.title}</span>
-        <a class="tc-link" href="${txUrl}">📜 View transcription →</a>
+        <a class="tc-link" href="${txUrl}">View transcription</a>
       </div>`;
     });
 
     stats.textContent = `${groups.length} topic${groups.length !== 1 ? 's' : ''}` +
                         (papers.length ? ' · plus examples from papers' : '');
     if (!fnCards.length && !paperCards.length) {
-      grid.innerHTML = '<p class="no-results">No fieldnotes XML loaded. Log in and use ✏ Edit to upload one.</p>';
+      grid.innerHTML = '<p class="no-results">No fieldnotes XML loaded. Log in and use Edit to upload one.</p>';
       return;
     }
     grid.innerHTML = paperCards.concat(fnCards).join('');
