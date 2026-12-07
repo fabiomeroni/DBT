@@ -1,6 +1,6 @@
 /**
  * display.js — the Orthography / IPA choice, shared by every page.
- * A visitor chooses (in the Settings, ⚙ in the top bar) whether the linguistic data are shown in the orthography or in IPA; the choice is kept in the browser.
+ * A visitor chooses (in the Settings, in the top bar) whether the linguistic data are shown in the orthography or in IPA; the choice is kept in the browser.
  * The vernacular text of the page (the examples, the entries, the texts, the tables of words, the concordance) is found by the selectors below;
  * its text is converted by the server with the table of the Settings, and put back when the visitor returns to the orthography.
  * A headword that has an IPA form in the dictionary carries it in data-ipa: that form is shown (it is the author's own), not a derived one.
