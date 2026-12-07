@@ -1,5 +1,5 @@
 /**
- * settings.js — the Settings dialog, shared by every page (the author's ⚙ in the top bar).
+ * settings.js — the Settings dialog, shared by every page (the author's in the top bar).
  * It holds: the dictionary's display option, the language colours, the orthography <-> IPA table, the author password.
  * A page that depends on a setting defines window.dbtSettingsSaved(display) and redraws itself there.
  */
@@ -322,7 +322,7 @@ window.settingsUI = function (loggedIn) {
   if (!b) {
     b = document.createElement('button'); b.type = 'button'; b.id = 'settings-btn'; b.className = 'auth-btn settings-btn';
     b.title = 'Settings: show the data in the orthography or in IPA' + (loggedIn ? '; language colours, the orthography ↔ IPA table, the dictionary display, the password' : '');
-    b.innerHTML = '⚙<span class="st-label"> Settings</span>';
+    b.innerHTML = '<span class="st-label"> Settings</span>';
     b.addEventListener('click', () => window.openSettings());
     bar.insertBefore(b, bar.firstChild);
   } else b.title = 'Settings: show the data in the orthography or in IPA' + (loggedIn ? '; language colours, the orthography ↔ IPA table, the dictionary display, the password' : '');
