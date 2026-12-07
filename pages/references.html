@@ -17,7 +17,7 @@
   border: 1px solid var(--border); border-radius: 3px; padding: 0.3rem 0.8rem; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .refs-btn:hover { background: #c6ddf1; border-color: var(--gold); }
 .refs-count { color: var(--ink-light); font-size: 0.95rem; margin: 0 0 0.4rem; }
-.refs-hint { display: none; background: #f1f7fd; border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 3px;
+.refs-hint { display: none; background: #f1f7fd; border: 1px solid var(--border);  border-radius: 3px;
   padding: 0.5rem 0.9rem; margin: 0 0 1rem; font-size: 0.95rem; color: var(--ink-light); }
 .refs-hint code, .ref-key { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.82em; background: #dae8f5; padding: 0 0.3rem; border-radius: 2px; }
 body.is-author .refs-hint { display: block; }
@@ -119,7 +119,7 @@ body:not(.is-author) .ref-author { display: none; }
     <li><a href="glossary.html">Glossary</a></li>
   </ul>
   <div class="topnav-auth">
-    <button class="auth-btn login-btn" title="Author login">🔒 Author</button>
+    <button class="auth-btn login-btn" title="Author login">Author</button>
     <button class="auth-btn logout-btn" style="display:none;">Logout</button>
   </div>
   <div class="topnav-right">{{project.nav.references}}</div>
@@ -130,9 +130,9 @@ body:not(.is-author) .ref-author { display: none; }
     <h1>References</h1>
     <div class="refs-tools">
       <input type="search" class="refs-search" id="refs-search" placeholder="Search the references…" aria-label="Search the references">
-      <a class="refs-btn" href="/api/references/export/bibtex" download>⬇ BibTeX</a>
-      <a class="refs-btn" href="/api/references/export/endnote" download>⬇ EndNote</a>
-      <button class="edit-tab" id="ref-import" title="Import references from a BibTeX, EndNote or RIS file">⬆ Import</button>
+      <a class="refs-btn" href="/api/references/export/bibtex" download>BibTeX</a>
+      <a class="refs-btn" href="/api/references/export/endnote" download>EndNote</a>
+      <button class="edit-tab" id="ref-import" title="Import references from a BibTeX, EndNote or RIS file">Import</button>
       <button class="edit-tab" id="ref-add" title="Add a reference">＋ Add reference</button>
     </div>
   </div>
@@ -290,8 +290,8 @@ function renderList() {
           <a href="/api/references/${encodeURIComponent(r.id)}/export/endnote" download title="Download this reference as EndNote">EndNote</a>
         </div>
         <div class="ref-author">
-          <button class="edit-tab${isLoggedIn ? ' visible' : ''}" data-edit="${esc(r.id)}">✏ Edit</button>
-          <button class="edit-tab${isLoggedIn ? ' visible' : ''}" data-del="${esc(r.id)}" style="color:#922810;">🗑 Delete</button>
+          <button class="edit-tab${isLoggedIn ? ' visible' : ''}" data-edit="${esc(r.id)}">Edit</button>
+          <button class="edit-tab${isLoggedIn ? ' visible' : ''}" data-del="${esc(r.id)}" style="color:#922810;">Delete</button>
         </div>
       </div>
     </div>`).join('') || '<p class="refs-empty">Nothing matches your search.</p>';
