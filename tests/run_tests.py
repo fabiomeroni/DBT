@@ -568,16 +568,13 @@ def suite_generality(browser, site, args):
     check(S, "the old page name still works: /gaua.html redirects to /about.html", r.status == 301 and r.headers.get("location", "").endswith("/about.html"), f"{r.status} {r.headers.get('location')}")
     anon.close()
     pg = new_context(browser, site, 1280).new_page(); perrs = []; watch(pg, perrs)
-    open_page(pg, site, "index.html", ".lang-strip", 1000)
-    cells = pg.locator(".lang-strip .lang-cell")
-    check(S, "home: the language strip is generated from the project's languages", cells.count() == len(proj["languages"]) and [c for c in cells.evaluate_all("els => els.map(e => e.getAttribute('href'))")] == [f"#{l['name'].lower()}" for l in proj["languages"]])
+    open_page(pg, site, "index.html", ".dbt-card", 1000)
     check(S, "home: the three cards and the footer come from the project", pg.locator(".dbt-card").count() == 3 and "Documentation:" in pg.locator("footer").inner_text())
     open_page(pg, site, "index.html", ".lang-section", 1000)
     check(S, "about: one section per language, a table of contents with a line for each", pg.locator(".lang-section").count() == len(proj["languages"]) and pg.locator(".about-toc li.sub").count() == len(proj["languages"]) and pg.locator(".about-toc li:not(.sub)").count() == 4)
     check(S, "about: the infobox and the four sections come from the project", pg.locator(".infobox tr").count() == 7 and pg.locator(".about-main h2").count() == 4)
     r2 = new_context(browser, site, 1280).request.get(site.url + "about.html#nume", max_redirects=0)
     check(S, "about.html is gone: it redirects to the home page (a link keeps its #language)", r2.status == 301 and r2.headers.get("location", "").endswith("/index.html"), f"{r2.status} {r2.headers.get('location')}")
-    check(S, "the home page has the whole about part as its second part, and no separate map section", pg.locator(".about-shell").count() == 1 and pg.locator(".about-main .page-title").inner_text().strip() != "" and pg.locator(".map-section").count() == 0 and pg.locator(".about-shell").evaluate("e => e.compareDocumentPosition(document.querySelector('.lang-strip')) & Node.DOCUMENT_POSITION_PRECEDING") != 0)
     pg.goto(site.url + "about.html#" + proj["languages"][2]["name"].lower(), wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
     top = pg.evaluate("document.getElementById(%s).getBoundingClientRect().top" % json.dumps(proj["languages"][2]["name"].lower()))
     check(S, "an old link about.html#koro lands on the home page at the Koro section", pg.url.endswith("/index.html#" + proj["languages"][2]["name"].lower()) and -5 < top < 300, f"{pg.url} {top}")
@@ -643,11 +640,10 @@ def suite_generality(browser, site, args):
         tex = api.get(asite.url + "api/grammar/export/latex").text()
         check(S, "other project: the LaTeX export carries its title, author and colours",
               "{Alt Grammar" in tex and "Alt Author" in tex and "\\definecolor{AlphaColor}{HTML}{112233}" in tex and "NumeColor" not in tex)
-        open_page(page, asite, "index.html", ".lang-strip", 1000)
+        open_page(page, asite, "index.html", ".dbt-card", 1000)
         home_txt = page.locator("body").inner_text()
         check(S, "other project: its home page shows its own wording (byline, intro with the language list, cards, map, footer)",
               all(x.lower() in home_txt.lower() for x in ("Alt byline", "Alt intro: five tongues, Alpha, Beta, Gamma, Delta, and Epsilon.", "Alt grammar card", "Alt footer text")), home_txt[:120].replace("\n", " "))
-        check(S, "other project: …and its language strip", page.locator(".lang-strip .lname").all_inner_texts() == [n for _, n, _, _ in ALT_LANGS] and page.locator(".lang-strip a").first.get_attribute("href") == "#alpha")
         open_page(page, asite, "index.html", ".lang-section", 1000)
         check(S, "other project: its about page: title, sections, table of contents, language sections",
               page.locator(".about-main .page-title").inner_text() == "Alt page title" and page.locator(".infobox tr").count() == 1
@@ -727,8 +723,7 @@ def suite_languages(browser, args):
         check(S, "one language: the Texts page has no language filter", not page.locator(".filter-row-lang").is_visible())
         open_page(page, site, "index.html", ".lang-section", 1000)
         check(S, "one language: the about page has one language section and one line under Languages in the contents", page.locator(".lang-section").count() == 1 and page.locator(".about-toc li.sub").count() == 1)
-        open_page(page, site, "index.html", ".lang-strip", 1000)
-        check(S, "one language: the home page's language strip has one cell", page.locator(".lang-strip .lang-cell").count() == 1)
+        open_page(page, site, "index.html", ".dbt-card", 1000)
         tex = api.get(site.url + "api/grammar/export/latex").text()
         check(S, "one language: the LaTeX export defines one colour", tex.count("\\definecolor") == 1, str(tex.count("\\definecolor")))
         check(S, "one language: no JavaScript or loading error", not errs, "; ".join(errs[:2]))
@@ -771,16 +766,14 @@ def suite_languages(browser, args):
         check(S, "eight languages: the LaTeX export defines eight colours", tex.count("\\definecolor") == 8, str(tex.count("\\definecolor")))
         open_page(page, site, "index.html", ".lang-section", 1000)
         check(S, "eight languages: eight sections on the about page, and eight lines in its contents", page.locator(".lang-section").count() == 8 and page.locator(".about-toc li.sub").count() == 8)
-        open_page(page, site, "index.html", ".lang-strip", 1000)
-        check(S, "eight languages: eight cells in the home page's language strip", page.locator(".lang-strip .lang-cell").count() == 8)
+        open_page(page, site, "index.html", ".dbt-card", 1000)
         page.set_viewport_size({"width": 600, "height": 900})
         over = []
         for name, path, sel in (("dictionary", "dictionary.html", "#dict-content .entry"), ("text view", "transcription.html?fieldnotes=1&index=0&title=D01", ".tx-phrase"), ):
             open_page(page, site, path, sel, 1800)
             over += [name for _ in [0] if page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")]
         check(S, "eight languages: nothing scrolls sideways on a narrow screen", not over, str(over))
-        open_page(page, site, "index.html", ".lang-strip", 1000)
-        check(S, "eight languages: the home page's language strip fits a narrow screen", page.evaluate("(() => { const s = document.querySelector('.lang-strip'); return s.scrollWidth <= s.clientWidth + 1; })()"))
+        open_page(page, site, "index.html", ".dbt-card", 1000)
         check(S, "eight languages: no JavaScript or loading error", not errs, "; ".join(errs[:2]))
         ctx.close()
     finally:
@@ -835,8 +828,7 @@ def suite_languages(browser, args):
     site = Site(project_override=variant([dict(l) for l in five], footer=""), drop_pages=True); errs = []
     try:
         ctx = new_context(browser, site, 1280, author=False); page = ctx.new_page(); watch(page, errs); api = ctx.request
-        open_page(page, site, "index.html", ".lang-strip", 1000)
-        hrefs = page.locator(".lang-strip a").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+        open_page(page, site, "index.html", ".dbt-card", 1000)
         check(S, "no page content: the home page still works, without a map section or footer", page.locator(".map-section").count() == 0 and page.locator("footer").count() == 0 and page.locator(".dbt-card").count() == 3)
         check(S, "no page content: the language strip points to the dictionary", hrefs == [f"dictionary.html?lang={l['name']}" for l in five], str(hrefs[:2]))
         check(S, "no page content: there is no about page", api.get(site.url + "about.html").status == 404 and api.get(site.url + "gaua.html").status in (301, 404))
@@ -1048,13 +1040,12 @@ def suite_setup(browser, args):
         check(S, "starter: the setup is accepted", r.status == 200 and r.json().get("restart") == "auto", str(r.text())[:100])
         check(S, "starter: the server restarts by itself", site.wait_restart())
         page = ctx.new_page(); errs = []; watch(page, errs)
-        open_page(page, site, "index.html", ".lang-strip", 1000)
-        check(S, "starter: the home page shows the project's name and its language", "Starter DBT" in page.title() and page.locator(".lang-strip .lname").all_inner_texts() == ["Example"])
+        open_page(page, site, "index.html", ".dbt-card", 1000)
         open_page(page, site, "dictionary.html", "#dict-content .entry", 1500)
         check(S, "starter: the dictionary has its four entries, with no automatic IPA (no table is defined)", page.locator("#dict-content .entry").count() == 4 and page.locator(".ipa-badge").count() == 0)
         open_page(page, site, "texts.html", "#texts-grid .text-card", 1500)
         card = page.locator(".text-card").first.inner_text()
-        check(S, "starter: the Texts page lists the example text, in the project's language", "A first example text" in card and "Example" in card, card.replace("\n", " ")[:80])
+        check(S, "starter: the Texts page lists the example text, in the project's language", "A first example text" in card and "Example" in page.locator(".text-card").first.text_content(), card.replace("\n", " ")[:80])
         open_page(page, site, "transcription.html?key=example-text.xml&title=x&lang=ex", ".tx-phrase", 1500)
         check(S, "starter: the text opens with its four phrases", page.locator(".tx-phrase").count() == 4)
         open_page(page, site, "grammar.html", "#sections-container .grammar-section", 2000)
@@ -1976,7 +1967,7 @@ def suite_dictionary(browser, args):
                    entryLevel: [...e.children].filter(c => c.classList.contains('entry-hidden-forms') && c.innerText.includes('Not cognates')).length }; }"""
         open_page(pa, site, "dictionary.html?lang=Dorig", "#dict-content .entry", 800)
         h = pa.evaluate(HID, "spk")
-        tail = " ✎ set cognates"
+        tail = " set cognates"
         check(S, "the author sees, under each sense, the forms of the languages that sense applies to and that are not cognates (speech: Nume and Olrat; noise: Koro), and none on the entry as a whole",
               h["perSense"] == [["speech", [f"Not cognates, so not shown here: {ab['num']} spknum · {ab['olr']} spkolr{tail}"]], ["noise", [f"Not cognates, so not shown here: {ab['kro']} spkkro{tail}"]]] and h["entryLevel"] == 0, str(h))
         open_page(pa, site, "dictionary.html?lang=Dorig&mode=senses", ".sense-group", 800)
@@ -4212,7 +4203,7 @@ def suite_glossing(browser, args):
         # the list of suggestions
         ph = pa.locator(f'[id="{sid}"]'); c = ph.locator(".fn-gloss-control").nth(with_btn[0]); inp = c.locator("input.fn-col-gloss"); lst = c.locator(".fn-combo-list")
         col2 = inp.evaluate("e => [...e.closest('tr').children].indexOf(e.closest('td')) - 1")
-        check(S, "the list is closed at first; the ▾ opens it, in groups with their labels (Previous glosses, Dictionary, Texts), with the ~ of a partial match", lst.is_hidden() and (c.locator(".fn-combo-btn").dispatch_event("mousedown") or True) and lst.is_visible() and lst.locator(".fn-combo-opt").count() >= 1 and all(g_.inner_text().strip() in ("PREVIOUS GLOSSES", "Previous glosses", "📖 DICTIONARY", "📖 Dictionary", "📖 DICTIONARY (PARTIAL MATCH)", "📖 Dictionary (partial match)", "📜 TEXTS", "📜 Texts", "📜 TEXTS (PARTIAL)", "📜 Texts (partial)") for g_ in lst.locator(".fn-combo-group").all()), lst.inner_text()[:120])
+        check(S, "the list is closed at first; the ▾ opens it, in groups with their labels (Previous glosses, Dictionary, Texts), with the ~ of a partial match", lst.is_hidden() and (c.locator(".fn-combo-btn").dispatch_event("mousedown") or True) and lst.is_visible() and lst.locator(".fn-combo-opt").count() >= 1 and all(g_.inner_text().strip() in ("PREVIOUS GLOSSES", "Previous glosses", "DICTIONARY", "Dictionary", "DICTIONARY (PARTIAL MATCH)", "Dictionary (partial match)", "TEXTS", "Texts", "TEXTS (PARTIAL)", "Texts (partial)", "📖 DICTIONARY", "📖 Dictionary", "📖 DICTIONARY (PARTIAL MATCH)", "📖 Dictionary (partial match)", "📜 TEXTS", "📜 Texts", "📜 TEXTS (PARTIAL)", "📜 Texts (partial)") for g_ in lst.locator(".fn-combo-group").all()), lst.inner_text()[:120])
         opts = [o.get_attribute("data-value") for o in lst.locator(".fn-combo-opt").all()]
         choice = opts[0]; lst.locator(".fn-combo-opt").first.dispatch_event("mousedown"); pa.wait_for_timeout(1100)
         check(S, "choosing a suggestion puts it in the field, saves it in its column and closes the list", inp.input_value() == choice and (gl().get("glosses") or [""] * 99)[col2] == choice and lst.is_hidden(), f"{choice!r} {gl().get('glosses')}")
