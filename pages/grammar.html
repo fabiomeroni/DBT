@@ -52,7 +52,7 @@
     <li><a href="glossary.html">Glossary</a></li>
   </ul>
   <div class="topnav-auth">
-    <button class="auth-btn login-btn" title="Author login">🔒 Author</button>
+    <button class="auth-btn login-btn" title="Author login">Author</button>
     <button class="auth-btn logout-btn" style="display:none;">Logout</button>
   </div>
   <div class="topnav-right">{{project.nav.grammar}}</div>
@@ -77,7 +77,7 @@
               transition:color 0.12s,border-color 0.12s,background 0.12s;"
        onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'"
        onmouseout="this.style.color='';this.style.borderColor=''">
-      ⬇ Export LaTeX
+      Export LaTeX
     </a>
 
     <div class="sidebar-lang-head">
@@ -263,9 +263,9 @@ async function loadSection(id) {
   wrap.innerHTML = `
     <button class="delete-tab${isLoggedIn ? ' visible' : ''}"
             onclick="deleteSection('${id}')"
-            title="Delete this section">🗑 Delete</button>
+            title="Delete this section">Delete</button>
     <button class="edit-tab section-edit${isLoggedIn ? ' visible' : ''}" onclick="enterEditMode('${id}')"
-            title="Edit this section">✏ Edit</button>
+            title="Edit this section">Edit</button>
     <div class="section-content" id="content-${id}">
       <p class="section-loading">Loading…</p>
     </div>
@@ -480,9 +480,12 @@ function showGrammarTooltip(anchor, entry) {
   const tt = document.getElementById('grammar-tooltip');
   const senses = entry.senses || [];
   const line = senses.length > 1 ? senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id);
-  document.getElementById('gtt-hw').textContent  = line;
-  document.getElementById('gtt-def').textContent =
-    (senses.length === 1 && senses[0].definition && senses[0].definition !== line) ? senses[0].definition : '';
+  // the headword first (in the language of the word under the mouse), then its senses, then the other languages
+  const lc = (anchor.closest('[data-lang]') || {dataset: {}}).dataset.lang;
+  const fm = entry.forms || {};
+  const hw = (lc && fm[lc] && fm[lc] !== '—') ? fm[lc] : (anchor.textContent.trim() || Object.values(fm).find(f => f && f !== '—') || entry.id);
+  document.getElementById('gtt-hw').textContent  = hw;
+  document.getElementById('gtt-def').textContent = line;
   document.getElementById('gtt-equivs').innerHTML = G_LANGS.map(lang => {
     const col = G_LANG_COLORS[lang]||'#888', form = entry.forms?.[G_CODES[lang]]||'—';
     return `<span style="font-family:'DejaVu Sans Mono',monospace;font-size:.7rem;
@@ -569,7 +572,7 @@ function bindDictLinksInSection(container) {
     if (!tt) {
       tt = document.createElement('div');
       tt.style.cssText = 'position:fixed;z-index:400;max-width:min(430px,86vw);background:#16314d;color:#e3f0fb;font:0.92rem/1.45 "DejaVu Serif",serif;' +
-                         'padding:8px 12px;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none;display:none;overflow-wrap:anywhere;';
+                         'padding:8px 12px;border-radius:4px;pointer-events:none;display:none;overflow-wrap:anywhere;';
       document.body.appendChild(tt);
     }
     tt.innerHTML = a.dataset.ref || '';
@@ -591,7 +594,7 @@ function bindDictLinksInSection(container) {
   opacity:0;transition:opacity 0.08s ease;max-width:300px;">
   <div style="background:#16314d;color:#e3f0fb;border-radius:5px;
               padding:9px 14px 10px;
-              box-shadow:0 4px 18px rgba(0,0,0,.38),0 0 0 1px rgba(127,178,224,.25);
+              
               font-family:'DejaVu Serif',serif;font-size:0.9rem;line-height:1.5;">
     <div id="gtt-hw"     style="font-family:'DejaVu Serif',serif;font-size:1.1rem;font-weight:500;color:#e3f0fb;"></div>
     <div id="gtt-def"    style="color:#b5d2ec;margin-top:3px;font-size:0.86rem;"></div>
