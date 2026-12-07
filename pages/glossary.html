@@ -52,7 +52,7 @@
     <li><a href="glossary.html" class="active">Glossary</a></li>
   </ul>
   <div class="topnav-auth">
-    <button class="auth-btn login-btn" title="Author login">🔒 Author</button>
+    <button class="auth-btn login-btn" title="Author login">Author</button>
     <button class="auth-btn logout-btn" style="display:none;">Logout</button>
   </div>
   <div class="topnav-right">{{project.nav.glossary}}</div>
@@ -101,8 +101,8 @@ async function loadEntry(entry) {
   wrap.id = 'gloss-' + id;
   wrap.dataset.term = entry.term;
   wrap.innerHTML = `
-    <button class="delete-tab${isLoggedIn ? ' visible' : ''}" onclick="deleteEntry('${id}')" title="Delete this entry">🗑 Delete</button>
-    <button class="edit-tab section-edit${isLoggedIn ? ' visible' : ''}" onclick="enterEditMode('${id}')" title="Edit this entry">✏ Edit</button>
+    <button class="delete-tab${isLoggedIn ? ' visible' : ''}" onclick="deleteEntry('${id}')" title="Delete this entry">Delete</button>
+    <button class="edit-tab section-edit${isLoggedIn ? ' visible' : ''}" onclick="enterEditMode('${id}')" title="Edit this entry">Edit</button>
     <div class="section-content" id="content-${eid(id)}"><p class="section-loading">Loading…</p></div>
     <div class="gloss-code${isLoggedIn ? ' visible' : ''}" title="Write this in the grammar or in the dictionary to refer to this entry">{{glossary: ${id}}}</div>
     ${mdEditorHTML(eid(id), { onCancel: 'cancelEdit', onSave: 'saveEntry', saveLabel: 'Save &amp; render', id })}`;
