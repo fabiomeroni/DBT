@@ -28,19 +28,19 @@
   transition: background 0.1s, color 0.1s, border-color 0.1s;
 }
 .toc-list a:hover  { background: #d9e7f4; color: var(--ink); }
-.toc-list a.active { background: #c6ddf1; color: var(--ink); border-left-color: var(--gold); font-weight: 500; }
+.toc-list a.active { background: #c6ddf1; color: var(--ink); border-left-color: transparent; font-weight: 500; }
 .toc-list .toc-h3 a {
   font-size: 0.9rem; padding-left: 1.9rem;
   color: var(--ink-light); border-left-color: transparent;
 }
 .toc-list .toc-h3 a:hover { color: var(--ink); }
-.toc-list .toc-h3 a.active { color: var(--ink); border-left-color: var(--gold-lt); background: #dfecf8; }
+.toc-list .toc-h3 a.active { color: var(--ink); border-left-color: transparent; background: #dfecf8; }
 
 /* ── TOC intro block ── */
 .toc-intro {
   background: #f1f7fd;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--gold);
+  
   border-radius: 0 6px 6px 0;
   padding: 1.4rem 1.8rem 1.6rem;
   margin-bottom: 3rem;
@@ -137,7 +137,7 @@
 .grammar-section img {
   max-width: 100%; height: auto;
   border-radius: 4px; margin: 1rem 0;
-  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  
   display: block;
 }
 .grammar-section img + em { /* caption: *italics* immediately after image */
@@ -195,7 +195,7 @@
 
 /* Example block */
 .example-block { margin: 1.4rem 0; }
-.example-wrap  { background: #f1f7fd; border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; padding: 0.75rem 1.2rem 0.9rem; overflow-x: auto; display: inline-block; min-width: 240px; max-width: 100%; }
+.example-wrap  { background: #f1f7fd;  border-radius: 0 4px 4px 0; padding: 0.75rem 1.2rem 0.9rem; overflow-x: auto; display: inline-block; min-width: 240px; max-width: 100%; }
 .ex-table      { border-collapse: collapse; white-space: nowrap; }
 .ex-abbr       { font-family: 'DejaVu Serif', serif; font-variant: small-caps; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; padding: 2px 14px 2px 0; vertical-align: baseline; border: none; }
 .ex-cell       { font-style: italic; padding: 2px 16px 2px 0; vertical-align: baseline; border: none; }
