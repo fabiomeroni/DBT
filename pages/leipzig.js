@@ -191,6 +191,7 @@ window.DBT_ABBR_LEGEND = {
   'NONDUM\u2081': {full:'Pre-verbal negator (NONDUM)', desc:'First element of the discontinuous negation construction. Occupies pre-verbal position.'},
   'NONDUM\u2082': {full:'Post-verbal negator (NONDUM)',desc:'Second element of the discontinuous negation construction. Follows the verbal complex.'},
   'NONDUM':{full:'Negator (nondum-type)',    desc:'Element of the discontinuous negation construction. Semantically related to Latin nondum "not yet".'},
+  'POSS:1INCL.PL': {full:'1st person inclusive plural possessive', desc:'Possessive clitic or suffix marking the 1st person inclusive plural possessor.'},
 };
 window.dbtLeipzigInfo = function (abbr) {
   if (window.DBT_ABBR_LEGEND && window.DBT_ABBR_LEGEND[abbr] && !(window.DBT_LEIPZIG_CUSTOM || []).some(([a]) => a === abbr)) return window.DBT_ABBR_LEGEND[abbr];
@@ -227,3 +228,62 @@ window.dbtAbbrExplain = function (gloss, extra) {
   }
   return out;
 };
+
+// ── Hovering a gloss, on the pages that show glossed examples (the grammar and the dictionary; the texts have their own tooltip) ──
+// One listener for the whole page, so that examples drawn later are covered too. A lexical gloss shows its sense(s) first, then the
+// word in each language; every label in capitals says what it stands for.
+(function () {
+  const SEL = 'td.cite-fn-gloss, td.cite-gloss-cell, td.ex-gloss';
+  let byGloss = null, loading = null, tip = null, hideT = null;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function load() {
+    if (loading) return loading;
+    return loading = fetch('/api/dictionary/entries').then(r => r.ok ? r.json() : null).then(d => {
+      byGloss = {};
+      (Array.isArray(d) ? d : (d && d.entries) || []).forEach(e => {
+        [e.gloss, ...(e.senses || []).map(s => s.gloss)].forEach(g => { if (g) byGloss[String(g).toLowerCase()] = e; });
+      });
+    }).catch(() => { byGloss = {}; });
+  }
+  const isLabel = s => /^[A-Z0-9\u2080-\u2089]+$/.test(s);
+  function build(g) {
+    const whole = byGloss[g.toLowerCase()];
+    const rows = window.dbtAbbrExplain(g).filter(r => !whole || r.full);
+    const lex = whole || g.split(/[.\-=~:;,()<>\/\s]+/).filter(s => s && !isLabel(s)).map(s => byGloss[s.toLowerCase()]).find(Boolean);
+    if (!lex && !rows.length) return '';
+    let h = '';
+    const D = window.DBT || {};
+    if (lex) {
+      const sen = (lex.senses || []).length > 1 ? lex.senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (lex.gloss || lex.id);
+      h += `<div style="font-size:1.05rem;">${esc(sen)}</div><div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;">` +
+        (D.names || []).map(n => `<span style="font-family:'DejaVu Sans Mono',monospace;font-size:.7rem;background:rgba(255,255,255,.09);padding:1px 5px;">
+          <b style="color:${(D.colorByName || {})[n] || '#ccc'};">${esc((D.abbrByName || {})[n] || n)}</b> ${esc((lex.forms || {})[(D.codeByName || {})[n]] || '—')}</span>`).join('') + '</div>';
+    } else h += `<div style="font-size:1.05rem;">${esc(g)}</div>`;
+    h += rows.map(r => `<div style="margin-top:4px;font-size:.86rem;color:#b5d2ec;"><b style="color:#e3f0fb;">${esc(r.seg)}</b> ${r.full ? esc(r.full) : '<i>not defined yet</i>'}</div>`).join('');
+    return h;
+  }
+  document.addEventListener('mouseover', async e => {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (!el || el.dataset.glossTip === 'off') return;
+    const g = el.textContent.trim();
+    if (!g || g === '\u2014' || !window.dbtAbbrExplain) return;
+    clearTimeout(hideT);
+    if (!byGloss) await load();
+    if (!el.matches(':hover')) return;
+    const h = build(g); if (!h) return;
+    if (!tip) {
+      tip = document.createElement('div'); tip.setAttribute('role', 'tooltip');
+      tip.style.cssText = "position:absolute;z-index:99999;pointer-events:none;max-width:320px;background:#16314d;color:#e3f0fb;border-radius:5px;padding:9px 14px 10px;font-family:'DejaVu Serif',serif;font-size:.9rem;line-height:1.5;opacity:0;transition:opacity .08s;";
+      document.body.appendChild(tip);
+    }
+    tip.innerHTML = h; tip.style.opacity = '1';
+    const r = el.getBoundingClientRect(), th = tip.offsetHeight || 90, tw = tip.offsetWidth || 280;
+    let left = Math.max(8, Math.min(r.left + r.width / 2 - 20, window.innerWidth - tw - 8));
+    tip.style.left = (left + window.scrollX) + 'px';
+    tip.style.top = ((r.top - th - 8 < 8) ? r.bottom + 8 : r.top - th - 8) + window.scrollY + 'px';
+  });
+  document.addEventListener('mouseout', e => {
+    const el = e.target.closest && e.target.closest(SEL);
+    if (el && tip) { clearTimeout(hideT); hideT = setTimeout(() => { tip.style.opacity = '0'; }, 80); }
+  });
+})();
