@@ -3494,6 +3494,28 @@ def _clean_protos(v):
             out.append(x)
     return out
 
+def _clean_gloss_off(v):
+    """The abbreviations of the Leipzig Glossing Rules the author does not need (unticked in the settings): distinct short codes."""
+    out = []
+    for x in (v if isinstance(v, list) else [])[:300]:
+        x = str(x or '').strip()[:12]
+        if x and x not in out:
+            out.append(x)
+    return out
+
+def _clean_gloss_custom(v):
+    """The author's own glossing abbreviations (e.g. REDUP, reduplication): [{abbr, name}], abbreviation in capitals, distinct."""
+    out, seen = [], set()
+    for x in (v if isinstance(v, list) else [])[:200]:
+        if not isinstance(x, dict):
+            continue
+        a = re.sub(r'[^A-Za-z0-9\u2080-\u2089]', '', str(x.get('abbr') or '')).upper()[:12]
+        n = re.sub(r'\s+', ' ', str(x.get('name') or '')).strip()[:80]
+        if a and a not in seen:
+            seen.add(a)
+            out.append({'abbr': a, 'name': n})
+    return out
+
 def _display_current():
     """How the dictionary is shown (the author's choices, read by everyone): whether the semantic relations appear under the senses, and the order of
     descent of the proto-languages (protoOrder: the etymons of an entry read POc > PTB …)."""
@@ -3503,14 +3525,17 @@ def _display_current():
     except (OSError, ValueError, AttributeError):
         d = None
     d = d if isinstance(d, dict) else {}
-    return {'relations': bool(d.get('relations', True)), 'protoOrder': _clean_protos(d.get('protoOrder'))}
+    return {'relations': bool(d.get('relations', True)), 'protoOrder': _clean_protos(d.get('protoOrder')),
+            'glossOff': _clean_gloss_off(d.get('glossOff')), 'glossCustom': _clean_gloss_custom(d.get('glossCustom'))}
 
 def _merge_display(new):
     cur = _display_current()
     if not isinstance(new, dict):
         return cur
     return {'relations': bool(new.get('relations', cur['relations'])),
-            'protoOrder': _clean_protos(new['protoOrder']) if 'protoOrder' in new else cur['protoOrder']}
+            'protoOrder': _clean_protos(new['protoOrder']) if 'protoOrder' in new else cur['protoOrder'],
+            'glossOff': _clean_gloss_off(new['glossOff']) if 'glossOff' in new else cur['glossOff'],
+            'glossCustom': _clean_gloss_custom(new['glossCustom']) if 'glossCustom' in new else cur['glossCustom']}
 
 def _proto_order():
     """The proto-languages in the author's order, then the others in the order they first appear in the dictionary."""
