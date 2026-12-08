@@ -103,6 +103,7 @@
 
 <script src="auth.js"></script>
 <script src="settings.js"></script>
+<script src="leipzig.js"></script>
 <script src="display.js"></script>
 <script src="phonotable.js"></script>
 <script src="phonotip.js"></script>
@@ -456,7 +457,7 @@ const G_ABBRS = DBT.abbrByName;
 const G_CODE2LANG = DBT.nameFromFileCode;
 const G_LANGS = DBT.names;
 const G_CODES = DBT.codeByName;
-let gDictById = {}, gDictByForm = {}, gHideTimer = null;
+let gDictById = {}, gDictByForm = {}, gDictByGloss = {}, gHideTimer = null;
 
 async function loadGrammarDict() {
   try {
@@ -465,6 +466,7 @@ async function loadGrammarDict() {
     const d = await r.json();
     (d.entries||[]).forEach(e => {
       gDictById[e.id] = e;
+      [e.gloss, ...(e.senses||[]).map(s => s.gloss)].forEach(g => { if (g) gDictByGloss[String(g).toLowerCase()] = e; });
       Object.entries(e.forms||{}).forEach(([lang, form]) => {
         if (!form || form==='—') return;
         gDictByForm[`${lang}:${form.toLowerCase()}`] = e;
@@ -475,8 +477,9 @@ async function loadGrammarDict() {
   } catch(e) {}
 }
 
-function showGrammarTooltip(anchor, entry) {
-  if (!entry) return;
+function showGrammarTooltip(anchor, entry, glossMode, extraHTML) {
+  if (!entry && !extraHTML) return;
+  entry = entry || {forms: {}};
   const tt = document.getElementById('grammar-tooltip');
   const senses = entry.senses || [];
   const line = senses.length > 1 ? senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id);
@@ -484,8 +487,16 @@ function showGrammarTooltip(anchor, entry) {
   const lc = (anchor.closest('[data-lang]') || {dataset: {}}).dataset.lang;
   const fm = entry.forms || {};
   const hw = (lc && fm[lc] && fm[lc] !== '—') ? fm[lc] : (anchor.textContent.trim() || Object.values(fm).find(f => f && f !== '—') || entry.id);
-  document.getElementById('gtt-hw').textContent  = hw;
-  document.getElementById('gtt-def').textContent = line;
+  const sen = senses.length > 1 ? senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id || '');
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  if (glossMode) {                                   // a gloss: the sense(s) on top, then the forms (and what the labels stand for)
+    document.getElementById('gtt-hw').textContent = sen || anchor.textContent.trim();
+    document.getElementById('gtt-def').innerHTML  = extraHTML || '';
+  } else {
+    document.getElementById('gtt-hw').textContent  = hw;
+    document.getElementById('gtt-def').textContent = line;
+  }
+  document.getElementById('gtt-equivs').style.display = entry.id ? 'flex' : 'none';
   document.getElementById('gtt-equivs').innerHTML = G_LANGS.map(lang => {
     const col = G_LANG_COLORS[lang]||'#888', form = entry.forms?.[G_CODES[lang]]||'—';
     return `<span style="font-family:'DejaVu Sans Mono',monospace;font-size:.7rem;
@@ -511,8 +522,27 @@ function hideGrammarTooltip() {
   }, 80);
 }
 
+function bindGlossHover(container) {
+  container.querySelectorAll('td.cite-fn-gloss, td.cite-gloss-cell, td.ex-gloss').forEach(el => {
+    const g = el.textContent.trim(); if (!g || g === '—') return;
+    const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const whole = gDictByGloss[g.toLowerCase()];
+    const rows = window.dbtAbbrExplain ? window.dbtAbbrExplain(g) : [];
+    const lex = whole || g.split(/[.\-=~:;,()<>\/\s]+/).filter(s => s && !/^[A-Z0-9\u2080-\u2089]+$/.test(s)).map(s => gDictByGloss[s.toLowerCase()]).find(Boolean);
+    if (!lex && !rows.length) return;
+    const html = rows.filter(r => !whole || r.full).map(r => `<div style="margin-top:2px;"><b>${esc(r.seg)}</b> ${r.full ? esc(r.full) : '<i>not defined yet</i>'}</div>`).join('');
+    el.addEventListener('mouseenter', () => {
+      clearTimeout(gHideTimer);
+      if (lex) showGrammarTooltip(el, lex, true, html);
+      else { showGrammarTooltip(el, null, true, html); document.getElementById('gtt-hw').textContent = g; }
+    });
+    el.addEventListener('mouseleave', hideGrammarTooltip);
+  });
+}
+
 function bindDictLinksInSection(container) {
   if (!container) return;
+  bindGlossHover(container);
   // lexlinks from {{example:}} already have href — just add hover preview
   container.querySelectorAll('a.lexlink[data-dict-id]').forEach(el => {
     const entry = gDictById[el.dataset.dictId];
