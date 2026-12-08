@@ -656,7 +656,7 @@ def _chip_forms(el):
     language (or, lacking it, the first form), since the words that merely mean the same are not its parallels."""
     forms = {}
     for node in el.findall('Lemme/ReprésentationDeForme'):
-        code, text = node.get('langue', ''), (node.text or '').strip()
+        code, text = node.get('langue', ''), _lc_first(node.text)
         if code in LANG_MAP and text and text != '\u2014':
             forms[code] = text
     if _entry_is_grammatical(el):
@@ -2349,16 +2349,22 @@ def _load_confirmed_glosses():
             content = f.read().strip()
         if content:
             try:
-                return json.loads(content)
+                return _lower_proposed(json.loads(content))
             except json.JSONDecodeError:
                 try:
                     obj, _ = json.JSONDecoder().raw_decode(content)
-                    return obj if isinstance(obj, dict) else {}
+                    return _lower_proposed(obj) if isinstance(obj, dict) else {}
                 except Exception:
                     pass
     return {}
 
 _PROPOSED_ENTRIES_PATH = os.path.join(TRANSCRIPTIONS_FOLDER, 'proposed_entries.json')
+
+def _lower_proposed(data):
+    for v in (data or {}).values():
+        if isinstance(v, dict) and isinstance(v.get('forms'), dict):
+            v['forms'] = {c: (_lc_first(f) if isinstance(f, str) and f != '\u2014' else f) for c, f in v['forms'].items()}
+    return data
 
 def _load_proposed_entries():
     if os.path.exists(_PROPOSED_ENTRIES_PATH):
@@ -2366,11 +2372,11 @@ def _load_proposed_entries():
             content = f.read().strip()
         if content:
             try:
-                return json.loads(content)
+                return _lower_proposed(json.loads(content))
             except json.JSONDecodeError:
                 try:
                     obj, _ = json.JSONDecoder().raw_decode(content)
-                    return obj if isinstance(obj, dict) else {}
+                    return _lower_proposed(obj) if isinstance(obj, dict) else {}
                 except Exception:
                     pass
     return {}
@@ -2416,10 +2422,10 @@ def save_proposed_entries():
         examples = entry_data.get('examples', [])
         if not gloss:
             continue
-        # The forms as written (a name keeps its capital); older callers only send the positional key
+        # Headwords begin with a lower-case letter; older callers only send the positional key
         sent = entry_data.get('forms')
         if isinstance(sent, dict):
-            forms = {c: str(v).strip() for c, v in sent.items() if c in fn_codes and str(v).strip()}
+            forms = {c: _lc_first(str(v)) for c, v in sent.items() if c in fn_codes and str(v).strip()}
         else:
             parts = col_key.split('|')
             forms = {fn_codes[i]: parts[i] for i in range(min(len(fn_codes), len(parts)))}
@@ -3035,7 +3041,7 @@ def _apply_entry_data(el, eid, data):
         cur = lemme.find(f'ReprésentationDeForme[@langue="{redirect[0]}"]')
         forms = dict(forms); forms[redirect[0]] = _text_of(cur) if cur is not None else ''
     for code in LANG_CODES:
-        form = unicodedata.normalize('NFC', (forms.get(code) or '').strip())
+        form = _lc_first(forms.get(code) or '')
         node = lemme.find(f'ReprésentationDeForme[@langue="{code}"]')
         if form:
             if node is None:
@@ -3838,6 +3844,15 @@ def delete_dict_entry(entry_id):
 # a number typed at the start of a heading ("§1 Pronouns", "2.1 Person"): the sections are numbered by the page and by LaTeX
 _TYPED_NUMBER = re.compile(r'^(?:§\s*\d+(?:\.\d+)*\.?|\d+(?:\.\d+)+\.?|\d+\.)\s+')
 
+def _lc_first(s):
+    """Headwords of the dictionary begin with a lower-case letter (a name, a word that began a sentence in the text: all alike).
+    Only the first letter changes, and a boundary mark before it (-ra, =ra, *) is skipped."""
+    s = unicodedata.normalize('NFC', (s or '').strip())
+    if s.upper() == s and sum(c.isalpha() for c in s) > 1:       # an all-capital label (LOC, PRF-) is not a word with a capital
+        return s
+    m = re.match(r'^([^\w]*)(\w)(.*)$', s, re.S)
+    return (m.group(1) + m.group(2).lower() + m.group(3)) if m else s
+
 def _clean_form(s):
     """Lower-case a form and strip the punctuation after it. The morpheme-boundary marks (- and =) stay: a suffix -kma, a prefix
     kma- and a clitic =kma are bound morphemes, never the same entry as the free word kma."""
@@ -4100,7 +4115,7 @@ def dictionary_entries():
         for node in el.findall('Lemme/ReprésentationDeForme'):
             lang = node.get('langue', '')
             if lang and node.text:
-                forms[lang] = node.text.strip()
+                forms[lang] = _lc_first(node.text)
         hom = (el.findtext('NuméroDHomonyme') or '').strip()
         entries.append({
             'id':       el.get('identifiant', ''),
