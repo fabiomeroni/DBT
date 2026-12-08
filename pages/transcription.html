@@ -986,71 +986,7 @@ function getDictionaryGlosses(words, tokens, colIdx) {
 }
 
 // ── Abbreviation legend (Leipzig + DBT-specific) ─────────────
-const ABBREV_LEGEND = {
-  // Person
-  '1SG':  {full:'1st person singular',      desc:'The speaker alone.'},
-  '2SG':  {full:'2nd person singular',      desc:'The addressee alone.'},
-  '3SG':  {full:'3rd person singular',      desc:'A third individual.'},
-  '1PL':  {full:'1st person plural',        desc:'Speaker and others (inclusive or exclusive depending on the language).'},
-  '2PL':  {full:'2nd person plural',        desc:'Multiple addressees.'},
-  '3PL':  {full:'3rd person plural',        desc:'Third person, multiple referents.'},
-  'INCL': {full:'Inclusive',                desc:'Includes the addressee in the reference group.'},
-  'EXCL': {full:'Exclusive',                desc:'Excludes the addressee from the reference group.'},
-  '1INCL':{full:'1st person inclusive',     desc:'Speaker + addressee (+ others).'},
-  '1EXCL':{full:'1st person exclusive',     desc:'Speaker + others, not the addressee.'},
-  // Number
-  'SG':   {full:'Singular',                 desc:'Denotes a single entity.'},
-  'PL':   {full:'Plural',                   desc:'Denotes more than one entity.'},
-  'DU':   {full:'Dual',                     desc:'Denotes exactly two entities.'},
-  'TRI':  {full:'Trial',                    desc:'Denotes exactly three entities (rare).'},
-  // Tense/Aspect/Mood
-  'IPFV': {full:'Imperfective',             desc:'Ongoing, repeated, or incomplete event.'},
-  'PFV':  {full:'Perfective',               desc:'Completed, bounded event.'},
-  'PRF':  {full:'Perfect',                  desc:'Resulting state relevant to the present.'},
-  'IPRF': {full:'Imperfect',                desc:'Ongoing past situation.'},
-  'STA':  {full:'Stative',                  desc:'Marks a state or property rather than an event or action.'},
-  'STAT': {full:'Stative',                  desc:'Marks a state or property rather than an event or action.'},
-  'IRR':  {full:'Irrealis',                 desc:'Non-actual, hypothetical, or future event.'},
-  'REAL': {full:'Realis',                   desc:'Actual, observed event.'},
-  'SBJV': {full:'Subjunctive',              desc:'Expresses wishes, hypotheticals, or subordinate moods.'},
-  // Voice / valency
-  'CAUS': {full:'Causative',                desc:'The subject causes another entity to perform the action.'},
-  'PASS': {full:'Passive',                  desc:'The subject is the patient of the action.'},
-  'REFL': {full:'Reflexive',                desc:'The subject acts on itself.'},
-  'RECIP':{full:'Reciprocal',               desc:'Two subjects act on each other simultaneously.'},
-  'APPL': {full:'Applicative',              desc:'Adds an extra argument to the verb.'},
-  // Grammatical categories
-  'NEG':  {full:'Negation',                 desc:'Marks negation of the predicate.'},
-  'ART':  {full:'Article',                  desc:'Nominal article or determiner.'},
-  'DET':  {full:'Determiner',               desc:'Nominal determiner.'},
-  'POSS': {full:'Possessive',               desc:'Marks a possessive relationship.'},
-  'GEN':  {full:'Genitive',                 desc:'Marks a genitive or possessive relation.'},
-  'ACC':  {full:'Accusative',               desc:'Marks the direct object.'},
-  'DAT':  {full:'Dative',                   desc:'Marks the indirect object or recipient.'},
-  'LOC':  {full:'Locative',                 desc:'Marks location or place.'},
-  'DIR':  {full:'Directional',              desc:'Marks direction of movement.'},
-  'COM':  {full:'Comitative',               desc:'Marks accompaniment.'},
-  'INS':  {full:'Instrumental',             desc:'Marks instrument or means.'},
-  'ABL':  {full:'Ablative',                 desc:'Marks source or origin.'},
-  'TOP':  {full:'Topic',                    desc:'Marks the topic of the sentence.'},
-  'FOC':  {full:'Focus',                    desc:'Marks the focused constituent.'},
-  'EMPH': {full:'Emphatic',                 desc:'Emphatic or contrastive marker.'},
-  'Q':    {full:'Question marker',           desc:'Marks an interrogative sentence.'},
-  'COP':  {full:'Copula',                   desc:'Links subject and predicate.'},
-  'PREP': {full:'Preposition',              desc:'Spatial or relational preposition.'},
-  'COMP': {full:'Complementizer',           desc:'Introduces a complement clause.'},
-  'REL':  {full:'Relativizer',             desc:'Introduces a relative clause.'},
-  'CONJ': {full:'Conjunction',              desc:'Coordinates clauses or phrases.'},
-  'DEM':  {full:'Demonstrative',            desc:'Deictic pronoun or determiner.'},
-  'PROX': {full:'Proximal',                 desc:'Refers to something near the speaker.'},
-  'DIST': {full:'Distal',                   desc:'Refers to something far from the speaker.'},
-  'PRO':  {full:'Pronoun',                  desc:'Personal pronoun.'},
-  // DBT / Oceanic specific
-  'NONDUM\u2081': {full:'Pre-verbal negator (NONDUM)', desc:'First element of the discontinuous negation construction. Occupies pre-verbal position.'},
-  'NONDUM\u2082': {full:'Post-verbal negator (NONDUM)',desc:'Second element of the discontinuous negation construction. Follows the verbal complex.'},
-  'NONDUM':{full:'Negator (nondum-type)',    desc:'Element of the discontinuous negation construction. Semantically related to Latin nondum "not yet".'},
-  'POSS:1INCL.PL': {full:'1st person inclusive plural possessive', desc:'Possessive clitic or suffix marking the 1st person inclusive plural possessor.'},
-};
+const ABBREV_LEGEND = window.DBT_ABBR_LEGEND || {};      // the project's own wording of the abbreviations: leipzig.js
 
 // ── Texts concordance: confirmed glosses from all sentences ──
 // colKey → [glosses confirmed by author, usable as suggestions in matching columns]
@@ -1214,6 +1150,18 @@ function buildDictLookups() {
 const _ABBRS  = DBT.abbrByCode;
 const _COLORS = DBT.colorByCode;
 
+function _glossTooltipHTML(entry) {
+  // hovering a confirmed gloss: the sense(s) first, then the headword in each language
+  const equivs = ALL_CODES.map(c => `<span class="tt-eq"><b style="color:${_COLORS[c]};">${_ABBRS[c]}</b> ${entry.forms?.[c] || '—'}</span>`).join('');
+  const senses = (entry.senses || []).length > 1 ? entry.senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id);
+  return `<span class="tt-hw">${senses}</span>${entry.pos ? `<span class="tt-pos">${entry.pos}</span>` : ''}
+    <div class="tt-equivs">${equivs}</div>`;
+}
+
+function _abbrRowsHTML(rows) {
+  return rows.map(r => `<div class="tt-def"><b>${r.seg}</b> ${r.full ? r.full : '<i>not defined yet (the author can add it in Settings)</i>'}</div>`).join('');
+}
+
 function _dictTooltipHTML(entry, lang) {
   const equivs = ALL_CODES.map(c =>
     `<span class="tt-eq"><b style="color:${_COLORS[c]};">${_ABBRS[c]}</b> ${entry.forms?.[c] || '—'}</span>`
@@ -1320,25 +1268,20 @@ function showGlossTooltip(el) {
   else           g = el.dataset.gloss || '';
   g = g.replace(/^~/, '').trim();
   if (!g || g === '—') return;
-
-  // 1. Dictionary entry?
-  const entry = dictByGloss[g.toLowerCase()];
-  if (entry) {
-    const t = document.getElementById('tx-tooltip');
-    const gl = (el.closest('[data-lang]') || {dataset: {}}).dataset.lang;
-    t.querySelector('.tt-inner').innerHTML = _dictTooltipHTML(entry, gl);
-    t.classList.add('visible');
-    _positionTooltip(el);
-    return;
-  }
-  // 2. Abbreviation legend?
-  const info = ABBREV_LEGEND[g] || ABBREV_LEGEND[g.toUpperCase()] || (window.dbtLeipzigInfo && window.dbtLeipzigInfo(g.toUpperCase()));
-  if (info) {
-    const t = document.getElementById('tx-tooltip');
-    t.querySelector('.tt-inner').innerHTML = _abbrTooltipHTML(g, info);
-    t.classList.add('visible');
-    _positionTooltip(el);
-  }
+  const t = document.getElementById('tx-tooltip'), show = html => {
+    t.querySelector('.tt-inner').innerHTML = html; t.classList.add('visible'); _positionTooltip(el); };
+  const legend = s => ABBREV_LEGEND[s] || ABBREV_LEGEND[s.toUpperCase()] || null;
+  // 1. The whole gloss is a lexical gloss of an entry (several words allowed): the sense first, then the forms in each language
+  const whole = dictByGloss[g.toLowerCase()];
+  const rows = window.dbtAbbrExplain ? window.dbtAbbrExplain(g, legend) : [];
+  if (whole) { show(_glossTooltipHTML(whole) + _abbrRowsHTML(rows.filter(r => r.full))); return; }   // a label that is also in the dictionary (STA) is explained too
+  // 2. A single abbreviation: its explanation, and the link to the grammar
+  const single = rows.length === 1 && rows[0].seg === g && rows[0].full;
+  if (single) { show(_abbrTooltipHTML(g, legend(g) || { full: rows[0].full })); return; }
+  // 3. A compound gloss (know.NEG, 3SG.PFV): the lexical part, if the dictionary has it, and what each label stands for
+  const lex = g.split(/[.\-=~:;,()<>\/\s]+/).filter(s => s && !/^[A-Z0-9\u2080-\u2089]+$/.test(s)).map(s => dictByGloss[s.toLowerCase()]).find(Boolean);
+  if (!lex && !rows.length) return;
+  show((lex ? _glossTooltipHTML(lex) : `<span class="tt-hw">${g}</span>`) + _abbrRowsHTML(rows));
 }
 
 function hideTooltip() {
