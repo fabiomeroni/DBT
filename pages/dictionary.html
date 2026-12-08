@@ -627,7 +627,7 @@ async function parseLexicaXML(url) {
       const code = LANG_CODE[lang];
       // querySelector on XML is case-sensitive; element names must match exactly
       const node = el.querySelector(`Lemme > ReprésentationDeForme[langue="${code}"]`);
-      langs[lang] = node ? node.textContent.trim() : '';
+      langs[lang] = node ? lcFirst(node.textContent.trim()) : '';
     });
 
     // ── Form variants: Lemme/VarianteDeForme[@langue] (haɣ ~ rɔka); an entry that is only the 'see …' of a variant has <VarianteDe langue>main id</VarianteDe> ──
@@ -710,6 +710,8 @@ async function loadActiveDictionary() {
 //  RENDERING
 // ══════════════════════════════════════════════════════════════
 
+// Headwords begin with a lower-case letter, whatever the file says (a name, a word that began a sentence in the text)
+const lcFirst = s => (s || '').toUpperCase() === (s || '') && (s.match(/\p{L}/gu) || []).length > 1 ? s : (s || '').replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (m, a, b) => a + b.toLowerCase());
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 function etymHTML(et) {
   if (!et) return '';
@@ -1502,7 +1504,7 @@ function renderProposedEntries() {
   container.innerHTML = entries.map(([key, e]) => {
     const hwLang = activeLang;
     const hwCode = DBT.codeByName[hwLang];
-    const hw = e.forms?.[hwCode] || e.gloss;
+    const hw = e.forms?.[hwCode] || lcFirst(e.gloss);
     const equivs = Object.entries(e.forms||{}).map(([code, form]) => {
       const lang = LANG_FROM_CODE[code] || code;
       const col = COLORS[lang] || '#888';
