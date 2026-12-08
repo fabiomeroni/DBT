@@ -4665,6 +4665,11 @@ def suite_corpussugg(browser, args):
         pa.evaluate("openAddEntry()") if pa.evaluate("typeof openAddEntry === 'function'") else None
         pa.wait_for_selector("#entry-modal.visible"); pa.fill("#ef-" + "kro", "zzqqxx"); pa.wait_for_timeout(900)
         check(S, "a word that does not appear in the corpus says so", "does not appear" in pa.locator(".em-corpus").first.inner_text())
+        # under a headword language, only that language's sentences are proposed: only its form is searched
+        bodies = []; pa.on("request", lambda rq: bodies.append(rq.post_data) if "example-suggestions" in rq.url else None)
+        pa.evaluate("document.getElementById('ef-num').value = 'wos'"); pa.fill("#ef-kro", "know"); pa.wait_for_timeout(1000)
+        sent = [json.loads(b).get("forms", {}) for b in bodies if b]
+        check(S, "the sentences proposed for an entry are searched only by its form in the headword language (Koro), not by the forms of the other languages", bool(sent) and all(list(f) == ["kro"] for f in sent), str(sent))
         check(S, "no JavaScript or loading error", not ea, "; ".join(ea[:2]))
     finally:
         site.stop()
