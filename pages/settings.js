@@ -29,6 +29,21 @@ const DIALOG_HTML = () => `<div class="dbt-modal-backdrop" id="settings-modal">
       <input id="st-proto-new" class="em-input" style="width:7rem;" placeholder="e.g. PEOc" spellcheck="false">
       <button type="button" class="fn-col-add" id="st-proto-add">＋ Add</button>
     </div>
+    <h4 class="st-h" style="margin-top:1.1rem;">Glossing abbreviations (texts)</h4>
+    <p class="modal-desc">The abbreviations of the Leipzig Glossing Rules offered while glossing the texts. Untick the ones your languages do not need; add your own below (e.g. REDUP, reduplication).</p>
+    <div class="st-actions" style="margin:0 0 0.3rem;">
+      <input id="st-gl-filter" class="em-input" style="width:9rem;" placeholder="filter" spellcheck="false">
+      <button type="button" class="fn-col-add" id="st-gl-all">Tick all</button>
+      <button type="button" class="fn-col-add" id="st-gl-none">Untick all</button>
+      <span id="st-gl-count" class="modal-desc" style="margin:0;"></span>
+    </div>
+    <div id="st-gl-list" class="st-gl-list"></div>
+    <div id="st-gl-custom" class="st-gl-custom"></div>
+    <div class="st-actions" style="margin-top:0.2rem;">
+      <input id="st-gl-new-abbr" class="em-input" style="width:6rem;" placeholder="REDUP" maxlength="12" spellcheck="false">
+      <input id="st-gl-new-name" class="em-input" style="width:14rem;" placeholder="reduplication" maxlength="80" spellcheck="false">
+      <button type="button" class="fn-col-add" id="st-gl-add">＋ Add</button>
+    </div>
     <h4 class="st-h" style="margin-top:1.1rem;">Language colours</h4>
     <p class="modal-desc">The colour that codes each language everywhere on the site: headwords, tables, texts, the grammar and the LaTeX export.</p>
     <div id="st-colors" class="st-colors"></div>
@@ -177,6 +192,43 @@ function renderProtos() {
     <button type="button" data-pm="down" data-i="${i}" ${i < _stProtos.length - 1 ? '' : 'disabled'} title="Later">↓</button>
     <button type="button" data-pm="del" data-i="${i}" title="Remove">✕</button></div>`).join('') || '<div class="modal-desc">No proto-language yet.</div>';
 }
+let _stGlOff = new Set(), _stGlCustom = [];
+function renderGloss() {
+  const q = (document.getElementById('st-gl-filter').value || '').trim().toLowerCase(), all = window.DBT_LEIPZIG_ALL || [];
+  document.getElementById('st-gl-list').innerHTML = all.filter(([a, n]) => !q || a.toLowerCase().includes(q) || n.toLowerCase().includes(q))
+    .map(([a, n]) => `<label class="st-gl-item" title="${esc0(n)}"><input type="checkbox" data-gl="${esc0(a)}" ${_stGlOff.has(a) ? '' : 'checked'}> <b>${esc0(a)}</b> <span>${esc0(n)}</span></label>`).join('')
+    || '<div class="modal-desc">No abbreviation matches.</div>';
+  document.getElementById('st-gl-count').textContent = `${all.length - _stGlOff.size} of ${all.length} ticked`;
+  document.getElementById('st-gl-custom').innerHTML = _stGlCustom.map((c, i) => `<div class="st-gl-own"><b>${esc0(c.abbr)}</b> <span>${esc0(c.name)}</span>
+    <button type="button" data-gdel="${i}" title="Remove">✕</button></div>`).join('');
+}
+function bindGloss() {
+  document.getElementById('st-gl-filter').addEventListener('input', renderGloss);
+  document.getElementById('st-gl-list').addEventListener('change', e => {
+    const a = e.target.dataset.gl; if (!a) return;
+    if (e.target.checked) _stGlOff.delete(a); else _stGlOff.add(a);
+    renderGloss();
+  });
+  document.getElementById('st-gl-all').addEventListener('click', () => { _stGlOff.clear(); renderGloss(); });
+  document.getElementById('st-gl-none').addEventListener('click', () => { _stGlOff = new Set((window.DBT_LEIPZIG_ALL || []).map(x => x[0])); renderGloss(); });
+  document.getElementById('st-gl-custom').addEventListener('click', e => {
+    const b = e.target.closest('button[data-gdel]'); if (b) { _stGlCustom.splice(+b.dataset.gdel, 1); renderGloss(); }
+  });
+  const add = () => {
+    const ab = document.getElementById('st-gl-new-abbr'), nm = document.getElementById('st-gl-new-name');
+    const a = ab.value.replace(/[^A-Za-z0-9\u2080-\u2089]/g, '').toUpperCase();
+    if (!a) { ab.focus(); return; }
+    const i = _stGlCustom.findIndex(c => c.abbr === a), c = { abbr: a, name: nm.value.trim() };
+    if (i >= 0) _stGlCustom[i] = c; else _stGlCustom.push(c);
+    ab.value = ''; nm.value = ''; renderGloss(); ab.focus();
+  };
+  document.getElementById('st-gl-add').addEventListener('click', add);
+  ['st-gl-new-abbr', 'st-gl-new-name'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
+}
+function loadLeipzigScript() {
+  if (window.DBT_LEIPZIG_ALL) return Promise.resolve();
+  return new Promise(res => { const s = document.createElement('script'); s.src = 'leipzig.js'; s.onload = s.onerror = () => res(); document.head.appendChild(s); });
+}
 async function openSettings() {
   if (!isLoggedIn) { showLoginModal(); return; }
   const msg = document.getElementById('st-msg');
@@ -190,6 +242,9 @@ async function openSettings() {
     document.getElementById('st-rel').checked = !d.display || d.display.relations !== false;
     _stColors = {...d.colors}; _stColorsLoaded = {...d.colors}; _stDefaultColors = d.default_colors; _stColorNames = d.color_names;
     _stProtos = (d.protos || []).slice(); renderProtos();
+    await loadLeipzigScript();
+    _stGlOff = new Set((d.display && d.display.glossOff) || []); _stGlCustom = ((d.display && d.display.glossCustom) || []).map(c => ({ ...c }));
+    document.getElementById('st-gl-filter').value = ''; renderGloss();
     renderColorRows();
     stLoad(d.correspondences);
   } catch (e) { msg.textContent = 'Could not load the settings: ' + e.message; msg.className = 'dbt-modal-msg error'; }
@@ -200,10 +255,11 @@ async function saveSettings() {
   msg.textContent = 'Saving…'; msg.className = 'dbt-modal-msg'; btn.disabled = true;
   try {
     const r = await fetch('/api/dictionary/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ correspondences: stCollect(), colors: _stColors, display: { relations: document.getElementById('st-rel').checked, protoOrder: _stProtos }, rederive: document.getElementById('st-rederive').checked }) });
+      body: JSON.stringify({ correspondences: stCollect(), colors: _stColors, display: { relations: document.getElementById('st-rel').checked, protoOrder: _stProtos, glossOff: [..._stGlOff], glossCustom: _stGlCustom }, rederive: document.getElementById('st-rederive').checked }) });
     const d = await r.json();
     if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
     const display = { relations: document.getElementById('st-rel').checked };
+    if (window.dbtLeipzigApply) window.dbtLeipzigApply({ glossOff: [..._stGlOff], glossCustom: _stGlCustom });
     msg.textContent = 'Saved.' + (d.rederived ? ` ${d.rederived} provisional transcription${d.rederived > 1 ? 's' : ''} re-derived.` : '');
     msg.className = 'dbt-modal-msg success';
     if (JSON.stringify(_stColors) !== JSON.stringify(_stColorsLoaded)) {      // the colours are used by every page: reload to apply them
@@ -234,7 +290,7 @@ async function changePassword() {
 }
 
 function bindSettings() {
-  bindColorRows();
+  bindColorRows(); bindGloss();
   document.getElementById('pw-change').addEventListener('click', changePassword);
   document.getElementById('settings-btn')?.addEventListener('click', openSettings);
   document.getElementById('st-cancel').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('visible'));
