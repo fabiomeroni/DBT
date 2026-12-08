@@ -1569,10 +1569,10 @@ _VIEW_JS = """(id) => { const e = document.getElementById(id); if (!e) return nu
   const t = s => [...e.querySelectorAll(s)].map(x => x.innerText.trim());
   const abbr = s => [...e.querySelectorAll(s + ' .étiquette_lang')].map(x => x.innerText.trim().toLowerCase());
   const vis = el => !!el && getComputedStyle(el).display !== 'none';
-  return { etym: t('.etym-form'), pre: t('.etym-pre'), cogLabel: e.querySelectorAll('.cog-label').length, cognates: abbr('.entry-cognates'),
+  return { etym: t('.etym-form'), pre: t('.etym-lang'), cogLabel: e.querySelectorAll('.cog-label').length, cognates: abbr('.entry-cognates'),
            others: abbr('.entry-equivs:not(.entry-cognates)'), senses: t('.entry-gloss'), numbers: t('.sense-n'), nosense: e.querySelectorAll('.no-sense').length,
            hidden: vis(e.querySelector('.entry-hidden-forms')) ? e.querySelector('.entry-hidden-forms').innerText.trim() : '',
-           links: [...e.querySelectorAll('.etym-badge a')].map(a => a.getAttribute('href')), imgs: e.querySelectorAll('.etym-badge img').length }; }"""
+           links: [...e.querySelectorAll('.etym-inline a')].map(a => a.getAttribute('href')), imgs: e.querySelectorAll('.etym-inline img').length }; }"""
 
 def suite_dictionary(browser, args):
     S = "dictionary"
@@ -2109,7 +2109,7 @@ def suite_dictionary(browser, args):
         c = new_context(browser, site, 1280); page = c.new_page(); errs = []; watch(page, errs)
         page.on("dialog", lambda d: errs.append("DIALOG " + d.message))
         v = view(page, site, "drg", "speech")
-        check(S, "an etymology with markup in its form is shown as text; a link that is not http(s) is not made a link, a good one is", v["imgs"] == 1 and page.locator("#speech .etym-badge img[src=x]").count() == 0 and v["links"] == ["https://example.org/ok"] and "<img" in v["etym"][0], str(v["links"]))
+        check(S, "an etymology with markup in its form is shown as text; a link that is not http(s) is not made a link, a good one is", v["imgs"] == 1 and page.locator("#speech .etym-inline img[src=x]").count() == 0 and v["links"] == ["https://example.org/ok"] and "<img" in v["etym"][0], str(v["links"]))
         open_page(page, site, "dictionary.html?lang=Dorig&mode=senses", ".sense-group", 500)
         check(S, "…and so is a sense with markup in the senses list", page.locator(".sg-label img, .sense-group img[src='x']").count() == 0 and any("<img" in x for x in page.locator(".sg-label").all_inner_texts()))
         check(S, "nothing ran", not [e for e in errs if "DIALOG" in e or "PAGEERROR" in e], str(errs[:2]))
@@ -3132,7 +3132,7 @@ def suite_ipafont(browser, args):
         open_page(pa, site, "dictionary.html?lang=Dorig", ".entry-ipa", 1200); pa.evaluate("document.fonts.ready"); pa.wait_for_timeout(700)
         ip = used2(".entry-ipa")
         check(S, "in the dictionary the IPA beside a headword is in Charis SIL", ip and all(f[0].startswith("Charis") for f in ip), str(ip))
-        et = used2(".etym-tag .etym-form")
+        et = used2(".etym-form")
         check(S, "…and the proto-form of an etymology is in Charis SIL (italic)", et and all(f[0].startswith("Charis") for f in et), str(et))
         fam = lambda sel: pa.evaluate("(s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ''; }", sel)
         pa.locator(".entry >> text=Edit").first.click(); pa.wait_for_selector("#entry-modal.visible"); pa.wait_for_timeout(300)
@@ -4585,17 +4585,17 @@ def suite_etymchain(browser, args):
         au = new_context(browser, site, 1280, author=True); aa = au.request
         pv = vis.new_page(); ev = []; watch(pv, ev)
         open_page(pv, site, "dictionary.html?lang=Nume", "#dict-content .entry", 500)
-        chain = pv.evaluate("(() => { const e = document.getElementById('3pl'); return { n: e.querySelectorAll('.etym-chain').length, nodes: [...e.querySelectorAll('.etym-chain .etym-form')].map(x => x.innerText.trim()), pre: [...e.querySelectorAll('.etym-chain .etym-pre')].map(x => x.innerText.trim()), arrows: e.querySelectorAll('.etym-arrow').length, cog: e.querySelectorAll('.entry-cognates').length }; })()")
-        check(S, "a pronoun with two etymons shows one chain with an arrow, and one cognates line", chain["n"] == 1 and len(chain["nodes"]) == 2 and chain["arrows"] == 1 and chain["cog"] == 1, str(chain))
-        check(S, "…in the order POc then PTB", [x.lower() for x in chain["pre"]] == ["poc", "ptb"], str(chain["pre"]))
+        chain = pv.evaluate("(() => { const e = document.getElementById('3pl'); return { n: e.querySelectorAll('.etym-inline').length, nodes: [...e.querySelectorAll('.etym-inline .etym-form')].map(x => x.innerText.trim()), pre: [...e.querySelectorAll('.etym-inline .etym-lang')].map(x => x.innerText.trim()), arrows: e.querySelectorAll('.etym-lt').length, cog: e.querySelectorAll('.entry-cognates').length }; })()")
+        check(S, "a pronoun with two etymons shows them after the headword, each stage introduced by “<”, and one cognates line", chain["n"] == 1 and len(chain["nodes"]) == 2 and chain["arrows"] == 2 and chain["cog"] == 1, str(chain))
+        check(S, "…nearest stage first, as in “< PTB … < POc …”", [x.lower() for x in chain["pre"]] == ["ptb", "poc"], str(chain["pre"]))
         # the order set in the Settings
         g = aa.get(site.url + "api/dictionary/settings").json()
         check(S, "the settings offer the proto-languages in order of first appearance", g.get("protos") == ["POc", "PTB"] or set(g.get("protos", [])) == {"POc", "PTB"}, str(g.get("protos")))
         r = aa.post(site.url + "api/dictionary/settings", data=json.dumps({"correspondences": g["correspondences"], "colors": g["colors"], "display": {"relations": True, "protoOrder": ["PTB", "POc"]}}), headers=J)
         check(S, "the author saves the order PTB, POc", r.ok and aa.get(site.url + "api/dictionary/settings").json()["protos"][:2] == ["PTB", "POc"], r.text()[:120])
         pv.reload(); pv.wait_for_selector("#dict-content .entry"); pv.wait_for_timeout(500)
-        order = pv.evaluate("[...document.querySelectorAll('[id=\"3pl\"] .etym-chain .etym-form')].map(x => x.innerText.trim())")
-        check(S, "the dictionary now shows the chain in that order", len(order) == 2 and pv.evaluate("[...document.getElementById('3pl').querySelectorAll('.etym-chain .etym-pre')].map(x => x.innerText.trim().toLowerCase())") == ["ptb", "poc"], str(order))
+        order = pv.evaluate("[...document.querySelectorAll('[id=\"3pl\"] .etym-inline .etym-form')].map(x => x.innerText.trim())")
+        check(S, "the dictionary now shows the chain in that order", len(order) == 2 and pv.evaluate("[...document.getElementById('3pl').querySelectorAll('.etym-inline .etym-lang')].map(x => x.innerText.trim().toLowerCase())") == ["poc", "ptb"], str(order))
         # the editor: each stage has its own fields and links; saving keeps both
         pa = au.new_page(); ea = []; watch(pa, ea)
         open_page(pa, site, "dictionary.html?lang=Nume", "#dict-content .entry", 500)
@@ -4607,8 +4607,8 @@ def suite_etymchain(browser, args):
         pa.click("#em-submit"); pa.wait_for_timeout(600)
         xml = aa.get(site.url + "api/dictionary/entries").json()
         pv.reload(); pv.wait_for_selector("#dict-content .entry"); pv.wait_for_timeout(500)
-        links = pv.evaluate("[...document.querySelectorAll('[id=\"3pl\"] .etym-chain a')].map(a => a.getAttribute('href'))")
-        check(S, "each stage keeps its own TLOPO / Etymograph link after saving, and both stages are still there", "https://tlopo.example/a" in links and "https://evosem.example/b" in links and pv.locator('[id="3pl"] .etym-chain .etym-form').count() == 2, str(links))
+        links = pv.evaluate("[...document.querySelectorAll('[id=\"3pl\"] .etym-inline a')].map(a => a.getAttribute('href'))")
+        check(S, "each stage keeps its own TLOPO / Etymograph link after saving, and both stages are still there", "https://tlopo.example/a" in links and "https://evosem.example/b" in links and pv.locator('[id="3pl"] .etym-inline .etym-form').count() == 2, str(links))
         pa.evaluate("openEditEntry('3pl')"); pa.wait_for_selector("#entry-modal.visible"); pa.wait_for_timeout(250)
         pa.click("#em-etym-add"); pa.wait_for_timeout(100)
         check(S, "\u201cAdd an etymon\u201d adds a card, and a card can be removed", pa.locator("#em-etym-list .em-etym-card").count() == 3)
@@ -4616,7 +4616,7 @@ def suite_etymchain(browser, args):
         check(S, "…removed again", pa.locator("#em-etym-list .em-etym-card").count() == 2)
         pa.locator('#em-cog-ticks input[data-lang="Koro"]').uncheck(); pa.click("#em-submit"); pa.wait_for_timeout(600)
         pv.reload(); pv.wait_for_selector("#dict-content .entry"); pv.wait_for_timeout(500)
-        check(S, "unticking a cognate keeps the whole chain (PTB is not dropped)", pv.locator('[id="3pl"] .etym-chain .etym-form').count() == 2, str(pv.locator('[id="3pl"]').inner_text())[:200])
+        check(S, "unticking a cognate keeps the whole chain (PTB is not dropped)", pv.locator('[id="3pl"] .etym-inline .etym-form').count() == 2, str(pv.locator('[id="3pl"]').inner_text())[:200])
         # the table cells follow the same order
         sid = aa.get(site.url + "api/grammar").json()["sections"][0]["id"]
         spec = {"kind": "lexical", "caption": "P", "label": "chainpro", "pos": "pro.", "etymology": True, "columns": ["plural"], "rows": ["3"], "inventory": {"num": {"3": {"plural": "nir"}}}}
