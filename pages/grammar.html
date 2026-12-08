@@ -542,7 +542,6 @@ function bindGlossHover(container) {
 
 function bindDictLinksInSection(container) {
   if (!container) return;
-  bindGlossHover(container);
   // lexlinks from {{example:}} already have href — just add hover preview
   container.querySelectorAll('a.lexlink[data-dict-id]').forEach(el => {
     const entry = gDictById[el.dataset.dictId];
