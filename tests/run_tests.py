@@ -469,7 +469,7 @@ def suite_functional(browser, site, args):
     page.locator(f'[id="{rid}"] .gloss-badge').click(); page.wait_for_timeout(1400)
     prop = api.get(site.url + "api/dictionary/proposed").json()
     forms = [v.get("forms", {}) for v in prop.values()]
-    check(S, "recording: confirming proposes the word to the dictionary, in the right language", any(f.get("drg") == word for f in forms), f"{word!r} in {forms[:2]}")
+    check(S, "recording: confirming proposes the word to the dictionary, in the right language", any(f.get("drg") == word.lower() for f in forms), f"{word!r} in {forms[:2]}")   # headwords begin with a lower-case letter
     page.goto(site.url + "dictionary.html?lang=Dorig", wait_until="domcontentloaded"); page.wait_for_timeout(2000)
     ghost = page.locator(".entry.proposed", has_text="testgloss")
     check(S, "dictionary: the proposed entry is shown", ghost.count() >= 1)
