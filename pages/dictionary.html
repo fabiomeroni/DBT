@@ -403,6 +403,15 @@ sup.hom-num { font-family: 'DejaVu Serif', serif; font-size: 0.55em; font-weight
 .em-etym-card { border-left: 3px solid var(--border); padding: 0.1rem 0 0.3rem 0.6rem; margin-bottom: 0.5rem; position: relative; }
 .em-etym-card .st-del { position: absolute; right: 0; top: 0; background: none; border: none; color: #c06060; cursor: pointer; font-size: 0.78rem; }
 .etym-chain { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0; margin-bottom: 0.45rem; }
+.etym-inline { margin-left: 0.7rem; font-family: 'DejaVu Serif', serif; font-size: 0.95rem; color: var(--ink-mid); }
+.etym-inline a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.etym-step { white-space: normal; }
+.etym-lt { color: var(--ink-light); margin: 0 0.1rem 0 0.2rem; }
+.etym-lang { color: var(--ink-light); }
+.etym-form { font-family: var(--font-ipa); font-style: italic; }
+.etym-gl { color: var(--ink-light); font-style: normal; font-size: 0.9em; }
+.etym-sep { margin: 0 0.4rem 0 0.1rem; color: var(--ink-light); }
+.etym-inline .etymograph-link { vertical-align: -3px; margin-left: 2px; }
 .etym-arrow { margin: 0 0.45rem; color: var(--ink-light); font-family: 'DejaVu Sans Mono', monospace; font-size: 0.85rem; }
 .no-sense { color: var(--ink-light); font-style: italic; font-size: 0.95rem; }
 .em-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.8rem; margin: 0.45rem 0 0.1rem; }
@@ -724,6 +733,13 @@ function etymNodeHTML(et, withGloss) {
   </span>`;
 }
 
+// One stage of an etymology written after the headword: "< PTB *nau" (the form links to TLOPO when the author gave a link)
+function etymInlineHTML(et, withGloss) {
+  const lang = escHTML(et.lang), tl = safeUrl(et.tlopo), eg = safeUrl(et.etymograph);
+  const form = `<span class="etym-form">${escHTML(et.form)}${withGloss && et.gloss ? ` <span class="etym-gl">'${escHTML(et.gloss)}'</span>` : ''}</span>`;
+  return `<span class="etym-step"><span class="etym-lt">&lt;</span> <span class="etym-lang">${lang}</span> ${tl ? `<a href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology — TLOPO">${form}</a>` : form}${eg ? ` <a class="etymograph-link" href="${escHTML(eg)}" target="_blank" rel="noopener" title="${lang} in Etymograph"><img src="evosem_logo.png" alt="Etymograph"></a>` : ''}</span>`;
+}
+
 // The forms of an entry in some languages, as clickable language badges followed by the form
 function formBadges(entry, langs) {
   return langs.map(lang => {
@@ -1005,24 +1021,26 @@ function etymBlock(entry) {
     if (!g) groups.push(g = { key, langs: all ? null : et.langs, ets: [] });
     g.ets.push(et);
   });
+  const inline = [];
   const html = groups.map(g => {
-    const chain = sortChain(g.ets.filter(e => e.form));   // in the order of descent of the Settings, then the cognates, once
-    const h = chain.length ? `<div class="etym-chain">${chain.map((et, i) => etymNodeHTML(et, i === chain.length - 1 || (chain[i + 1].gloss || '') !== (et.gloss || ''))).join('<span class="etym-arrow">&gt;</span>')}</div>` : '';
+    // nearest stage first, as in "na < PTB *nau < POc *[i]au": the chain is kept oldest-first in the Settings, so it is read backwards
+    const chain = sortChain(g.ets.filter(e => e.form)).reverse();
+    if (chain.length) inline.push(chain.map((et, i) => etymInlineHTML(et, i === chain.length - 1 || (chain[i + 1].gloss || '') !== (et.gloss || ''))).join(' '));
     const cogs = LANGS.filter(l => l !== activeLang && (!g.langs || g.langs.includes(l)) && hasForm(entry, l));
     cogs.forEach(l => cognate.add(l));
-    return h + cognatesHTML(entry, cogs);
+    return cognatesHTML(entry, cogs);
   }).join('');
-  return { html, cognate };
+  return { html, cognate, inline: inline.length ? `<span class="etym-inline">${inline.join('<span class="etym-sep">;</span> ')}</span>` : '' };
 }
 
 // The entry made for a variant says only "see …" and points to the main entry; it keeps its cognates and its etymology
 function redirectHTML(entry) {
   const color = COLORS[activeLang], main = DICT_MAP[entry.variantOf.id], lang = entry.variantOf.lang || activeLang;
   const target = main ? (main.langs[lang] || main.hw) : entry.variantOf.id;
-  const { html: etymRow } = etymBlock(entry);
+  const { html: etymRow, inline: etymInline } = etymBlock(entry);
   return `<div class="entry entry-redirect" id="${entry.id}">
     <div class="entry-header">
-      <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}
+      <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}${etymInline}
     </div>
     <div class="entry-actions${isLoggedIn ? ' visible' : ''}">
       <button class="entry-action-btn" onclick="openEditEntry('${entry.id}')">Edit</button>
@@ -1036,7 +1054,7 @@ function redirectHTML(entry) {
 function entryHTML(entry) {
   if (entry.variantOf) return redirectHTML(entry);
   const color = COLORS[activeLang];
-  const { html: etymRow, cognate } = etymBlock(entry);
+  const { html: etymRow, cognate, inline: etymInline } = etymBlock(entry);
   const vis   = visibleSenses(entry);
   const multi = vis.length > 1;
   const sensesHTML = vis.length
@@ -1048,7 +1066,7 @@ function entryHTML(entry) {
        <button type="button" class="hf-set" onclick="openEditEntry('${entry.id}')">choose examples</button></div>` : '';
   return `<div class="entry" id="${entry.id}">
     <div class="entry-header">
-      <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}
+      <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}${etymInline}
       <span class="entry-pos">${entry.pos}</span>
       <span class="entry-domain">${entry.domain}</span>
     </div>
@@ -1107,7 +1125,7 @@ function senseItemHTML(entry, sn) {
   const color = COLORS[activeLang], eb = etymBlock(entry);
   return `<div class="sg-item" data-entry="${entry.id}">
     <div class="sg-head">
-      <a class="sg-hw" href="#${entry.id}" data-entry="${entry.id}" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))} title="Open the entry">${headwordHTML(entry)}</a>${ipaHTML(entry)}
+      <a class="sg-hw" href="#${entry.id}" data-entry="${entry.id}" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))} title="Open the entry">${headwordHTML(entry)}</a>${ipaHTML(entry)}${eb.inline}
       <span class="entry-pos">${entry.pos}</span>
       <span class="entry-domain">${entry.domain}</span>
     </div>
