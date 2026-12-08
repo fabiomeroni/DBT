@@ -1580,7 +1580,8 @@ function loadSuggestions() {
   clearTimeout(_suggTimer);
   _suggTimer = setTimeout(async () => {
     const forms = {};
-    LANGS.forEach(l => { const v = edVal(l); if (v) forms[LANG_CODE[l]] = v; });
+    // only the sentences in the headword language: its form is searched, not the forms of the other languages
+    LANGS.forEach(l => { if (LANG_CODE[activeLang] && l !== activeLang) return; const v = edVal(l); if (v) forms[LANG_CODE[l]] = v; });
     const seq = ++_suggSeq;
     if (!Object.keys(forms).length) { _sugg = []; _suggState = 'done'; return refreshCorpusPanels(); }
     _suggState = 'loading'; refreshCorpusPanels();
