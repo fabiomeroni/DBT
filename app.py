@@ -1406,7 +1406,8 @@ def render_grammar(md_text, offsets=(0, 0), glossary_base='glossary.html', ref_b
         html
     )
     html = _SOURCE_RE.sub(lambda m: build_source_cite(_html.unescape(m.group(1)).strip()), html)
-    html = phono.put_back(html, phono_blocks, PROJECT['languages'], 'html', offsets[0], PROJECT['captions'], resolver=_entry_resolver() if any('lexical' in b for b in phono_blocks) else None)
+    html = phono.put_back(html, phono_blocks, PROJECT['languages'], 'html', offsets[0], PROJECT['captions'], resolver=_entry_resolver() if any('lexical' in b for b in phono_blocks) else None,
+                         examples_for=_corr_examples_fn() if any('correspondences' in b for b in phono_blocks) else None)
     html = captions_lib.expand_refs(html, _caption_index()[1], PROJECT['captions'], ref_base)   # {{ref: label}}: Table 2, Figure 3 ... with the number they have now
     return glossary_lib.expand(html, glossary_lib.entry_index(GLOSSARY_FOLDER)[1], glossary_base)   # {{glossary: id}}: a link to the entry of the Glossary
 
@@ -2245,7 +2246,8 @@ def phonotable_preview():
         mine = it and bool(data.get('editing')) and it['kind'] == 'table' and it['section'] == section and it['kindIndex'] == position
         if it and not mine:
             taken = {'name': f"{PROJECT['captions'][it['kind']]} {it['number']}", 'section': it['section']}
-    return jsonify({'ok': True, 'html': phono.render_html(spec, PROJECT['languages'], number, PROJECT['captions'], anchors=False, resolver=_entry_resolver() if spec['kind'] == 'lexical' else None), 'spec': spec, 'number': number, 'labelTaken': taken,
+    return jsonify({'ok': True, 'html': phono.render_html(spec, PROJECT['languages'], number, PROJECT['captions'], anchors=False, resolver=_entry_resolver() if spec['kind'] == 'lexical' else None,
+                                                                       examples=_corr_examples_fn()(spec['proto']) if spec['kind'] == 'correspondences' else None), 'spec': spec, 'number': number, 'labelTaken': taken,
                     'problems': phono.segment_problems((data.get('spec') or {}).get('segments'), spec)})
 
 @app.route('/api/grammar/<section_id>/source')
@@ -2575,6 +2577,32 @@ def _entry_resolver():
             found = gram if len(gram) == 1 else found
         return (found[0][0], glosses.get(found[0][0], ''), _etymons_for(found[0][1], code, order)) if len(found) == 1 else None
     return resolve
+
+def _corr_examples_fn():
+    """examples_for(proto) -> [{'id', 'form', 'gloss', 'forms'}]: the entries of the dictionary that have an etymon in the proto-language `proto`, with that
+    proto-form, their gloss and their form in each language the etymon applies to (what the table of sound correspondences shows as examples of a rule)."""
+    d = get_dict_xml()
+    _index, glosses = _dictionary_index()
+    cache = {}
+    def examples_for(proto):
+        key = (proto or '').strip().lower()
+        if key in cache:
+            return cache[key]
+        out = []
+        for el in (d.findall('.//EntréeLexicale') if d is not None else []):
+            ident = el.get('identifiant', '')
+            if el.find('VarianteDe') is not None:                 # the entry made for a variant only says "see ..."
+                continue
+            forms = {n.get('langue', ''): _lc_first(n.text) for n in el.findall('Lemme/ReprésentationDeForme') if n.get('langue', '') in LANG_CODES and (n.text or '').strip() not in ('', '\u2014')}
+            for et in el.findall('Étymologie/Étymon'):
+                if (_text_of(et.find('Langue')) or '').strip().lower() != key or not _text_of(et.find('Forme')):
+                    continue
+                only = (et.get('langues') or '').split()
+                out.append({'id': ident, 'form': _text_of(et.find('Forme')), 'gloss': glosses.get(ident, ''),
+                            'forms': {c: f for c, f in forms.items() if not only or c in only}})
+        cache[key] = out
+        return out
+    return examples_for
 
 def _slug_key(s, n=24):
     return re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode()).strip('_')[:n] or 'x'
