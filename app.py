@@ -985,6 +985,31 @@ def _entries_with_ipa():
         out.append({'id': ident, 'gloss': glosses.get(ident, ''), 'forms': forms, 'ipa': {c: phon.get(c) or _orth_to_ipa(_clean_form(f)) for c, f in forms.items()}})
     return out
 
+_TEXT_POOL = {'sig': None, 'by': {}}
+
+def _text_pool(code):
+    """The glossed words of the texts in the OTHER languages, as entries for cog_lib.via: [{'id', 'gloss', 'forms': {lang: form}, 'ipa': {lang: IPA}}],
+    one for each form and gloss (the first two glosses of a form). What the author has glossed in one language is what can be suggested in another."""
+    _corpus_lines()
+    if _TEXT_POOL['sig'] != _CORPUS['sig']:
+        _TEXT_POOL.update(sig=_CORPUS['sig'], by={})
+    if code not in _TEXT_POOL['by']:
+        pool = []
+        for a in LANG_CODES:
+            if a == code:
+                continue
+            words, _none = _text_words(a)
+            ipa_of = _glossed_ipa_map(a)
+            for w in words:
+                c = mp.clean_form(w['form'])
+                if not c:
+                    continue
+                ipa = ipa_of.get(_clean_form(w['form'])) or ipa_of.get(c) or _orth_to_ipa(c)
+                for g in w['glosses'][:2]:
+                    pool.append({'id': f'text:{a}:{c}', 'gloss': g, 'forms': {a: c}, 'ipa': {a: ipa}})
+        _TEXT_POOL['by'][code] = pool
+    return _TEXT_POOL['by'][code]
+
 def _word_ipa(code, form, ipa_of=None):
     c = _clean_form(form)
     return (ipa_of or {}).get(c) or _orth_to_ipa(c)
@@ -1026,8 +1051,26 @@ def cognate_suggestions():
                         continue
                     found[e['id']] = {'id': e['id'], 'gloss': e['gloss'], 'proto': spec['proto'], 'protoform': '', 'forms': e['forms'], 'complete': False, 'from': s['from'],
                                       'matches': [{'lang': code, 'form': form, 'steps': s['steps']}]}
+    asked_here = {(c, mp.clean_form(f)) for c, f in asked}
+    texts = {}                                                     # what the author glossed in another language: the same word, by the table
+    if tables and asked:
+        for code, form in asked:
+            ipa = _word_ipa(code, form, ipa_cache[code])
+            for proto, spec in tables.items():
+                for s in cog_lib.via(ipa, code, _text_pool(code), spec, inv_all, limit=None):
+                    e = s['entry']
+                    a = s['from']
+                    if (a, mp.clean_form(s['form'])) in asked_here:        # the words of this very column are not suggestions for each other
+                        continue
+                    same = cog_lib.consonants(e['ipa'][a], inv_all.get(a, set())) == cog_lib.consonants(ipa, inv_all.get(code, set())) and e['ipa'][a] == ipa
+                    item = texts.setdefault(e['gloss'], {'gloss': e['gloss'], 'sources': []})
+                    if not any(x['lang'] == a and x['form'] == s['form'] for x in item['sources']):
+                        item['sources'].append({'lang': a, 'form': s['form'], 'steps': s['steps'], 'for': code, 'same': same})
+    ranked = sorted(texts.values(), key=lambda x: (not any(ch.islower() for ch in x['gloss']), -len({s['lang'] for s in x['sources']}), not any(s['same'] for s in x['sources']), x['gloss']))
+    for x in ranked:
+        x['sources'] = sorted(x['sources'], key=lambda s: (not s['same'], s['lang']))[:4]
     out = sorted(found.values(), key=lambda x: (not x['complete'], -len(x['matches'])))
-    return jsonify({'suggestions': out[:cog_lib.MAX_SUGGESTIONS]})
+    return jsonify({'suggestions': out[:cog_lib.MAX_SUGGESTIONS], 'texts': ranked[:8]})
 
 @app.route('/api/texts/stats')
 def texts_stats():
