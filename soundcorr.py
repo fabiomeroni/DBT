@@ -61,6 +61,9 @@ def _hex(color):
 def normalise_context(text):
     """'word-initially' -> '#_'; 'always' or nothing -> ''; 'medial' stays; anything else is kept (at most MAX_CONTEXT characters, no spaces around _)."""
     c = _one(text, MAX_CONTEXT)
+    if c.startswith('!'):                                   # "!_#": everywhere except there
+        inner = normalise_context(c[1:])
+        return '!' + inner if inner else ''
     low = c.lower()
     if low in _CONTEXT_ALIASES:
         return _CONTEXT_ALIASES[low]
@@ -267,8 +270,10 @@ def rule_applies(rule, form, spec):
     k = len(want)
     if not k or len(segs) < k:
         return False
-    ctx = parse_context(rule['context'], classes, vocab)
-    if ctx == 'unreadable':
+    context = rule['context']
+    neg = context.startswith('!')
+    ctx = parse_context(context[1:] if neg else context, classes, vocab)
+    if ctx == 'unreadable' or (neg and ctx is None):
         return False
     for i in range(len(segs) - k + 1):
         if segs[i:i + k] != want:
@@ -276,10 +281,10 @@ def rule_applies(rule, form, spec):
         if ctx is None:
             return True
         if ctx == 'medial':
-            if i > 0 and i + k < len(segs):
-                return True
-            continue
-        if _match_left(ctx[0], segs, i, classes) and _match_right(ctx[1], segs, i + k, classes):
+            here = i > 0 and i + k < len(segs)
+        else:
+            here = _match_left(ctx[0], segs, i, classes) and _match_right(ctx[1], segs, i + k, classes)
+        if here != neg:
             return True
     return False
 
@@ -300,7 +305,7 @@ def check_entry(rule, entry, spec, languages):
         if not form:
             continue
         want = rule['reflex'].get(code, rule['proto'])
-        if want == NULL:
+        if want == NULL or want.startswith('='):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
             out[code] = None
             continue
         out[code] = any(w.strip() and w.strip() in form for w in want.split('/'))
@@ -319,6 +324,17 @@ def effect_text(code):
     return EFFECTS.get(code, code)
 
 
+def where_text(ctx, e=lambda s: s):
+    """'everywhere', 'word-medially', or the context itself; '!_#' reads 'not _#'."""
+    if not ctx:
+        return 'everywhere'
+    if ctx == 'medial':
+        return 'word-medially'
+    if ctx.startswith('!'):
+        return 'not ' + e(ctx[1:])
+    return e(ctx)
+
+
 def rule_notation(rule, spec, languages):
     """*nd > Drg t͡ʃ, Lkn r / #_ — the rule as a linguist would write it."""
     by = {l['code']: l for l in languages}
@@ -326,7 +342,7 @@ def rule_notation(rule, spec, languages):
     for k, v in rule['reflex'].items():
         name = k[6:] if k.startswith('stage:') else str((by.get(k) or {}).get('abbr') or k).title()
         parts.append(f'{name} {v}')
-    ctx = f' / {rule["context"]}' if rule['context'] and rule['context'] != 'medial' else (' / medially' if rule['context'] == 'medial' else '')
+    ctx = ' / ' + where_text(rule['context']).replace('word-medially', 'medially') if rule['context'] else ''
     return f'*{rule["proto"]} > ' + ', '.join(parts) + ctx
 
 
@@ -345,7 +361,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     body, details = '', ''
     for n, r in enumerate(spec['rules']):
         ctx = r['context']
-        where = 'everywhere' if not ctx else ('word-medially' if ctx == 'medial' else '<span class="corr-ctx">' + e(ctx) + '</span>')
+        where = where_text(ctx, lambda s: '<span class="corr-ctx">' + e(s) + '</span>') if ctx not in ('', 'medial') else where_text(ctx)
         tag = ' <span class="corr-tend" title="A tendency: not without exceptions">tendency</span>' if r['status'] == 'tendency' else ''
         tds = ''
         for k, _name, l in cols:
@@ -370,15 +386,16 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
         if examples is not None:
             allhits = [h for h in examples if rule_applies(r, h['form'], spec)]
             total = len(allhits)
-            verd = {h['id']: verdict(r, h, spec, languages) for h in allhits}
+            checking = not anchors                              # the check is for the author (the preview); the reader page shows the examples only
+            verd = {h['id']: (verdict(r, h, spec, languages) if checking else 'fit') for h in allhits}
             misses = sum(1 for v in verd.values() if v == 'miss')
             excs = sum(1 for v in verd.values() if v == 'exception')
             if total:
-                badge = f' <span class="corr-count{" corr-bad" if misses else ""}">{total - misses - excs} of {total} fit' + (f', {misses} to look at' if misses else '') + (f', {excs} exception{"s" if excs != 1 else ""}' if excs else '') + '</span>'
+                badge = '' if not checking else f' <span class="corr-count{" corr-bad" if misses else ""}">{total - misses - excs} of {total} fit' + (f', {misses} to look at' if misses else '') + (f', {excs} exception{"s" if excs != 1 else ""}' if excs else '') + '</span>'
                 order = sorted(allhits, key=lambda h: {'miss': 0, 'exception': 1, 'fit': 2}[verd[h['id']]])[:MAX_EXAMPLES]
                 items = ''
                 for h in order:
-                    v, chk = verd[h['id']], check_entry(r, h, spec, languages)
+                    v, chk = verd[h['id']], (check_entry(r, h, spec, languages) if checking else {})
                     forms = ''
                     for c, f in h['forms'].items():
                         if c in by and f:
@@ -415,7 +432,7 @@ def render_latex(spec, languages, render_text=None, lab=None):
     head = f'{tex(spec["proto"])} & Where & ' + ' & '.join(tex(n) for _k, n in cols) + r' \\'
     rows = []
     for r in spec['rules']:
-        where = 'everywhere' if not r['context'] else ('medially' if r['context'] == 'medial' else r['context'])
+        where = where_text(r['context']).replace('word-medially', 'medially')
         cells = [tex(r['reflex'].get(k, '--')) + ('$^{+}$' if k in r['effect'] else '') for k, _n in cols]
         rows.append(f'{tex("*" + r["proto"])}{" (tendency)" if r["status"] == "tendency" else ""} & {tex(where)} & ' + ' & '.join(cells) + r' \\')
     note = '\\\\[2pt]{\\footnotesize A dash: the sound is the same as in the proto-language; $\\varnothing$: the sound is lost; $^{+}$: a neighbouring sound changes too.}' if spec['rules'] else ''
