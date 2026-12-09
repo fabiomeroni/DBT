@@ -3755,6 +3755,31 @@ def _clean_gloss_custom(v):
             out.append({'abbr': a, 'name': n})
     return out
 
+# The parts of speech the author chooses from in the dictionary (Settings > Parts of speech): abbreviation, name, and whether the class holds
+# lexemes (lexical words) or grammemes (grammatical words). This is the list a new project starts with; the author edits it in the Settings.
+_DEFAULT_POS = [(a, n, k) for a, n, k in (
+    ('N', 'noun', 'lexeme'), ('INAL', 'inalienable noun', 'lexeme'), ('V', 'verb', 'lexeme'), ('POSTV', 'postverb', 'lexeme'),
+    ('ADJ', 'adjective', 'lexeme'), ('PRED', 'predicative', 'lexeme'), ('INTJ', 'interjection', 'grammeme'), ('ADV', 'adverb', 'lexeme'),
+    ('NUM', 'numeral', 'lexeme'), ('PRO', 'pronoun', 'lexeme'), ('SUB', 'subordinator', 'grammeme'), ('COORD', 'coordinator', 'grammeme'),
+    ('REL', 'relativiser', 'grammeme'), ('LOC', 'locative', 'grammeme'), ('PREP', 'preposition', 'grammeme'),
+    ('TAMP', 'tense aspect mood polarity marker', 'grammeme'), ('DEI', 'linker', 'grammeme'), ('DIR', 'directional', 'lexeme'),
+    ('POSS', 'possessive classifier', 'lexeme'), ('TOP', 'topicaliser', 'grammeme'), ('QTF', 'quantifier', 'grammeme'),
+    ('DET', 'determiner', 'grammeme'), ('INT', 'intensifier', 'grammeme'), ('PART', 'particle', 'grammeme'))]
+
+def _clean_pos(v):
+    """The parts of speech: [{abbr, name, kind}], abbreviation distinct; kind is 'lexeme' or 'grammeme'."""
+    out, seen = [], set()
+    for x in (v if isinstance(v, list) else [])[:200]:
+        if not isinstance(x, dict):
+            continue
+        a = re.sub(r'\s+', ' ', str(x.get('abbr') or '')).strip()[:16]
+        n = re.sub(r'\s+', ' ', str(x.get('name') or '')).strip()[:80]
+        k = 'grammeme' if x.get('kind') == 'grammeme' else 'lexeme'
+        if a and a not in seen:
+            seen.add(a)
+            out.append({'abbr': a, 'name': n, 'kind': k})
+    return out
+
 def _display_current():
     """How the dictionary is shown (the author's choices, read by everyone): whether the semantic relations appear under the senses, and the order of
     descent of the proto-languages (protoOrder: the etymons of an entry read POc > PTB …)."""
@@ -3765,7 +3790,8 @@ def _display_current():
         d = None
     d = d if isinstance(d, dict) else {}
     return {'relations': bool(d.get('relations', True)), 'protoOrder': _clean_protos(d.get('protoOrder')),
-            'glossOff': _clean_gloss_off(d.get('glossOff')), 'glossCustom': _clean_gloss_custom(d.get('glossCustom'))}
+            'glossOff': _clean_gloss_off(d.get('glossOff')), 'glossCustom': _clean_gloss_custom(d.get('glossCustom')),
+            'posList': _clean_pos(d['posList']) if 'posList' in d else [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _DEFAULT_POS]}
 
 def _merge_display(new):
     cur = _display_current()
@@ -3774,7 +3800,8 @@ def _merge_display(new):
     return {'relations': bool(new.get('relations', cur['relations'])),
             'protoOrder': _clean_protos(new['protoOrder']) if 'protoOrder' in new else cur['protoOrder'],
             'glossOff': _clean_gloss_off(new['glossOff']) if 'glossOff' in new else cur['glossOff'],
-            'glossCustom': _clean_gloss_custom(new['glossCustom']) if 'glossCustom' in new else cur['glossCustom']}
+            'glossCustom': _clean_gloss_custom(new['glossCustom']) if 'glossCustom' in new else cur['glossCustom'],
+            'posList': _clean_pos(new['posList']) if 'posList' in new else cur['posList']}
 
 def _proto_order():
     """The proto-languages in the author's order, then the others in the order they first appear in the dictionary."""
@@ -3791,6 +3818,17 @@ def _proto_order():
 def dictionary_display():
     return jsonify(_display_current())
 
+def _pos_unlisted():
+    """The parts of speech written in the dictionary that are not in the author's list: [{value, count}], most frequent first."""
+    listed = {x['abbr'] for x in _display_current()['posList']}
+    d, counts = get_dict_xml(), {}
+    if d is not None:
+        for el in d.iter('ClasseGrammaticale'):
+            v = (el.text or '').strip()
+            if v and v not in listed:
+                counts[v] = counts.get(v, 0) + 1
+    return [{'value': v, 'count': c} for v, c in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+
 @app.route('/api/dictionary/settings', methods=['GET', 'POST'])
 def dictionary_settings():
     """The orthography <-> IPA correspondence table of the dictionary (author only)."""
@@ -3799,7 +3837,8 @@ def dictionary_settings():
     if request.method == 'GET':
         cfg, custom = _cfg_current()
         return jsonify({'correspondences': cfg, 'defaults': _DEFAULT_CORR, 'custom': custom, 'display': _display_current(), 'protos': _proto_order(),
-                        'colors': _colors_current(), 'default_colors': _DEFAULT_COLORS, 'color_names': _COLOR_NAMES})
+                        'colors': _colors_current(), 'default_colors': _DEFAULT_COLORS, 'color_names': _COLOR_NAMES,
+                        'posUnlisted': _pos_unlisted(), 'posDefault': [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _DEFAULT_POS]})
     data = request.get_json(silent=True) or {}
     cfg, err = _clean_corr(data.get('correspondences'))
     if err:
