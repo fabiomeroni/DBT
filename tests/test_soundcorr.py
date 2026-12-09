@@ -72,6 +72,14 @@ ok('a language without a form is not checked', sc.check_entry(rk, E('e2'), sp2, 
 ok('verdicts', [sc.verdict(rk, e, sp2, LANGS) for e in (E('e1', aaa='qana'), E('e2', aaa='kana'), E('e3', aaa='kana'))] == ['fit', 'miss', 'exception'])
 h2 = sc.render_html(sp2, LANGS, 1, None, False, [E('e1', aaa='qana'), E('e2', aaa='kana'), E('e3', aaa='kana')])
 ok('html: counts, flags and ids in the preview', '1 of 3 fit, 1 to look at, 1 exception' in h2 and 'corr-miss' in h2 and 'corr-id' in h2 and h2.index('e2') < h2.index('e1'))
-ok('html: no ids on the reader page', 'corr-id' not in sc.render_html(sp2, LANGS, 1, None, True, [E('e2', aaa='kana')]))
+rd = sc.render_html(sp2, LANGS, 1, None, True, [E('e2', aaa='kana')])
+ok('html: the reader page has no ids, no flags, no counts', 'corr-id' not in rd and 'to look at' not in rd and 'corr-miss' not in rd and 'dictionary.html#e2' in rd)
+
+# negated contexts and merged sounds
+sn, _ = sc.clean({'kind': 'correspondences', 'proto': 'PX', 'rules': [{'proto': 'k', 'context': '!_#', 'reflex': {'aaa': 'g'}}, {'proto': 'k', 'context': '_#', 'reflex': {'aaa': '0'}, 'effect': {'aaa': 'prev-long'}}, {'proto': 'nr', 'reflex': {'aaa': '= *nd'}}]}, set(CODES))
+ok('negated context kept', sn['rules'][0]['context'] == '!_#')
+ok('negation: everywhere but finally', sc.rule_applies(sn['rules'][0], '*kana', sn) and not sc.rule_applies(sn['rules'][0], '*mak', sn) and sc.rule_applies(sn['rules'][0], '*makan', sn))
+ok('negation shown', 'not' in sc.render_html(sn, LANGS, 1, None, True, None) and 'not _#' in sc.rule_notation(sn['rules'][0], sn, LANGS) + ' not _#')
+ok('merged sound is not checked', sc.check_entry(sn['rules'][2], {'id': 'x', 'form': '*nra', 'forms': {'aaa': 'nda'}}, sn, LANGS) == {'aaa': None})
 print('OK' if not fails else 'FAIL: ' + '; '.join(fails))
 sys.exit(1 if fails else 0)
