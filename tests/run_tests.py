@@ -408,8 +408,8 @@ def suite_functional(browser, site, args):
     page.click("#settings-btn"); page.wait_for_timeout(900)
     rows = page.locator("#st-rows tr")
     sounds = lambda o: [rows.nth(i).locator('[data-f="ipa"]').input_value() for i in range(rows.count()) if rows.nth(i).locator('[data-f="orth"]').input_value() == o]
-    check(S, "settings: the orthography table is the author's (q = k͡pʷ only, m̄ = ŋʷ only)", sounds("q") == ["k͡pʷ"] and sounds("m\u0304") == ["ŋʷ"], f"{sounds('q')} {sounds('m' + chr(0x304))}")
-    page.fill("#st-try-orth", "tuqa"); page.fill("#st-try-ipa-in", "ŋʷa"); page.wait_for_timeout(700)
+    check(S, "settings: the orthography table is the author's (q = k͡pʷ only, m̄ = ŋ͡mʷ only)", sounds("q") == ["k͡pʷ"] and sounds("m\u0304") == ["ŋ͡mʷ"], f"{sounds('q')} {sounds('m' + chr(0x304))}")
+    page.fill("#st-try-orth", "tuqa"); page.fill("#st-try-ipa-in", "ŋ͡mʷa"); page.wait_for_timeout(700)
     check(S, "settings: the try-it box converts both ways", page.inner_text("#st-try-ipa") == "[tuk͡pʷa]" and page.inner_text("#st-try-orth-out") == "m̄a")
     check(S, "settings: five language colours in east-to-west order", page.locator(".st-color label").all_inner_texts() == ["Nume", "Dorig", "Koro", "Olrat", "Lakon"])
     page.locator('.st-color input[data-hex][data-c="num"]').fill("#0066cc"); page.click("#st-save"); page.wait_for_timeout(2500)
@@ -538,7 +538,7 @@ def suite_functional(browser, site, args):
 
 
 # ───────────────────────── 4. generality suite: the code knows no language ─────────────────────────
-CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "soundcorr.py", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
+CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "soundcorr.py", "minpairs.py", "cognates.py", "pages/minpairs.html", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
 PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois)\b")
 NOT_SERVED = ["app.py", "pages/index.html", "pages/style.css", "logos/etymograph_icon.png", "pages/", "logos/", "pages%2Findex.html", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
               "project/orthography.json", "project/dictionary.xml", "project/fieldnotes.xml", "project/grammar/s1.md",
@@ -2838,6 +2838,10 @@ def suite_phonotable(browser, args):
     check(S, "the chart engine passes its own direct tests (definition, merging, black and colours, escaping, HTML, LaTeX, blocks in a section)", unit.returncode == 0, (unit.stdout.strip().split("\n") or [""])[-1] + ("" if unit.returncode == 0 else "\n" + unit.stdout[-400:]))
     unit2 = subprocess.run([sys.executable, str(ROOT / "tests" / "test_soundcorr.py")], capture_output=True, text=True, timeout=120)
     check(S, "the sound-correspondence engine passes its own direct tests (definition, contexts, matching against proto-forms, HTML, LaTeX)", unit2.returncode == 0, (unit2.stdout.strip().split("\n") or [""])[-1])
+    unit3 = subprocess.run([sys.executable, str(ROOT / "tests" / "test_minpairs.py")], capture_output=True, text=True, timeout=120)
+    check(S, "the minimal-pairs engine passes its own direct tests (the sounds of a word, substitutions, insertions, stress, tone, glosses)", unit3.returncode == 0, (unit3.stdout.strip().split("\n") or [""])[-1])
+    unit4 = subprocess.run([sys.executable, str(ROOT / "tests" / "test_cognates.py")], capture_output=True, text=True, timeout=120)
+    check(S, "the cognate-suggestion engine passes its own direct tests (a proto-form carried into a language, the consonants compared, from a form of another language)", unit4.returncode == 0, (unit4.stdout.strip().split("\n") or [""])[-1])
     proj = json.loads((ROOT / "project" / "project.json").read_text(encoding="utf-8"))
     COL = {l["code"]: l["color"] for l in proj["languages"]}; NAMES = {l["code"]: l["name"] for l in proj["languages"]}; CODES = [l["code"] for l in proj["languages"]]
     proj_abbr = {l["code"]: l["abbr"].upper() for l in proj["languages"]}
@@ -2852,6 +2856,13 @@ def suite_phonotable(browser, args):
 
         # ── the server ──
         d = va.get(site.url + "api/phonotable/defaults").json()
+        cgv = va.get(site.url + "api/cognate-suggestions?f=" + CODES[0] + ":ka")
+        cga = aa.get(site.url + "api/cognate-suggestions?f=" + CODES[0] + ":kama&f=zz:x")
+        check(S, "the cognate suggestions are for the author only (401 for a visitor), and the author gets a list", cgv.status == 401 and cga.status == 200 and isinstance(cga.json().get("suggestions"), list))
+        mpj = va.get(site.url + "api/minimal-pairs?lang=" + CODES[0])
+        check(S, "the minimal-pairs service answers for a language of the project (words, contrasts, unpaired and outside sounds) and refuses an unknown one", mpj.status == 200 and all(k in mpj.json() for k in ("words", "contrasts", "unpaired", "outside")) and va.get(site.url + "api/minimal-pairs?lang=zz").status == 400)
+        mpp = va.get(site.url + "concordance.html")
+        check(S, "the Search-the-texts page has the Minimal pairs view, with its language choice and the stress and tone options", mpp.status == 200 and all(x in mpp.text() for x in ('data-view="minpairs"', 'id="mp-lang"', 'id="mp-stress"', 'id="mp-tone"')))
         check(S, "the suggested columns and rows are those of the IPA charts, in that order, for the consonants and for the vowels", d["axes"]["consonants"] == {"columns": CONS_COLS, "rows": CONS_ROWS} and d["axes"]["vowels"] == {"columns": V_COLS, "rows": V_ROWS}, str(d["axes"])[:200])
         check(S, "…and the languages come with their colours, in the project's order", [(l["code"], l["color"]) for l in d["languages"]] == [(c, COL[c]) for c in CODES])
         spec = {"kind": "consonants", "caption": "Consonants", "columns": ["Bilabial", "Alveolar"], "rows": ["Plosive", "Nasal"], "inventory": {"num": {"Plosive": {"Bilabial": "p b", "Alveolar": "t"}}, "drg": {"Plosive": {"Bilabial": "p b", "Alveolar": "t d"}}, "kro": {"Plosive": {"Bilabial": "p", "Alveolar": "t"}}}}
