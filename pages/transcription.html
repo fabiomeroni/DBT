@@ -284,6 +284,8 @@
 .fn-combo-list { position: absolute; top: 100%; left: 0; z-index: 70; min-width: 12ch; max-width: 28ch; max-height: 15rem; overflow-y: auto; background: #fbfdff;
   border: 1px solid var(--border); border-radius: 3px;  padding: 2px; text-align: left; }
 .fn-combo-group { font-family: 'DejaVu Serif', serif; font-size: 0.66rem; letter-spacing: 0.02em; color: var(--ink-light); padding: 4px 6px 1px; }
+.fn-cog-lang { font-weight: 700; }
+.fn-cog-from { color: var(--ink-light); }
 .fn-combo-opt { display: block; width: 100%; text-align: left; font-family: 'DejaVu Sans Mono', monospace; font-size: 0.74rem; background: none; border: none; padding: 2px 6px; cursor: pointer; color: var(--ink); border-radius: 2px; }
 .fn-combo-opt:hover, .fn-combo-opt.active { background: #cfe4f7; }
 .fn-combo-opt.current { font-weight: 700; }
@@ -1550,6 +1552,15 @@ function cogItem(x) {
   const from = x.protoform ? x.protoform : (x.from ? 'from ' + x.from.toUpperCase() : '');
   return { value, text: `≈ ${value}   (cf. ${others}${from ? '; ' + from : ''}${why ? ' · ' + why : ''}${x.complete ? '' : ' · to check'})` };
 }
+const escC = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function cogTextItem(x) {                                         // a gloss the author gave to the same word in another language, with that language in its colour
+  const tags = x.sources.map(s => {
+    const l = DBT.langs.find(l => l.code === s.lang) || {};
+    return `<b class="fn-cog-lang" style="color:${escC(CODE_COLORS[s.lang] || l.color || '#888')};">${escC(String(l.abbr || s.lang).toUpperCase())}</b> ${escC(s.form)}`;
+  }).join(', ');
+  const changes = [...new Set(x.sources.flatMap(s => s.steps).map(st => st.replace(/: \S+ (.+) ~ \S+ (.+)$/, (m, a, b) => a === b ? '' : ': ' + a + ' ~ ' + b)).filter(st => st.includes(':')))];
+  return { value: x.gloss, text: x.gloss, html: `≈ ${escC(x.gloss)}   <span class="fn-cog-from">← ${tags}${changes.length ? ' · regular: ' + escC(changes.slice(0, 3).join(', ')) : ' · same consonants'}</span>` };
+}
 async function loadCognates(forms) {                              // once for each set of words
   const key = cogKey(forms);
   if (!forms.length || cogCache.has(key)) return false;
@@ -1557,7 +1568,8 @@ async function loadCognates(forms) {                              // once for ea
   try {
     const r = await fetch('/api/cognate-suggestions?' + forms.map(([c, f]) => 'f=' + encodeURIComponent(c + ':' + f)).join('&'));
     if (!r.ok) return false;
-    cogCache.set(key, ((await r.json()).suggestions || []).map(cogItem));
+    const d = await r.json();
+    cogCache.set(key, (d.texts || []).map(cogTextItem).concat((d.suggestions || []).map(cogItem)));
     return true;
   } catch (e) { cogCache.delete(key); return false; }
 }
@@ -1582,7 +1594,7 @@ function bindColGlossFull() {
       const {tokens} = buildAlignment(s.words, stored && typeof stored === 'object' ? stored : null);
       const gs = glossGroups(s.words, tokens, col);
       const cog = cogCache.get(cogKey(cogForms(tokens, col))) || [];
-      if (cog.length) gs.push({ label: 'Cognates by regular sound change', items: cog });
+      if (cog.length) gs.push({ label: 'Same word in other languages, by regular sound change', items: cog });
       return gs;
     };
     const askCognates = async () => {                            // when the author comes to the word: the dictionary may know it through the table
@@ -1604,7 +1616,7 @@ function bindColGlossFull() {
       if (lz.items.length) gs.unshift({ label: 'Leipzig Glossing Rules', items: lz.items.map(it => ({ value: it.value, text: it.abbr + '  ' + it.name, caret: lz.start + it.abbr.length })) });
       if (!gs.length) { close(); return; }
       list.innerHTML = gs.map(gr => `<div class="fn-combo-group">${gr.label}</div>` +
-        gr.items.map(it => `<button type="button" class="fn-combo-opt${it.value === inp.value ? ' current' : ''}" data-value="${escH(it.value)}"${it.caret != null ? ` data-caret="${it.caret}"` : ''}>${escH(it.text)}</button>`).join('')).join('');
+        gr.items.map(it => `<button type="button" class="fn-combo-opt${it.value === inp.value ? ' current' : ''}" data-value="${escH(it.value)}"${it.caret != null ? ` data-caret="${it.caret}"` : ''}>${it.html || escH(it.text)}</button>`).join('')).join('');
       list.hidden = false; active = -1;
     };
     const choose = async (v, caret) => {
