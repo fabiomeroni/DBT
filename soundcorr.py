@@ -268,31 +268,33 @@ def _match_left(items, segs, pos, classes):
     return True
 
 
+def context_here(context, segs, i, k, classes, vocab):
+    """Does the context hold for the sound(s) segs[i:i+k]? A context starting with ! is the opposite: everywhere except there."""
+    neg = context.startswith('!')
+    ctx = parse_context(context[1:] if neg else context, classes, vocab)
+    if ctx == 'unreadable' or (neg and ctx is None):
+        return False
+    if ctx is None:
+        return True
+    if ctx == 'medial':
+        here = i > 0 and i + k < len(segs)
+    else:
+        here = _match_left(ctx[0], segs, i, classes) and _match_right(ctx[1], segs, i + k, classes)
+    return here != neg
+
+
 def rule_applies(rule, form, spec, masked=False):
     """Does the proto-form (a string) have the sound of the rule in the place the rule says? True / False."""
     classes, vocab = class_members(spec.get('classes')), vocabulary(spec)
     if masked:                                              # a sound in [ ] is not certain: the rule is not tried on it
         form = re.sub(r'\[([^\]]*)\]', lambda m: '\u2022' * len(m.group(1)), _nfc(form))
-    segs = tokenise(proto_form(form).replace('\u2022', '\u2022'), vocab)
+    segs = tokenise(proto_form(form), vocab)
     want = tokenise(_g(rule['proto']), vocab)
     k = len(want)
     if not k or len(segs) < k:
         return False
-    context = rule['context']
-    neg = context.startswith('!')
-    ctx = parse_context(context[1:] if neg else context, classes, vocab)
-    if ctx == 'unreadable' or (neg and ctx is None):
-        return False
     for i in range(len(segs) - k + 1):
-        if segs[i:i + k] != want:
-            continue
-        if ctx is None:
-            return True
-        if ctx == 'medial':
-            here = i > 0 and i + k < len(segs)
-        else:
-            here = _match_left(ctx[0], segs, i, classes) and _match_right(ctx[1], segs, i + k, classes)
-        if here != neg:
+        if segs[i:i + k] == want and context_here(rule['context'], segs, i, k, classes, vocab):
             return True
     return False
 
@@ -340,6 +342,48 @@ def verdict(rule, entry, spec, languages):
     if re.search(r'[=\-]', _nfc(entry['form']).lstrip('*')) or not rule_applies(rule, entry['form'], spec, masked=True):
         return 'skip'
     return 'miss' if any(v is False for v in check_entry(rule, entry, spec, languages).values()) else 'fit'
+
+
+def merge_specs(specs):
+    """One table out of several of the same proto-language: the rules in order, the classes together."""
+    out = {'kind': 'correspondences', 'proto': specs[0]['proto'] if specs else '', 'stages': [], 'classes': {}, 'rules': []}
+    for s in specs:
+        out['classes'].update(s['classes'])
+        out['rules'].extend(s['rules'])
+    return out
+
+
+def derive(form, spec, code):
+    """What the proto-form became in language `code`, sound by sound: [{'proto', 'vowel', 'alts', 'rule', 'context', 'effect', 'listed'}].
+    `alts` are the reflexes the table gives (several for t/s; empty for a lost sound); a sound the table does not mention stays as it is (`listed`
+    False). A sound that the table says is merged with another takes that one's reflex. A vowel is only marked: the table is of consonants."""
+    classes, vocab = class_members(spec.get('classes')), vocabulary(spec)
+    segs = tokenise(proto_form(form), vocab)
+    protos = [_g(r['proto']) for r in spec['rules']]
+
+    def pick(s, i):                                          # the rule for this sound here: one with a context first, then one without
+        found = [n for n, r in enumerate(spec['rules']) if protos[n] == s and context_here(r['context'], segs, i, 1, classes, vocab)]
+        found.sort(key=lambda n: spec['rules'][n]['context'] == '')
+        return found[0] if found else None
+
+    steps = []
+    for i, s in enumerate(segs):
+        n = pick(s, i)
+        if n is None:
+            steps.append({'proto': s, 'vowel': is_vowel(s), 'alts': [s], 'rule': None, 'context': '', 'effect': '', 'listed': False})
+            continue
+        r, reflex = spec['rules'][n], spec['rules'][n]['reflex'].get(code)
+        if reflex is None:
+            alts = [s]
+        else:
+            m = re.match(r'\s*(?:=|merged with)\s*\*?\s*(\S+)', reflex)
+            if m:                                            # "merged with *ⁿd": that sound's reflex here
+                target = _g(m.group(1))
+                n2 = next((k for k, q in enumerate(protos) if q == target and context_here(spec['rules'][k]['context'], segs, i, 1, classes, vocab)), None)
+                reflex = spec['rules'][n2]['reflex'].get(code, target) if n2 is not None else target
+            alts = [] if reflex == NULL else [x.strip() for x in reflex.split('/') if x.strip()]
+        steps.append({'proto': s, 'vowel': False, 'alts': alts, 'rule': n, 'context': r['context'], 'effect': r['effect'].get(code, ''), 'listed': True})
+    return steps
 
 
 # ── showing the rules ──
