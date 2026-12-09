@@ -26,7 +26,8 @@ import captions as _cap
 MAX_RULES, MAX_PROTO, MAX_REFLEX, MAX_EFFECT, MAX_NOTE, MAX_CONTEXT = 300, 16, 16, 80, 300, 30
 MAX_EXCEPTIONS = 60
 MAX_STAGES, MAX_NAME, MAX_CLASSES, MAX_MEMBERS, MAX_EXAMPLES = 4, 30, 12, 40, 6
-NULL = '\u2205'                                              # ∅: the sound is lost
+NULL = '\u2205'
+LENGTH = 'V\u02d0'                                            # Vː: the sound is lost and the vowel before it is lengthened                                              # ∅: the sound is lost
 EFFECTS = {'prev-long': 'the preceding vowel is lengthened', 'next-long': 'the following vowel is lengthened'}
 _CONTEXT_ALIASES = {
     'always': '', 'anywhere': '', 'everywhere': '', 'all': '',
@@ -123,6 +124,8 @@ def clean(spec, language_codes=None):
                 t = _one(v, MAX_REFLEX)
                 if t in ('0', '\u00d8', '\u2205', '\u2205'):
                     t = NULL
+                elif t.replace(':', '\u02d0') == LENGTH:
+                    t = LENGTH
                 if t:
                     refl[k] = t
         for k, v in (raw.get('effect') if isinstance(raw.get('effect'), dict) else {}).items():
@@ -327,7 +330,7 @@ def check_entry(rule, entry, spec, languages):
         if not form:
             continue
         want = rule['reflex'].get(code, rule['proto'])
-        if want == NULL or want.startswith('=') or want.lower().startswith('merged'):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
+        if want in (NULL, LENGTH) or want.startswith('=') or want.lower().startswith('merged'):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
             out[code] = None
             continue
         out[code] = any(w.strip() and norm_ipa(w.strip()) in form for w in want.split('/'))
@@ -381,8 +384,8 @@ def derive(form, spec, code):
                 target = _g(m.group(1))
                 n2 = next((k for k, q in enumerate(protos) if q == target and context_here(spec['rules'][k]['context'], segs, i, 1, classes, vocab)), None)
                 reflex = spec['rules'][n2]['reflex'].get(code, target) if n2 is not None else target
-            alts = [] if reflex == NULL else [x.strip() for x in reflex.split('/') if x.strip()]
-        steps.append({'proto': s, 'vowel': False, 'alts': alts, 'rule': n, 'context': r['context'], 'effect': r['effect'].get(code, ''), 'listed': True})
+            alts = [] if reflex in (NULL, LENGTH) else [x.strip() for x in reflex.split('/') if x.strip()]
+        steps.append({'proto': s, 'vowel': False, 'alts': alts, 'rule': n, 'context': r['context'], 'effect': 'prev-long' if reflex == LENGTH else r['effect'].get(code, ''), 'listed': True})
     return steps
 
 
@@ -485,7 +488,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     legend = ''
     if spec['classes']:
         legend = '<div class="corr-classes">' + '; '.join(f'<b>{e(n)}</b> = {e(m)}' for n, m in spec['classes'].items()) + '</div>'
-    legend += '<div class="corr-legend">A dash means that the sound is the same as in the proto-language. ∅ means that the sound is lost. “+” marks a reflex that also changes a neighbouring sound (hover over it).</div>'
+    legend += '<div class="corr-legend">A dash means that the sound is the same as in the proto-language. ∅ means that the sound is lost.' + (' Vː means that it is lost and the vowel before it is lengthened.' if any(LENGTH in r['reflex'].values() for r in spec['rules']) else '') + (' “+” marks a reflex that also changes a neighbouring sound (hover over it).' if any(r['effect'] for r in spec['rules']) else '') + '</div>'
     ident = f' id="{e(_cap.anchor("table", spec["label"]))}" data-label="{e(spec["label"])}"' if spec.get('label') and anchors else ''
     names = [l['name'] for l in (languages_of(spec, languages) or languages)]
     return (f'<figure class="phonotable corr" data-kind="correspondences"{ident}>{_cap.caption_html("table", number, _cap.fill_language(spec["caption"], names, lab), lab)}'
