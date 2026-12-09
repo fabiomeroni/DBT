@@ -1,0 +1,424 @@
+"""
+Sound correspondences for the grammar: a table that says, for each sound of a proto-language, what it became in each language of the project
+(and in the intermediate proto-languages, if the author names some), and where: always, word-initially, between vowels ...
+
+It is one more kind of phonological table (`kind: "correspondences"`), written into a section as the same fenced block the other charts use:
+
+    ```phonotable
+    {"kind": "correspondences", "caption": "Reflexes of PTB consonants", "label": "corr-cons", "proto": "PTB", "stages": [],
+     "classes": {"N": "m n ŋ"},
+     "rules": [{"proto": "*nd", "context": "#_", "reflex": {"drg": "t͡ʃ", "lkn": "r"}, "effect": {"lkn": "prev-long"}, "status": "regular", "note": ""}]}
+    ```
+
+Contexts: "" (always), `#_` (word-initially), `_#` (word-finally), `medial`, `V_V`, `C_C`, or anything of the form `left_right` made of `#`,
+the classes C and V, the author's own classes (N = m n ŋ) and sounds (`_a`, `r_`, `N_#`). An effect on the neighbours is `prev-long` (the preceding
+vowel is lengthened), `next-long`, or a sentence of the author's own. The reflex "∅" is a deletion.
+
+The rules are only a description; with the entries of the dictionary that have an etymon in the proto-language they give, for each rule, the
+examples that show it (and are the words in which its sound is found in the right place). Nothing here knows the web framework.
+"""
+import html as _html
+import re
+import unicodedata
+
+import captions as _cap
+
+MAX_RULES, MAX_PROTO, MAX_REFLEX, MAX_EFFECT, MAX_NOTE, MAX_CONTEXT = 300, 16, 16, 80, 300, 30
+MAX_EXCEPTIONS = 60
+MAX_STAGES, MAX_NAME, MAX_CLASSES, MAX_MEMBERS, MAX_EXAMPLES = 4, 30, 12, 40, 6
+NULL = '\u2205'                                              # ∅: the sound is lost
+EFFECTS = {'prev-long': 'the preceding vowel is lengthened', 'next-long': 'the following vowel is lengthened'}
+_CONTEXT_ALIASES = {
+    'always': '', 'anywhere': '', 'everywhere': '', 'all': '',
+    'initial': '#_', 'word-initial': '#_', 'word-initially': '#_', 'initially': '#_',
+    'final': '_#', 'word-final': '_#', 'word-finally': '_#', 'finally': '_#',
+    'medial': 'medial', 'word-medial': 'medial', 'word-medially': 'medial', 'medially': 'medial',
+    'intervocalic': 'V_V', 'between vowels': 'V_V', 'between consonants': 'C_C',
+}
+_VOWEL_BASES = set('aeiouyɛɔɪʊəɨɯøæɑɐœɒɤɵʉɜɞʌɘɶɚɝ')
+_MARKS = re.compile(r'[\u0300-\u036f\u02b0-\u02ff\u1d2c-\u1d6a\u207f\u0361\u035c]')   # combining marks, modifier letters (ʰ ʷ ː ˈ ...), ⁿ, ties
+_CLASS_NAME = re.compile(r'[A-Z][A-Za-z]{0,2}')
+
+
+def _nfc(s):
+    return unicodedata.normalize('NFC', str(s if s is not None else ''))
+
+
+def _one(s, limit):
+    return re.sub(r'\s+', ' ', _nfc(s)).strip()[:limit]
+
+
+def _hex(color):
+    c = str(color or '').strip()
+    if re.fullmatch(r'#[0-9a-fA-F]{6}', c):
+        return c.lower()
+    if re.fullmatch(r'#[0-9a-fA-F]{3}', c):
+        return '#' + ''.join(ch * 2 for ch in c[1:]).lower()
+    return '#808080'
+
+
+# ── what the author wrote, as it is kept ──
+def normalise_context(text):
+    """'word-initially' -> '#_'; 'always' or nothing -> ''; 'medial' stays; anything else is kept (at most MAX_CONTEXT characters, no spaces around _)."""
+    c = _one(text, MAX_CONTEXT)
+    low = c.lower()
+    if low in _CONTEXT_ALIASES:
+        return _CONTEXT_ALIASES[low]
+    return re.sub(r'\s*_\s*', '_', c).replace(' ', '')
+
+
+def clean_classes(raw):
+    """{name: 'm n ŋ'}: the author's classes of sounds (N for nasals ...). A name is a capital letter and at most two letters more; C and V may be redefined."""
+    out = {}
+    for name, members in (raw if isinstance(raw, dict) else {}).items():
+        if not isinstance(name, str) or not _CLASS_NAME.fullmatch(name) or not isinstance(members, str) or len(out) >= MAX_CLASSES:
+            continue
+        ms = []
+        for m in re.split(r'[\s,;]+', _nfc(members)):
+            if m and len(m) <= 8 and m not in ms and len(ms) < MAX_MEMBERS:
+                ms.append(m)
+        if ms:
+            out[name] = ' '.join(ms)
+    return out
+
+
+def _ids(raw):
+    """The entries the author declares exceptions to a rule: a list, or ids separated by spaces or commas."""
+    items = re.split(r'[\s,;]+', raw) if isinstance(raw, str) else raw if isinstance(raw, list) else []
+    out = []
+    for i in items:
+        i = _one(i, 80) if isinstance(i, str) else ''
+        if i and i not in out and len(out) < MAX_EXCEPTIONS:
+            out.append(i)
+    return out
+
+
+def clean(spec, language_codes=None):
+    """A definition as it will be kept: (spec, None), or (None, why not)."""
+    stages = []
+    for s in (spec.get('stages') if isinstance(spec.get('stages'), list) else []):
+        s = _one(s, MAX_NAME) if isinstance(s, str) else ''
+        if s and s not in stages and len(stages) < MAX_STAGES:
+            stages.append(s)
+    proto = _one(spec.get('proto'), MAX_NAME) if isinstance(spec.get('proto'), str) else ''
+    if not proto:
+        return None, 'Give the name of the proto-language the sounds come from (for example PTB).'
+    stages = [s for s in stages if s != proto]
+    keys = set(language_codes or []) | {'stage:' + s for s in stages}          # a reflex is for a language of the project or for an intermediate stage
+    rules = []
+    for raw in (spec.get('rules') if isinstance(spec.get('rules'), list) else []):
+        if not isinstance(raw, dict) or len(rules) >= MAX_RULES:
+            continue
+        p = _one(raw.get('proto'), MAX_PROTO + 1) if isinstance(raw.get('proto'), str) else ''
+        p = p.lstrip('*').strip()[:MAX_PROTO]
+        if not p:
+            continue
+        refl, eff = {}, {}
+        for k, v in (raw.get('reflex') if isinstance(raw.get('reflex'), dict) else {}).items():
+            if isinstance(k, str) and isinstance(v, str) and (language_codes is None or k in keys):
+                t = _one(v, MAX_REFLEX)
+                if t in ('0', '\u00d8', '\u2205', '\u2205'):
+                    t = NULL
+                if t:
+                    refl[k] = t
+        for k, v in (raw.get('effect') if isinstance(raw.get('effect'), dict) else {}).items():
+            if isinstance(k, str) and isinstance(v, str) and k in refl:        # an effect belongs to a reflex that is given
+                t = _one(v, MAX_EFFECT)
+                if t:
+                    eff[k] = t
+        status = raw.get('status') if raw.get('status') in ('regular', 'tendency') else 'regular'
+        rules.append({'proto': p, 'context': normalise_context(raw.get('context')), 'reflex': refl, 'effect': eff, 'status': status,
+                      'exceptions': _ids(raw.get('exceptions')),
+                      'note': _one(raw.get('note'), MAX_NOTE) if isinstance(raw.get('note'), str) else ''})
+    caption = _cap.caption_text(spec['caption'] if isinstance(spec.get('caption'), str) else spec.get('title') if isinstance(spec.get('title'), str) else '')
+    return {'kind': 'correspondences', 'caption': caption, 'label': _cap.clean_label(spec['label'] if isinstance(spec.get('label'), str) else ''),
+            'proto': proto, 'stages': stages, 'classes': clean_classes(spec.get('classes')), 'rules': rules,
+            'columns': [], 'rows': [], 'inventory': {}, 'segments': {}}, None
+
+
+def languages_of(spec, languages):
+    """The languages of the project (in its order) that have a reflex in some rule."""
+    used = {k for r in spec.get('rules', []) for k in r['reflex']}
+    return [l for l in languages if l['code'] in used]
+
+
+# ── segments and contexts ──
+def is_vowel(seg):
+    base = unicodedata.normalize('NFD', seg)[:1].lower()
+    for ch in unicodedata.normalize('NFD', seg):
+        if ch.isalpha():
+            base = ch.lower()
+            break
+    return base in _VOWEL_BASES
+
+
+def class_members(classes):
+    """{name: set of sounds} for the classes the author defined (C and V keep their meaning unless redefined)."""
+    return {n: set(m.split()) for n, m in (classes or {}).items()}
+
+
+def in_class(name, seg, classes):
+    if name in classes:
+        return seg in classes[name]
+    if name == 'V':
+        return is_vowel(seg)
+    if name == 'C':
+        return any(ch.isalpha() for ch in seg) and not is_vowel(seg)
+    return False
+
+
+def proto_form(raw):
+    """The proto-form of an etymon as a string of sounds: no asterisk, no brackets of uncertainty, no morpheme boundaries."""
+    return re.sub(r'[*\[\]()\-=.,;?!]', '', _nfc(raw)).strip()
+
+
+def tokenise(form, vocab):
+    """A form as a list of sounds: the longest of `vocab` (the sounds the rules and the classes name, more than one letter) first, otherwise one letter
+    with the marks that go with it (length, aspiration, ties); ⁿ stands before the letter it belongs to."""
+    out, i, n = [], 0, len(form)
+    words = sorted((w for w in vocab if len(w) > 1), key=len, reverse=True)
+    while i < n:
+        hit = next((w for w in words if form.startswith(w, i)), None)
+        if hit:
+            out.append(hit); i += len(hit); continue
+        j = i + 1
+        if form[i] == '\u207f' and j < n:                    # a prenasalised sound
+            j += 1
+        while j < n and (_MARKS.match(form[j]) and form[j] != '\u207f'):
+            j += 1
+        if j < n and form[j - 1:j] in ('\u0361', '\u035c'):  # a tie takes the letter after it
+            j += 1
+            while j < n and _MARKS.match(form[j]) and form[j] != '\u207f':
+                j += 1
+        out.append(form[i:j]); i = j
+    return out
+
+
+def vocabulary(spec):
+    v = {r['proto'] for r in spec.get('rules', [])}
+    for m in (spec.get('classes') or {}).values():
+        v.update(m.split())
+    return v
+
+
+def _side(text, classes, vocab):
+    """One side of a context as a list of items: '#', ('class', name) or ('seg', sound)."""
+    items, i = [], 0
+    names = sorted(set(classes) | {'C', 'V'}, key=len, reverse=True)
+    while i < len(text):
+        if text[i] == '#':
+            items.append(('#', None)); i += 1; continue
+        hit = next((n for n in names if text.startswith(n, i)), None)
+        if hit:
+            items.append(('class', hit)); i += len(hit); continue
+        seg = tokenise(text[i:], vocab)[0]
+        items.append(('seg', seg)); i += len(seg)
+    return items
+
+
+def parse_context(context, classes, vocab):
+    """-> (left items, right items), or None for 'always' (and for a context that is not of the form left_right, which matches nothing: 'unreadable')."""
+    if context == '':
+        return None
+    if context == 'medial':
+        return 'medial'
+    if context.count('_') != 1:
+        return 'unreadable'
+    left, right = context.split('_')
+    return _side(left, classes, vocab), _side(right, classes, vocab)
+
+
+def _match_right(items, segs, pos, classes):
+    for kind, val in items:
+        if kind == '#':
+            if pos != len(segs):
+                return False
+            continue
+        if pos >= len(segs):
+            return False
+        s = segs[pos]
+        if (kind == 'class' and not in_class(val, s, classes)) or (kind == 'seg' and s != val):
+            return False
+        pos += 1
+    return True
+
+
+def _match_left(items, segs, pos, classes):
+    """The items before the sound, read from the sound outwards; `pos` is where the sound begins."""
+    for kind, val in reversed(items):
+        if kind == '#':
+            if pos != 0:
+                return False
+            continue
+        if pos <= 0:
+            return False
+        s = segs[pos - 1]
+        if (kind == 'class' and not in_class(val, s, classes)) or (kind == 'seg' and s != val):
+            return False
+        pos -= 1
+    return True
+
+
+def rule_applies(rule, form, spec):
+    """Does the proto-form (a string) have the sound of the rule in the place the rule says? True / False."""
+    classes, vocab = class_members(spec.get('classes')), vocabulary(spec)
+    segs = tokenise(proto_form(form), vocab)
+    want = tokenise(rule['proto'], vocab)
+    k = len(want)
+    if not k or len(segs) < k:
+        return False
+    ctx = parse_context(rule['context'], classes, vocab)
+    if ctx == 'unreadable':
+        return False
+    for i in range(len(segs) - k + 1):
+        if segs[i:i + k] != want:
+            continue
+        if ctx is None:
+            return True
+        if ctx == 'medial':
+            if i > 0 and i + k < len(segs):
+                return True
+            continue
+        if _match_left(ctx[0], segs, i, classes) and _match_right(ctx[1], segs, i + k, classes):
+            return True
+    return False
+
+
+def examples_for(rule, spec, entries, limit=MAX_EXAMPLES):
+    """The entries (from `entries`: [{'id', 'form', 'gloss', 'forms': {code: form}}]) whose proto-form shows the rule, at most `limit`; with how many there are."""
+    hits = [e for e in entries if rule_applies(rule, e['form'], spec)]
+    return hits[:limit], len(hits)
+
+
+def check_entry(rule, entry, spec, languages):
+    """{language code: True (the expected reflex is in the form), False (it is not), None (nothing to check)} for the languages of the table.
+    What is expected is the reflex the rule gives for the language, or the proto-sound itself where the table has a dash; alternatives are written a/b.
+    It is a quick check (the reflex is somewhere in the word), not an alignment: it finds the words to look at, it does not judge them."""
+    out = {}
+    for l in languages_of(spec, languages):
+        code, form = l['code'], _nfc(entry['forms'].get(l['code'], ''))
+        if not form:
+            continue
+        want = rule['reflex'].get(code, rule['proto'])
+        if want == NULL:
+            out[code] = None
+            continue
+        out[code] = any(w.strip() and w.strip() in form for w in want.split('/'))
+    return out
+
+
+def verdict(rule, entry, spec, languages):
+    """'exception' (the author says so), 'miss' (a language lacks the expected reflex) or 'fit'."""
+    if entry['id'] in rule.get('exceptions', []):
+        return 'exception'
+    return 'miss' if any(v is False for v in check_entry(rule, entry, spec, languages).values()) else 'fit'
+
+
+# ── showing the rules ──
+def effect_text(code):
+    return EFFECTS.get(code, code)
+
+
+def rule_notation(rule, spec, languages):
+    """*nd > Drg t͡ʃ, Lkn r / #_ — the rule as a linguist would write it."""
+    by = {l['code']: l for l in languages}
+    parts = []
+    for k, v in rule['reflex'].items():
+        name = k[6:] if k.startswith('stage:') else str((by.get(k) or {}).get('abbr') or k).title()
+        parts.append(f'{name} {v}')
+    ctx = f' / {rule["context"]}' if rule['context'] and rule['context'] != 'medial' else (' / medially' if rule['context'] == 'medial' else '')
+    return f'*{rule["proto"]} > ' + ', '.join(parts) + ctx
+
+
+def render_html(spec, languages, number=None, lab=None, anchors=True, examples=None):
+    """The table of correspondences with its caption, and under it the rules in detail, each with the dictionary entries that show it.
+    `examples` is a list of entries (see examples_for) of the proto-language of the table, or None."""
+    e = _html.escape
+    by = {l['code']: l for l in languages}
+    cols = [('stage:' + s, s, None) for s in spec['stages']] + [(l['code'], str(l.get('abbr') or l['code']).upper(), l) for l in languages_of(spec, languages)]
+    head = f'<th scope="col" class="corr-proto">{e(spec["proto"])}</th><th scope="col">Where</th>'
+    for _k, name, l in cols:
+        if l:
+            head += '<th scope="col" class="corr-lang" style="--tag:%s" title="%s">%s</th>' % (_hex(l.get('color')), e(l['name']), e(name))
+        else:
+            head += '<th scope="col" class="corr-stage">%s</th>' % e(name)
+    body, details = '', ''
+    for n, r in enumerate(spec['rules']):
+        ctx = r['context']
+        where = 'everywhere' if not ctx else ('word-medially' if ctx == 'medial' else '<span class="corr-ctx">' + e(ctx) + '</span>')
+        tag = ' <span class="corr-tend" title="A tendency: not without exceptions">tendency</span>' if r['status'] == 'tendency' else ''
+        tds = ''
+        for k, _name, l in cols:
+            v = r['reflex'].get(k)
+            if v is None:
+                tds += '<td class="corr-same">\u2013</td>'
+                continue
+            fx = r['effect'].get(k)
+            mark = f'<sup class="corr-fx" title="{e(effect_text(fx))}">+</sup>' if fx else ''
+            style = ' style="--cell-bg:%s2e"' % _hex(l.get('color')) if l else ''
+            tds += f'<td class="corr-cell"{style}><span class="corr-form">{e(v)}</span>{mark}</td>'
+        body += f'<tr data-rule="{n}"><th scope="row" class="corr-proto"><span class="corr-form">*{e(r["proto"])}</span>{tag}</th><td class="corr-where">{where}</td>{tds}</tr>'
+        # the rule in detail: its notation, what it does to the neighbours, the note, and the examples
+        lines = f'<div class="corr-notation">{e(rule_notation(r, spec, languages))}</div>'
+        for k, _name, l in cols:
+            if k in r['effect']:
+                who = (l or {}).get('name') or _name
+                lines += f'<div class="corr-effect"><b>{e(who)}:</b> {e(effect_text(r["effect"][k]))}.</div>'
+        if r['note']:
+            lines += f'<div class="corr-note">{e(r["note"])}</div>'
+        badge = ''
+        if examples is not None:
+            allhits = [h for h in examples if rule_applies(r, h['form'], spec)]
+            total = len(allhits)
+            verd = {h['id']: verdict(r, h, spec, languages) for h in allhits}
+            misses = sum(1 for v in verd.values() if v == 'miss')
+            excs = sum(1 for v in verd.values() if v == 'exception')
+            if total:
+                badge = f' <span class="corr-count{" corr-bad" if misses else ""}">{total - misses - excs} of {total} fit' + (f', {misses} to look at' if misses else '') + (f', {excs} exception{"s" if excs != 1 else ""}' if excs else '') + '</span>'
+                order = sorted(allhits, key=lambda h: {'miss': 0, 'exception': 1, 'fit': 2}[verd[h['id']]])[:MAX_EXAMPLES]
+                items = ''
+                for h in order:
+                    v, chk = verd[h['id']], check_entry(r, h, spec, languages)
+                    forms = ''
+                    for c, f in h['forms'].items():
+                        if c in by and f:
+                            cls = ' corr-miss' if chk.get(c) is False else ''
+                            forms += f'<span class="corr-ex-lang" style="--tag:{_hex(by[c].get("color"))}">{e(str(by[c].get("abbr") or c).title())}</span> <span class="corr-form{cls}">{e(f)}</span> '
+                    gl = f' <span class="corr-gloss">‘{e(h["gloss"])}’</span>' if h.get('gloss') else ''
+                    tagx = {'miss': ' <span class="corr-flag" title="A language lacks the reflex the table gives">to look at</span>', 'exception': ' <span class="corr-flag corr-exc">exception</span>', 'fit': ''}[v]
+                    ident = f' <span class="corr-id" title="Entry id: to declare an exception, write it in the rule">{e(h["id"])}</span>' if not anchors else ''
+                    items += f'<li class="corr-{v}"><a class="corr-ex-link" href="dictionary.html#{e(h["id"])}"><span class="corr-form">{e(h["form"])}</span></a>{gl} → {forms}{tagx}{ident}</li>'
+                more = f' <span class="corr-more">({total} in the dictionary)</span>' if total > len(order) else ''
+                lines += f'<ul class="corr-examples">{items}</ul>{more}'
+            else:
+                lines += '<div class="corr-none">No entry of the dictionary has an etymon in %s that shows this rule yet.</div>' % e(spec['proto'])
+        details += f'<details class="corr-rule"><summary><span class="corr-form">*{e(r["proto"])}</span> {where}{tag}{badge}</summary>{lines}</details>'
+    legend = ''
+    if spec['classes']:
+        legend = '<div class="corr-classes">' + '; '.join(f'<b>{e(n)}</b> = {e(m)}' for n, m in spec['classes'].items()) + '</div>'
+    legend += '<div class="corr-legend">A dash means that the sound is the same as in the proto-language. ∅ means that the sound is lost. “+” marks a reflex that also changes a neighbouring sound (hover over it).</div>'
+    ident = f' id="{e(_cap.anchor("table", spec["label"]))}" data-label="{e(spec["label"])}"' if spec.get('label') and anchors else ''
+    names = [l['name'] for l in (languages_of(spec, languages) or languages)]
+    return (f'<figure class="phonotable corr" data-kind="correspondences"{ident}>{_cap.caption_html("table", number, _cap.fill_language(spec["caption"], names, lab), lab)}'
+            f'<div class="phono-scroll"><table class="phono corr-table"><thead><tr>{head}</tr></thead><tbody>{body or "<tr><td>No rule yet.</td></tr>"}</tbody></table></div>'
+            f'{legend}<div class="corr-rules">{details}</div></figure>')
+
+
+def render_latex(spec, languages, render_text=None, lab=None):
+    """One plain table: the proto-sound, where, and the reflex of each language."""
+    render_text = render_text or (lambda s: s)
+    tex = lambda s: ''.join({'\\': r'\textbackslash{}', '&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#', '_': r'\_', '{': r'\{', '}': r'\}', '~': r'\textasciitilde{}', '^': r'\textasciicircum{}'}.get(c, c) for c in str(s))
+    cols = [('stage:' + s, s) for s in spec['stages']] + [(l['code'], str(l.get('abbr') or l['code']).upper()) for l in languages_of(spec, languages)]
+    names = [l['name'] for l in (languages_of(spec, languages) or languages)]
+    caption = render_text(_cap.fill_language(spec['caption'], names, lab))
+    label = ('\\label{tab:%s}\n' % spec['label']) if spec.get('label') else ''
+    head = f'{tex(spec["proto"])} & Where & ' + ' & '.join(tex(n) for _k, n in cols) + r' \\'
+    rows = []
+    for r in spec['rules']:
+        where = 'everywhere' if not r['context'] else ('medially' if r['context'] == 'medial' else r['context'])
+        cells = [tex(r['reflex'].get(k, '--')) + ('$^{+}$' if k in r['effect'] else '') for k, _n in cols]
+        rows.append(f'{tex("*" + r["proto"])}{" (tendency)" if r["status"] == "tendency" else ""} & {tex(where)} & ' + ' & '.join(cells) + r' \\')
+    note = '\\\\[2pt]{\\footnotesize A dash: the sound is the same as in the proto-language; $\\varnothing$: the sound is lost; $^{+}$: a neighbouring sound changes too.}' if spec['rules'] else ''
+    spec_cols = 'll|' + '|'.join('c' for _ in cols)
+    return ('\\begin{table}[ht]\n\\centering\n\\caption{%s}\n%s{\\ipafont\\resizebox{\\linewidth}{!}{%%\n\\begin{tabular}{%s}\n\\toprule\n%s\n\\midrule\n%s\n\\bottomrule\n\\end{tabular}}}\n\\end{table}\n'
+            % (caption, label, spec_cols, head, '\n'.join(rows)))
