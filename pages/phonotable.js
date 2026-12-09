@@ -13,7 +13,7 @@ const PhonoEditor = (() => {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const BLOCK = /^[ \t]*```[ \t]*phonotable[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*\r?$/gm;
   const KIND_NAME = { consonants: 'consonant', vowels: 'vowel', lexical: 'comparative', correspondences: 'sound correspondences' };
-  const CONTEXTS = [['', 'Always'], ['#_', 'Word-initially (#_)'], ['_#', 'Word-finally (_#)'], ['medial', 'Word-medially'], ['V_V', 'Between vowels (V_V)'], ['C_C', 'Between consonants (C_C)']];
+  const CONTEXTS = [['', 'Always'], ['#_', 'Word-initially (#_)'], ['_#', 'Word-finally (_#)'], ['medial', 'Word-medially'], ['V_V', 'Between vowels (V_V)'], ['C_C', 'Between consonants (C_C)'], ['!_#', 'Not word-finally (!_#)'], ['!#_', 'Not word-initially (!#_)']];
   const EFFECTS = [['', 'No effect'], ['prev-long', 'Vowel before: long'], ['next-long', 'Vowel after: long'], ['other', 'Other…']];
 
   async function defaults() {
