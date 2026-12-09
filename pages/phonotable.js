@@ -12,7 +12,9 @@ const PhonoEditor = (() => {
   let DEFAULTS = null;
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const BLOCK = /^[ \t]*```[ \t]*phonotable[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*\r?$/gm;
-  const KIND_NAME = { consonants: 'consonant', vowels: 'vowel', lexical: 'comparative' };
+  const KIND_NAME = { consonants: 'consonant', vowels: 'vowel', lexical: 'comparative', correspondences: 'sound correspondences' };
+  const CONTEXTS = [['', 'Always'], ['#_', 'Word-initially (#_)'], ['_#', 'Word-finally (_#)'], ['medial', 'Word-medially'], ['V_V', 'Between vowels (V_V)'], ['C_C', 'Between consonants (C_C)']];
+  const EFFECTS = [['', 'No effect'], ['prev-long', 'Vowel before: long'], ['next-long', 'Vowel after: long'], ['other', 'Other…']];
 
   async function defaults() {
     if (!DEFAULTS) {
@@ -57,13 +59,14 @@ const PhonoEditor = (() => {
         <h4>Charts in this section</h4>
         <div class="pt-bar" id="pt-list-${id}">${blocks.length ? blocks.map((b, i) => `<button type="button" class="pt-chip" data-act="edit" data-i="${i}">${b.spec && KIND_NAME[b.spec.kind] ? esc(b.spec.caption ?? b.spec.title ?? '') + ' <small>(' + KIND_NAME[b.spec.kind] + (b.spec.caption || b.spec.title ? '' : ', no caption') + (b.spec.label ? ' · ' + esc(b.spec.label) : '') + ')</small>' : 'unreadable chart (see the Text tab)'}</button>`).join('') : '<span class="pt-help" style="margin:0;">None yet.</span>'}</div>
         <h4>Make a new one</h4>
-        <div class="pt-bar"><button type="button" class="pt-btn primary" data-act="new" data-kind="consonants">＋ Consonant chart</button><button type="button" class="pt-btn primary" data-act="new" data-kind="vowels">＋ Vowel chart</button><button type="button" class="pt-btn primary" data-act="new" data-kind="lexical" title="A table of words (the pronouns, the numerals…): the word of each language in each cell">＋ Comparative table of words</button></div>
+        <div class="pt-bar"><button type="button" class="pt-btn primary" data-act="new" data-kind="consonants">＋ Consonant chart</button><button type="button" class="pt-btn primary" data-act="new" data-kind="vowels">＋ Vowel chart</button><button type="button" class="pt-btn primary" data-act="new" data-kind="lexical" title="A table of words (the pronouns, the numerals…): the word of each language in each cell">＋ Comparative table of words</button><button type="button" class="pt-btn primary" data-act="new" data-kind="correspondences" title="What the sounds of a proto-language became in each language, and where">＋ Sound correspondences</button></div>
         <div class="pt-msg" id="pt-msg-${id}">${message ? esc(message) : ''}</div>`;
     }
 
     // ── the builder ──
     function openBuilder(spec, index) {
       st.spec = spec; st.index = index; st.lang = langs[0].code;
+      if (spec.kind === 'correspondences') return openCorr(spec, index);
       const k = KIND_NAME[spec.kind], lex = spec.kind === 'lexical';
       root.innerHTML = `<div class="pt-bar" style="justify-content:space-between;"><strong>${index === null ? 'New' : 'Edit the'} ${k} chart</strong><button type="button" class="pt-btn" data-act="back">← Charts of this section</button></div>
         <h4>Caption</h4>
@@ -96,6 +99,115 @@ const PhonoEditor = (() => {
         </div>
         <div class="pt-msg" id="pt-msg-${id}"></div>`;
       renderAxes(); renderGrid(); renderSegs(); renderWrite(); preview();
+    }
+
+    // ── the builder of a table of sound correspondences: a proto-language, its sounds and what each became, and where ──
+    const stageKey = s => 'stage:' + s;
+    const colsOf = () => [...st.spec.stages.map(s => ({ key: stageKey(s), name: s, color: '#555' })), ...langs.map(l => ({ key: l.code, name: l.abbr.toUpperCase(), full: l.name, color: l.color }))];
+    function ctxSelect(r, i) {
+      const std = CONTEXTS.some(c => c[0] === r.context) && !r._custom;
+      return `<select data-rule="${i}" data-f="ctxsel" aria-label="Where the change happens">${CONTEXTS.map(c => `<option value="${esc(c[0])}"${std && c[0] === r.context ? ' selected' : ''}>${esc(c[1])}</option>`).join('')}<option value="__custom"${std ? '' : ' selected'}>Other context…</option></select>` +
+        (std ? '' : `<input type="text" data-rule="${i}" data-f="context" value="${esc(r.context)}" placeholder="e.g. N_a or _#" maxlength="30" autocomplete="off" spellcheck="false" aria-label="The context" style="width:7rem">`);
+    }
+    function renderRules() {
+      const box = $('#pc-rules-' + id); if (!box) return;
+      const cols = colsOf();
+      box.innerHTML = st.spec.rules.length ? st.spec.rules.map((r, i) => `<div class="pc-rule" data-i="${i}">
+        <div class="pc-head"><span class="pc-n">${i + 1}</span>
+          <input type="text" data-rule="${i}" data-f="proto" value="${esc(r.proto)}" placeholder="${esc(st.spec.proto || 'proto')} sound" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Proto-sound" style="width:6rem">
+          ${ctxSelect(r, i)}
+          <select data-rule="${i}" data-f="status" aria-label="Regular or tendency"><option value="regular"${r.status !== 'tendency' ? ' selected' : ''}>Regular</option><option value="tendency"${r.status === 'tendency' ? ' selected' : ''}>Tendency</option></select>
+          <span class="pc-tools"><button type="button" class="mini" data-act="r-up" data-i="${i}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="mini" data-act="r-down" data-i="${i}" title="Move down" ${i === st.spec.rules.length - 1 ? 'disabled' : ''}>↓</button><button type="button" class="mini" data-act="r-del" data-i="${i}" title="Remove this rule">✕</button></span></div>
+        <div class="pc-refl">${cols.map(c => {
+          const v = r.reflex[c.key] || '', fx = r.effect[c.key] || '', known = EFFECTS.some(x => x[0] === fx && x[0] !== 'other' && x[0] !== ''), other = fx && !known;
+          return `<div class="pc-cell"><label style="color:${esc(c.color)}" title="${esc(c.full || c.name)}">${esc(c.name)}</label>
+            <input type="text" data-rule="${i}" data-f="reflex" data-key="${esc(c.key)}" value="${esc(v)}" placeholder="same" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Reflex in ${esc(c.full || c.name)}">
+            ${v ? `<select data-rule="${i}" data-f="effsel" data-key="${esc(c.key)}" aria-label="Effect on the neighbours in ${esc(c.full || c.name)}">${EFFECTS.map(x => `<option value="${x[0]}"${(x[0] === fx || (x[0] === 'other' && other)) ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select>${other || r._fx === c.key ? `<input type="text" data-rule="${i}" data-f="efftext" data-key="${esc(c.key)}" value="${esc(other ? fx : '')}" placeholder="what happens to the neighbours" maxlength="80" aria-label="Effect in words">` : ''}` : ''}</div>`;
+        }).join('')}</div>
+        <input type="text" class="pc-note" data-rule="${i}" data-f="exceptions" value="${esc((r.exceptions || []).join(' '))}" placeholder="Exceptions: ids of dictionary entries that do not follow this rule, separated by spaces (the preview shows each id)" maxlength="600" autocomplete="off" spellcheck="false" aria-label="Exceptions to this rule">
+        <input type="text" class="pc-note" data-rule="${i}" data-f="note" value="${esc(r.note)}" placeholder="Note (optional)" maxlength="300" autocomplete="off" aria-label="Note on this rule"></div>`).join('')
+        : '<div class="pt-help">No rule yet: add the first one.</div>';
+    }
+    function renderClasses() {
+      const box = $('#pc-classes-' + id); if (!box) return;
+      const names = Object.keys(st.spec.classes);
+      box.innerHTML = names.map(n => `<div class="pc-class"><input type="text" data-cls="${esc(n)}" data-f="cname" value="${esc(n)}" maxlength="3" style="width:3.2rem" aria-label="Name of the class"> = <input type="text" data-cls="${esc(n)}" data-f="cmembers" value="${esc(st.spec.classes[n])}" placeholder="m n ŋ" maxlength="200" aria-label="Sounds of the class ${esc(n)}"><button type="button" class="mini" data-act="c-del" data-n="${esc(n)}" title="Remove">✕</button></div>`).join('') || '<span class="pt-help" style="margin:0;">No class of your own (C and V are always understood).</span>';
+    }
+    function openCorr(spec, index) {
+      st.spec.stages = st.spec.stages || []; st.spec.classes = st.spec.classes || {}; st.spec.rules = st.spec.rules || [];
+      root.innerHTML = `<div class="pt-bar" style="justify-content:space-between;"><strong>${index === null ? 'New' : 'Edit the'} table of sound correspondences</strong><button type="button" class="pt-btn" data-act="back">← Charts of this section</button></div>
+        <h4>Caption</h4>
+        <p class="pt-help">Shown above the table as “${esc(D.captions.table)} 3${esc(D.captions.separator)}…”. The number is automatic.</p>
+        <div class="pt-field"><input type="text" id="pt-caption-${id}" value="${esc(spec.caption)}" maxlength="400" aria-label="Caption of the table"></div>
+        <h4>Label</h4>
+        <p class="pt-help">Optional. A short name that lets the text refer to this table: <code>{{ref: name}}</code>.</p>
+        <div class="pt-field"><input type="text" id="pt-label-${id}" value="${esc(spec.label || '')}" maxlength="40" aria-label="Label of the table" autocomplete="off" spellcheck="false"></div>
+        <h4>Proto-language</h4>
+        <p class="pt-help">The language the sounds on the left belong to (PTB, POc…). The dictionary entries that have an etymon in this language are used as examples of each rule. You can make several tables, one for each proto-language.</p>
+        <div class="pt-field"><input type="text" id="pc-proto-${id}" value="${esc(spec.proto || '')}" maxlength="30" aria-label="Name of the proto-language" autocomplete="off" spellcheck="false" style="max-width:12rem"></div>
+        <h4>Intermediate stages</h4>
+        <p class="pt-help">Optional: proto-languages between this one and the languages of the project (for example PTB between POc and the languages of the project), separated by commas. Each gets its own column.</p>
+        <div class="pt-field"><input type="text" id="pc-stages-${id}" value="${esc(spec.stages.join(', '))}" maxlength="120" aria-label="Intermediate stages" autocomplete="off" spellcheck="false" style="max-width:20rem"></div>
+        <h4>Classes of sounds</h4>
+        <p class="pt-help">For the contexts: <code>C</code> (consonant) and <code>V</code> (vowel) are always understood; add your own, for example <code>N</code> = <code>m n ŋ</code>. Then <code>N_</code> means “after a nasal”.</p>
+        <div id="pc-classes-${id}"></div>
+        <div class="pt-field"><input type="text" id="pc-newclass-${id}" placeholder="Name (N)" maxlength="3" style="width:6rem"><button type="button" class="pt-btn" data-act="c-add">＋ Add a class</button></div>
+        <h4>Rules</h4>
+        <p class="pt-help">One rule for each sound and context. Type what the sound became in each language; leave the box empty where it did not change; write <code>∅</code> where it was lost. Where a change also affects a neighbouring sound (a final r is lost and the vowel before it lengthened), choose its effect under the reflex. For other contexts use <code>_</code> for the sound: <code>V_V</code>, <code>N_</code>, <code>_a</code>, <code>_#</code>.</p>
+        <div id="pc-rules-${id}"></div>
+        <div class="pt-bar"><button type="button" class="pt-btn" data-act="r-add">＋ Add a rule</button></div>
+        <h4>Preview</h4><div class="pt-preview" id="pt-preview-${id}"></div>
+        <div class="pt-bar" style="margin-top:0.6rem;">
+          <button type="button" class="pt-btn primary" data-act="write" id="pt-write-${id}"></button>
+          <button type="button" class="pt-btn danger" data-act="remove" id="pt-remove-${id}">Remove this chart from the text</button>
+        </div>
+        <div class="pt-msg" id="pt-msg-${id}"></div>`;
+      renderClasses(); renderRules(); renderWrite(); preview();
+    }
+    function corrInput(t) {                              // typing in the builder of correspondences
+      const s = st.spec;
+      if (t.id === 'pc-proto-' + id) { s.proto = t.value; schedule(); return true; }
+      if (t.id === 'pc-stages-' + id) {
+        const next = [...new Set(t.value.split(',').map(x => x.trim()).filter(Boolean))].filter(x => x !== s.proto).slice(0, 4), gone = s.stages.filter(x => !next.includes(x));
+        for (const r of s.rules) for (const g of gone) { delete r.reflex[stageKey(g)]; delete r.effect[stageKey(g)]; }
+        s.stages = next; schedule(); return true;
+      }
+      if (t.dataset.cls !== undefined) {
+        const n = t.dataset.cls;
+        if (t.dataset.f === 'cmembers') s.classes[n] = t.value;
+        else if (t.dataset.f === 'cname') { const v = t.value.trim(); if (/^[A-Z][A-Za-z]{0,2}$/.test(v) && !(v in s.classes)) { const m = {}; for (const [k, x] of Object.entries(s.classes)) m[k === n ? v : k] = x; s.classes = m; t.dataset.cls = v; } }
+        schedule(); return true;
+      }
+      if (t.dataset.rule !== undefined) {
+        const r = s.rules[+t.dataset.rule], f = t.dataset.f, k = t.dataset.key;
+        if (f === 'proto') r.proto = t.value;
+        else if (f === 'context') r.context = t.value;
+        else if (f === 'note') r.note = t.value;
+        else if (f === 'exceptions') r.exceptions = t.value.split(/[\s,;]+/).filter(Boolean);
+        else if (f === 'reflex') { const had = !!r.reflex[k]; if (t.value.trim()) r.reflex[k] = t.value; else { delete r.reflex[k]; delete r.effect[k]; } if (had !== !!t.value.trim()) { const pos = t.selectionStart; renderRules(); const nx = root.querySelector(`input[data-rule="${t.dataset.rule}"][data-f="reflex"][data-key="${CSS.escape(k)}"]`); if (nx) { nx.focus(); nx.setSelectionRange(pos, pos); } } }
+        else if (f === 'efftext') r.effect[k] = t.value;
+        schedule(); return true;
+      }
+      return false;
+    }
+    function corrChange(t) {
+      const s = st.spec; if (t.dataset.rule === undefined) return false;
+      const r = s.rules[+t.dataset.rule], f = t.dataset.f, k = t.dataset.key;
+      if (f === 'ctxsel') { if (t.value === '__custom') { r._custom = true; r.context = ''; } else { r._custom = false; r.context = t.value; } renderRules(); schedule(); }
+      else if (f === 'status') { r.status = t.value; schedule(); }
+      else if (f === 'effsel') { if (t.value === 'other') { r._fx = k; r.effect[k] = r.effect[k] && !['prev-long', 'next-long'].includes(r.effect[k]) ? r.effect[k] : ''; } else { r._fx = null; if (t.value) r.effect[k] = t.value; else delete r.effect[k]; } renderRules(); schedule(); }
+      else return false;
+      return true;
+    }
+    function corrClick(t) {
+      const s = st.spec, act = t.dataset.act, i = +t.dataset.i;
+      if (act === 'r-add') { s.rules.push({ proto: '', context: '', reflex: {}, effect: {}, status: 'regular', exceptions: [], note: '' }); renderRules(); const last = root.querySelector('.pc-rule:last-child input[data-f="proto"]'); if (last) last.focus(); }
+      else if (act === 'r-del') { s.rules.splice(i, 1); renderRules(); schedule(); }
+      else if (act === 'r-up' || act === 'r-down') { const j = act === 'r-up' ? i - 1 : i + 1; if (j >= 0 && j < s.rules.length) { [s.rules[i], s.rules[j]] = [s.rules[j], s.rules[i]]; renderRules(); schedule(); } }
+      else if (act === 'c-add') { const inp = $('#pc-newclass-' + id), v = inp.value.trim(); if (/^[A-Z][A-Za-z]{0,2}$/.test(v) && !(v in s.classes)) { s.classes[v] = ''; inp.value = ''; renderClasses(); } else inp.classList.add('dup'); }
+      else if (act === 'c-del') { delete s.classes[t.dataset.n]; renderClasses(); schedule(); }
+      else return false;
+      return true;
     }
     const $ = sel => root.querySelector(sel);
     function renderWrite() {
@@ -156,6 +268,11 @@ const PhonoEditor = (() => {
     // what is written into the text
     function cleanSpec() {
       const s = st.spec, inv = {};
+      if (s.kind === 'correspondences') {
+        const rules = s.rules.filter(r => r.proto.trim()).map(r => ({ proto: r.proto.trim(), context: r.context.trim(), reflex: Object.fromEntries(Object.entries(r.reflex).filter(([, v]) => v.trim())), effect: Object.fromEntries(Object.entries(r.effect).filter(([k, v]) => v && r.reflex[k] && r.reflex[k].trim())), status: r.status === 'tendency' ? 'tendency' : 'regular', exceptions: r.exceptions || [], note: (r.note || '').trim() }));
+        const classes = Object.fromEntries(Object.entries(s.classes).filter(([, v]) => v.trim()));
+        return { kind: 'correspondences', caption: s.caption.trim(), label: (s.label || '').trim(), proto: (s.proto || '').trim(), stages: s.stages, classes, rules };
+      }
       for (const [code, byRow] of Object.entries(s.inventory)) for (const [r, byCol] of Object.entries(byRow)) for (const [c, t] of Object.entries(byCol))
         if (t.trim() && s.rows.includes(r) && s.columns.includes(c)) ((inv[code] = inv[code] || {})[r] = inv[code][r] || {})[c] = t.trim();
       const used = new Set(soundsOf()), segments = {};
@@ -174,7 +291,9 @@ const PhonoEditor = (() => {
     async function preview() {
       const my = ++st.run, box = $('#pt-preview-' + id), msg = $('#pt-msg-' + id);
       if (!box) return;
-      if (!st.spec.rows.length || !st.spec.columns.length) {       // nothing to show yet (a comparative table starts empty): no request, a word of help
+      if (st.spec.kind === 'correspondences') {
+        if (!(st.spec.proto || '').trim() || !st.spec.rules.some(r => r.proto.trim())) { box.innerHTML = ''; $('#pt-write-' + id).disabled = true; msg.className = 'pt-msg'; msg.dataset.hint = '1'; msg.textContent = 'Name the proto-language and add a rule to see the table.'; return; }
+      } else if (!st.spec.rows.length || !st.spec.columns.length) {       // nothing to show yet (a comparative table starts empty): no request, a word of help
         box.innerHTML = ''; $('#pt-write-' + id).disabled = true;
         msg.className = 'pt-msg'; msg.dataset.hint = '1'; msg.textContent = 'Add at least one row and one column to see the table.'; return;
       }
@@ -218,6 +337,11 @@ const PhonoEditor = (() => {
     function fromBlock(i) {
       const b = blocksOf(ta.value)[i];
       if (!b || !b.spec || !KIND_NAME[b.spec.kind]) return null;
+      if (b.spec.kind === 'correspondences') {
+        const o = b.spec, str = x => (typeof x === 'string' ? x : ''), dict = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+        return { kind: 'correspondences', caption: str(o.caption ?? o.title), label: str(o.label), proto: str(o.proto), stages: (Array.isArray(o.stages) ? o.stages : []).filter(v => typeof v === 'string' && v.trim()), classes: Object.fromEntries(Object.entries(dict(o.classes)).filter(([, v]) => typeof v === 'string')),
+          rules: (Array.isArray(o.rules) ? o.rules : []).filter(r => r && typeof r === 'object').map(r => ({ proto: str(r.proto), context: str(r.context), reflex: Object.fromEntries(Object.entries(dict(r.reflex)).filter(([, v]) => typeof v === 'string')), effect: Object.fromEntries(Object.entries(dict(r.effect)).filter(([, v]) => typeof v === 'string')), status: r.status === 'tendency' ? 'tendency' : 'regular', exceptions: (Array.isArray(r.exceptions) ? r.exceptions : []).filter(v => typeof v === 'string'), note: str(r.note) })) };
+      }
       const arr = x => (Array.isArray(x) ? x : []).filter(v => typeof v === 'string' && v.trim()).map(v => v.trim());
       const inv = {};
       for (const [code, byRow] of Object.entries(b.spec.inventory || {})) if (langs.some(l => l.code === code) && byRow && typeof byRow === 'object')
@@ -235,7 +359,9 @@ const PhonoEditor = (() => {
       const t = ev.target.closest('[data-act], [data-lang]'); if (!t) return;
       if (t.dataset.lang) { st.lang = t.dataset.lang; root.querySelectorAll('.pt-lang').forEach(b => b.classList.toggle('active', b.dataset.lang === st.lang)); renderGrid(); return; }
       const act = t.dataset.act, axis = t.dataset.axis, i = +t.dataset.i;
-      if (act === 'new') { const k = t.dataset.kind; openBuilder({ kind: k, caption: '', label: '', columns: [...D.axes[k].columns], rows: [...D.axes[k].rows], inventory: {}, segments: {}, pos: '' }, null); }
+      if (st.spec && st.spec.kind === 'correspondences' && corrClick(t)) return;
+      if (act === 'new' && t.dataset.kind === 'correspondences') openBuilder({ kind: 'correspondences', caption: '', label: '', proto: '', stages: [], classes: {}, rules: [{ proto: '', context: '', reflex: {}, effect: {}, status: 'regular', note: '' }] }, null);
+      else if (act === 'new') { const k = t.dataset.kind; openBuilder({ kind: k, caption: '', label: '', columns: [...D.axes[k].columns], rows: [...D.axes[k].rows], inventory: {}, segments: {}, pos: '' }, null); }
       else if (act === 'edit') { const s = fromBlock(i); if (s) openBuilder(s, i); }
       else if (act === 'back') showList();
       else if (act === 'write') write();
@@ -252,8 +378,10 @@ const PhonoEditor = (() => {
       }
     });
     root.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset.add) { ev.preventDefault(); root.querySelector(`[data-act="add"][data-axis="${ev.target.dataset.add}"]`).click(); } });
+    root.addEventListener('change', ev => { if (st.spec && st.spec.kind === 'correspondences') corrChange(ev.target); });
     root.addEventListener('input', ev => {
       const t = ev.target;
+      if (st.spec && st.spec.kind === 'correspondences' && t.id !== 'pt-caption-' + id && t.id !== 'pt-label-' + id && corrInput(t)) return;
       if (t.id === 'pt-caption-' + id) { st.spec.caption = t.value; schedule(); }
       else if (t.id === 'pt-pos-' + id) { st.spec.pos = t.value; schedule(); }
       else if (t.id === 'pt-etym-' + id) { st.spec.etymology = t.checked; schedule(); }
