@@ -1538,6 +1538,30 @@ function refreshComboButtons(key) {
   });
 }
 
+// ── Cognates: entries that could be the word, by the regular sound changes of the grammar's table of correspondences ──
+const cogCache = new Map();                                       // the words asked about -> the suggestions [{value, text, title}]
+const cogForms = (tokens, col) => FN_CODES.map(c => [c, (tokens[c]?.[col] || '').trim().replace(/^[-=]+|[-=.,;]+$/g, '')]).filter(([, f]) => f && f !== '—');
+const cogKey = forms => forms.map(([c, f]) => c + ':' + f.toLowerCase()).join('|');
+function cogItem(x) {
+  const entry = dictEntries.find(e => e.id === x.id);
+  const value = entry ? (entryGlosses(entry)[0] || x.gloss) : x.gloss;
+  const others = Object.entries(x.forms || {}).slice(0, 3).map(([c, f]) => c.toUpperCase() + ' ' + f).join(', ');
+  const why = x.matches.map(m => m.steps.join('; ')).filter(Boolean).join(' / ');
+  const from = x.protoform ? x.protoform : (x.from ? 'from ' + x.from.toUpperCase() : '');
+  return { value, text: `≈ ${value}   (cf. ${others}${from ? '; ' + from : ''}${why ? ' · ' + why : ''}${x.complete ? '' : ' · to check'})` };
+}
+async function loadCognates(forms) {                              // once for each set of words
+  const key = cogKey(forms);
+  if (!forms.length || cogCache.has(key)) return false;
+  cogCache.set(key, []);
+  try {
+    const r = await fetch('/api/cognate-suggestions?' + forms.map(([c, f]) => 'f=' + encodeURIComponent(c + ':' + f)).join('&'));
+    if (!r.ok) return false;
+    cogCache.set(key, ((await r.json()).suggestions || []).map(cogItem));
+    return true;
+  } catch (e) { cogCache.delete(key); return false; }
+}
+
 function bindColGlossFull() {
   document.querySelectorAll('.fn-gloss-control').forEach(ctrl => {
     if (ctrl.dataset.bound) return;                              // bound once, however often the page calls this
@@ -1556,8 +1580,21 @@ function bindColGlossFull() {
       if (!s) return [];
       const stored = glosses[sid];
       const {tokens} = buildAlignment(s.words, stored && typeof stored === 'object' ? stored : null);
-      return glossGroups(s.words, tokens, col);
+      const gs = glossGroups(s.words, tokens, col);
+      const cog = cogCache.get(cogKey(cogForms(tokens, col))) || [];
+      if (cog.length) gs.push({ label: 'Cognates by regular sound change', items: cog });
+      return gs;
     };
+    const askCognates = async () => {                            // when the author comes to the word: the dictionary may know it through the table
+      if (!isLoggedIn) return;
+      const s = sentences.find(x => x.id === sid); if (!s) return;
+      const stored = glosses[sid];
+      const {tokens} = buildAlignment(s.words, stored && typeof stored === 'object' ? stored : null);
+      if (!await loadCognates(cogForms(tokens, col))) return;
+      btn.hidden = groups().length === 0;
+      if (!list.hidden) open(inp.value);
+    };
+    inp.addEventListener('focus', askCognates);
     const close = () => { list.hidden = true; active = -1; };
     const open  = (filter) => {                                  // the suggestions that contain what is typed (all of them for the ▾)
       const f = (filter || '').trim().toLowerCase();
