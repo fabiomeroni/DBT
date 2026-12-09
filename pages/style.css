@@ -732,3 +732,47 @@ a.gloss-link:hover { color: var(--gold); border-bottom-style: solid; }
 .st-gl-own { display: flex; gap: 0.6rem; align-items: baseline; padding: 2px 0; font-size: 0.85rem; }
 .st-gl-own span { color: var(--ink-light); }
 .st-gl-own button { background: none; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; font-size: 0.8rem; padding: 0 6px; }
+
+/* ── Sound correspondences (see soundcorr.py) ── */
+.grammar-section table.corr-table td.corr-cell { background: var(--cell-bg, #fbfdff); }
+.grammar-section table.corr-table td.corr-same { color: var(--ink-light); background: #fff; }
+.grammar-section table.corr-table th.corr-lang { color: var(--tag, inherit); }
+.grammar-section table.corr-table th.corr-proto { text-align: left; }
+.grammar-section table.corr-table td.corr-where { font-family: 'DejaVu Serif', serif; font-size: 0.9rem; color: var(--ink-mid); white-space: nowrap; }
+.corr-ctx { font-family: var(--font-ipa); }
+.corr-tend { font-family: 'DejaVu Serif', serif; font-size: 0.7rem; font-weight: 400; color: var(--ink-light); border: 1px solid var(--border); border-radius: 8px; padding: 0 0.4em; margin-left: 0.3em; cursor: help; }
+.corr-fx { color: var(--gold); font-weight: 700; cursor: help; margin-left: 1px; }
+.corr-form { font-family: var(--font-ipa); }
+.corr-legend, .corr-classes { font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink-light); margin: 0.4rem 0 0; }
+.corr-rules { margin-top: 0.7rem; }
+.corr-rule { border: 1px solid var(--border-lt); border-radius: 8px; padding: 0.3rem 0.7rem; margin: 0.3rem 0; background: #fff; }
+.corr-rule > summary { cursor: pointer; font-family: 'DejaVu Serif', serif; font-size: 0.95rem; }
+.corr-notation { font-family: var(--font-ipa); margin: 0.4rem 0 0.2rem; }
+.corr-effect, .corr-note, .corr-none, .corr-more { font-size: 0.9rem; color: var(--ink-mid); margin: 0.2rem 0; }
+.corr-none { color: var(--ink-light); font-style: italic; }
+.corr-examples { list-style: none; margin: 0.3rem 0; padding: 0; font-size: 0.95rem; }
+.corr-examples li { padding: 0.12rem 0; }
+.corr-ex-link { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--ink-light); }
+.corr-ex-link:hover { color: var(--gold); }
+.corr-ex-lang { font-size: 0.75rem; color: var(--tag, var(--ink-light)); font-weight: 700; }
+.corr-gloss { color: var(--ink-mid); }
+/* editor */
+.pc-rule { border: 1px solid var(--border-lt); border-radius: 8px; padding: 0.5rem 0.6rem; margin: 0.4rem 0; background: #fcfdff; }
+.pc-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.pc-n { font-size: 0.8rem; color: var(--ink-light); min-width: 1.2rem; }
+.pc-tools { margin-left: auto; display: flex; gap: 0.2rem; }
+.pc-refl { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0; }
+.pc-cell { display: flex; flex-direction: column; gap: 0.15rem; min-width: 7rem; flex: 1 1 7rem; }
+.pc-cell label { font-size: 0.78rem; font-weight: 700; text-transform: none; }
+.pc-cell input, .pc-cell select, .pc-head input, .pc-head select, .pc-note, .pc-class input { font: inherit; font-size: 0.95rem; padding: 0.2rem 0.4rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; min-width: 0; }
+.pc-note { width: 100%; box-sizing: border-box; }
+.pc-class { display: flex; gap: 0.4rem; align-items: center; margin: 0.2rem 0; }
+.pc-class input:nth-of-type(2) { flex: 1; }
+.grammar-section table.corr-table tbody th.corr-proto, .grammar-section table.corr-table thead th.corr-proto { font-variant: normal; font-size: 1.05rem; letter-spacing: 0; }
+.corr-rule > summary .corr-form, .corr-notation { font-variant: normal; }
+.corr-count { font-family: 'DejaVu Serif', serif; font-size: 0.72rem; color: var(--ink-light); margin-left: 0.4em; }
+.corr-count.corr-bad { color: #9a5b00; }
+.corr-flag { font-family: 'DejaVu Serif', serif; font-size: 0.7rem; color: #9a5b00; border: 1px solid #e0c48a; border-radius: 8px; padding: 0 0.4em; margin-left: 0.3em; }
+.corr-flag.corr-exc { color: var(--ink-light); border-color: var(--border); }
+.corr-form.corr-miss { text-decoration: underline wavy #c98a00; text-underline-offset: 3px; }
+.corr-id { font-family: monospace; font-size: 0.7rem; color: var(--ink-light); margin-left: 0.3em; }
