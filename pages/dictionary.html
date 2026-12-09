@@ -736,27 +736,27 @@ function etymHTML(et) {
   const tag = `<span class="etym-pre">${lang}</span><span class="etym-form">${label}</span>`;
   const tl = safeUrl(et.tlopo), eg = safeUrl(et.etymograph);
   return `<span class="etym-badge">
-    ${tl ? `<a class="etym-tag" href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology — TLOPO">${tag}</a>` : `<span class="etym-tag">${tag}</span>`}
+    ${tl ? `<a class="etym-tag" href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology: source">${tag}</a>` : `<span class="etym-tag">${tag}</span>`}
     ${eg ? `<a class="etymograph-link" href="${escHTML(eg)}" target="_blank" rel="noopener" title="View in Etymograph"><img src="evosem_logo.png" alt="Etymograph"></a>` : ''}
   </span>`;
 }
 
-// One stage of an etymology chain: the proto-language and its form (a link to TLOPO if the author gave one), then the Etymograph link
+// One stage of an etymology chain: the proto-language and its form (a link to its source if the author gave one), then the Etymograph link
 function etymNodeHTML(et, withGloss) {
   const label = escHTML(et.form) + (withGloss && et.gloss ? ` '${escHTML(et.gloss)}'` : ''), lang = escHTML(et.lang);
   const tag = `<span class="etym-pre">${lang}</span><span class="etym-form">${label}</span>`;
   const tl = safeUrl(et.tlopo), eg = safeUrl(et.etymograph);
   return `<span class="etym-badge">
-    ${tl ? `<a class="etym-tag" href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology — TLOPO">${tag}</a>` : `<span class="etym-tag">${tag}</span>`}
+    ${tl ? `<a class="etym-tag" href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology: source">${tag}</a>` : `<span class="etym-tag">${tag}</span>`}
     ${eg ? `<a class="etymograph-link" href="${escHTML(eg)}" target="_blank" rel="noopener" title="${lang} in Etymograph"><img src="evosem_logo.png" alt="Etymograph"></a>` : ''}
   </span>`;
 }
 
-// One stage of an etymology written after the headword: "< PTB *nau" (the form links to TLOPO when the author gave a link)
+// One stage of an etymology written after the headword: "< PTB *nau" (the form links to its source when the author gave a link)
 function etymInlineHTML(et, withGloss) {
   const lang = escHTML(et.lang), tl = safeUrl(et.tlopo), eg = safeUrl(et.etymograph);
   const form = `<span class="etym-form">${escHTML(et.form)}${withGloss && et.gloss ? ` <span class="etym-gl">'${escHTML(et.gloss)}'</span>` : ''}</span>`;
-  return `<span class="etym-step"><span class="etym-lt">&lt;</span> <span class="etym-lang">${lang}</span> ${tl ? `<a href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology — TLOPO">${form}</a>` : form}${eg ? ` <a class="etymograph-link" href="${escHTML(eg)}" target="_blank" rel="noopener" title="${lang} in Etymograph"><img src="evosem_logo.png" alt="Etymograph"></a>` : ''}</span>`;
+  return `<span class="etym-step"><span class="etym-lt">&lt;</span> <span class="etym-lang">${lang}</span> ${tl ? `<a href="${escHTML(tl)}" target="_blank" rel="noopener" title="${lang} etymology: source">${form}</a>` : form}${eg ? ` <a class="etymograph-link" href="${escHTML(eg)}" target="_blank" rel="noopener" title="${lang} in Etymograph"><img src="evosem_logo.png" alt="Etymograph"></a>` : ''}</span>`;
 }
 
 // The forms of an entry in some languages, as clickable language badges followed by the form
@@ -1712,7 +1712,7 @@ function relEditorHTML(s) {
   return `<div class="em-rel"><label>Semantic relations <span class="em-sub">— synonyms and antonyms of this sense; they are shown on both senses. One relation per pair: remove it to change the pair</span></label>
     <div class="em-rel-list">${items || ''}${revHTML}${items || revHTML ? '' : '<span class="em-sub">none</span>'}</div>
     <div class="em-rel-add">
-      <input type="text" data-rel="q" placeholder="search a sense: a form or a meaning, then choose Synonym or Antonym" autocomplete="off" spellcheck="false"><div class="em-rel-results" data-rel="results"></div></div></div>`;
+      <input type="text" data-rel="q" autocomplete="off" spellcheck="false"><div class="em-rel-results" data-rel="results"></div></div></div>`;
 }
 function relSearch(card, q) {
   const s = _senses[+card.dataset.i], res = card.querySelector('[data-rel="results"]'), words = q.toLowerCase().trim();
@@ -1740,15 +1740,15 @@ function renderSenseCards() {
       </div>
       <label>Definition (English) <span class="em-sub">— <code>{{ref: label}}</code> a table or a figure of the grammar, <code>{{glossary: id}}</code> an entry of the Glossary</span></label>
       <textarea class="em-input" data-f="definition" style="width:100%;box-sizing:border-box;height:3rem;resize:vertical;"
-                placeholder="e.g. speech, language, word">${escHTML(s.definition)}</textarea>
+>${escHTML(s.definition)}</textarea>
       <label>Short gloss for interlinear</label>
       <input class="em-input" data-f="shortGloss" style="width:100%;box-sizing:border-box;"
-             value="${escHTML(s.shortGloss)}" placeholder="e.g. speech">
+             value="${escHTML(s.shortGloss)}">
       <label>Notes <span class="em-sub">— <code>{{ref: label}}</code> a table or a figure of the grammar, <code>{{glossary: id}}</code> an entry of the Glossary</span></label>
       <textarea class="em-input" data-f="notes" style="width:100%;box-sizing:border-box;height:3rem;resize:vertical;"
-                placeholder="Usage notes, cognate information…">${escHTML(s.notes)}</textarea>
+>${escHTML(s.notes)}</textarea>
       <label>Examples <span class="em-sub">— the ones shown for this sense: one {{cite: …}} per line, as in the grammar</span></label>
-      <textarea class="em-input em-code" data-f="examples" spellcheck="false" placeholder="{{cite: fieldnotes#0#d01.Road:02}}">${escHTML(s.examples || '')}</textarea>
+      <textarea class="em-input em-code" data-f="examples" spellcheck="false">${escHTML(s.examples || '')}</textarea>
       ${corpusPicker(s, i)}
       ${relEditorHTML(s)}
       ${langTicks(s.langs, 'sense', 'This sense applies to')}
@@ -1770,7 +1770,7 @@ const chainIdx   = () => { const g = _etyms[groupIdx()]; return g ? _etyms.map((
 const groupLangs = () => { const g = _etyms[groupIdx()]; return g ? LANGS.filter(l => l !== _hw && g.langs.includes(l)) : []; };
 function newGroup(lang) {
   const used = new Set(chainIdx().map(i => _etyms[i].lang));
-  const next = [...PROTO_ORDER, ..._etyms.map(e => e.lang)].find(l => l && !used.has(l)) || 'POc';
+  const next = [...PROTO_ORDER, ..._etyms.map(e => e.lang)].find(l => l && !used.has(l)) || '';
   const g = _etyms[groupIdx()];
   return { ref: null, lang: lang || next, form: '', gloss: '', tlopo: '', etymograph: '', langs: g ? g.langs.slice() : [_hw], legacyAll: false };
 }
@@ -1779,17 +1779,17 @@ function renderEtymCards() {
   const idx = chainIdx();
   box.innerHTML = idx.map((i, n) => { const e = _etyms[i]; return `<div class="em-etym-card" data-i="${i}">
     <div class="em-etym-grid">
-      <label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(e.lang || '')}" placeholder="">
-      <label>Form</label><input class="em-input" data-ef="form" value="${escHTML(e.form || '')}" placeholder="Insert etymon" spellcheck="false">
-      <label>Meaning</label><input class="em-input" data-ef="gloss" value="${escHTML(e.gloss || '')}" placeholder="">
-      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" value="${escHTML(e.tlopo || '')}" placeholder="">
-      <label>Etymograph</label><input class="em-input" data-ef="etymograph" value="${escHTML(e.etymograph || '')}" placeholder="https://evosem…">
+      <label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(e.lang || '')}">
+      <label>Form</label><input class="em-input" data-ef="form" value="${escHTML(e.form || '')}" spellcheck="false">
+      <label>Meaning</label><input class="em-input" data-ef="gloss" value="${escHTML(e.gloss || '')}">
+      <label title="Where this etymon comes from: a link to the page or the publication that gives it">Source</label><input class="em-input" data-ef="tlopo" value="${escHTML(e.tlopo || '')}">
+      <label>Etymograph</label><input class="em-input" data-ef="etymograph" value="${escHTML(e.etymograph || '')}">
     </div>${idx.length > 1 ? `<button type="button" class="st-del" data-del="${i}" title="Remove this etymon">✕ remove</button>` : ''}</div>`; }).join('') ||
-    `<div class="em-etym-grid"><label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(PROTO_ORDER[0] || 'POc')}" placeholder="">
-      <label>Form</label><input class="em-input" data-ef="form" placeholder="" spellcheck="false">
-      <label>Meaning</label><input class="em-input" data-ef="gloss" placeholder="">
-      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" placeholder="">
-      <label>Etymograph</label><input class="em-input" data-ef="etymograph" placeholder="https://evosem…"></div>`;
+    `<div class="em-etym-grid"><label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(PROTO_ORDER[0] || '')}">
+      <label>Form</label><input class="em-input" data-ef="form" spellcheck="false">
+      <label>Meaning</label><input class="em-input" data-ef="gloss">
+      <label title="Where this etymon comes from: a link to the page or the publication that gives it">Source</label><input class="em-input" data-ef="tlopo">
+      <label>Etymograph</label><input class="em-input" data-ef="etymograph"></div>`;
 }
 function showEditorRows() {
   const group = new Set(groupLangs());
@@ -1926,7 +1926,7 @@ function _collectEntryData() {
   LANGS.forEach(lang => { const c = LANG_CODE[lang]; forms[c] = document.getElementById('ef-'+c)?.value.trim() || ''; });
   // Etymologies: untouched -> null (left exactly as they are); edited -> the whole list is written (an emptied one is removed)
   const etyms = !_etymDirty ? null : _etyms.filter(e => e.form.trim() || e.langs.length >= 2).map(e => ({
-    ref: e.ref, lang: e.lang.trim() || 'POc', form: e.form.trim(), gloss: e.gloss.trim(), tlopo: e.tlopo.trim(), etymograph: e.etymograph.trim(),
+    ref: e.ref, lang: e.lang.trim(), form: e.form.trim(), gloss: e.gloss.trim(), tlopo: e.tlopo.trim(), etymograph: e.etymograph.trim(),
     // "all the languages" on an etymology that never named any stays unspecified
     langs: (LANGS.length < 2 || (e.legacyAll && e.langs.length === LANGS.length)) ? undefined : e.langs.map(l => LANG_CODE[l]),
   }));
@@ -1985,6 +1985,8 @@ async function _submitEntry() {
   if (!edHasForm(_hw)) return fail(`Please write the headword (${_hw}).`);
   const bare = groupLangs().find(l => !edHasForm(l));
   if (bare) return fail(`Write the ${bare} form of the cognate, or untick ${bare}.`);
+  const noProto = (data.etyms || []).find(e => e.form && !e.lang);
+  if (noProto) return fail(`Write the proto-language of ${noProto.form}.`);
   const noLang = _senses.findIndex(s => (s.definition.trim() || s.shortGloss.trim() || s.notes.trim()) && !s.langs.length);
   if (noLang >= 0) return fail(`Tick at least one language for sense ${noLang + 1}.`);
   for (let i = 0; i < _senses.length; i++) {                 // the examples are lines of {{cite: …}}, nothing else
@@ -2037,9 +2039,9 @@ function buildLangRows() {
   grid.dataset.built = '1';
   grid.insertAdjacentHTML('beforeend', DBT.langs.map(l => `<div class="em-lang-row" data-lang="${escHTML(l.name)}">
       <label style="font-family:'DejaVu Serif',serif;font-size:0.8rem;font-weight:600;color:var(--c-${l.code});">${escHTML(l.name)}</label>
-      <input id="ef-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" placeholder="orthography" spellcheck="false">
-      <input id="ef-var-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" placeholder="variant (optional)" spellcheck="false" title="A form variant of the headword, shown as ~ variant. Several: separate them with ;. It gets an entry of its own that says “see …”.">
-      <input id="ef-ipa-${l.code}" class="em-input em-ipa" style="border-bottom-color:var(--c-${l.code});" placeholder="IPA" spellcheck="false" title="Phonetic form, shown as [ ] next to the headword"></div>`).join(''));
+      <input id="ef-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" spellcheck="false">
+      <input id="ef-var-${l.code}" class="em-input" style="border-bottom-color:var(--c-${l.code});" spellcheck="false" title="A form variant of the headword, shown as ~ variant. Several: separate them with ;. It gets an entry of its own that says “see …”.">
+      <input id="ef-ipa-${l.code}" class="em-input em-ipa" style="border-bottom-color:var(--c-${l.code});" spellcheck="false" title="Phonetic form, shown as [ ] next to the headword"></div>`).join(''));
 }
 
 function _bindEntryModal() {
@@ -2135,7 +2137,7 @@ function _bindEntryModal() {
     _etymDirty = true;
     let gi = groupIdx();
     if (tick.checked) {
-      if (gi < 0) { _etyms.push(newGroup(PROTO_ORDER[0] || 'POc')); gi = _etyms.length - 1; }
+      if (gi < 0) { _etyms.push(newGroup(PROTO_ORDER[0] || '')); gi = _etyms.length - 1; }
       const chain = chainIdx();                          // every stage of the chain gets the cognate
       chain.forEach(i => { const g = _etyms[i]; g.langs = LANGS.filter(l => g.langs.includes(l) || l === lang); g.legacyAll = false; });
       _etyms.forEach((x, j) => { if (!chain.includes(j)) x.langs = x.langs.filter(l => l !== lang); });
@@ -2154,8 +2156,8 @@ function _bindEntryModal() {
     const card = e.target.closest('.em-etym-card');
     let gi = card ? +card.dataset.i : groupIdx();
     if (gi < 0) {
-      if (!e.target.value.trim() || (f === 'lang' && e.target.value.trim() === (PROTO_ORDER[0] || 'POc'))) return;
-      _etyms.push(newGroup(PROTO_ORDER[0] || 'POc')); gi = _etyms.length - 1;
+      if (!e.target.value.trim() || (f === 'lang' && e.target.value.trim() === (PROTO_ORDER[0] || ''))) return;
+      _etyms.push(newGroup(PROTO_ORDER[0] || '')); gi = _etyms.length - 1;
     }
     _etyms[gi][f] = e.target.value;
   });
@@ -2311,11 +2313,11 @@ init();
     <div id="em-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;margin-bottom:0.9rem;">
       <label class="em-label">Part of speech</label>
       <select id="ef-pos" class="em-input"></select>
-      <input id="ef-pos-free" class="em-input" placeholder="n., v.tr., part.…" style="display:none;">
+      <input id="ef-pos-free" class="em-input" style="display:none;">
       <label class="em-label">Semantic domain</label>
-      <input id="ef-domain" class="em-input" placeholder="Language, Nature…">
+      <input id="ef-domain" class="em-input">
       <label class="em-label" title="Entries with the same form are told apart by a number">Homonym no.</label>
-      <input id="ef-hom" class="em-input" type="number" min="1" placeholder="(none)">
+      <input id="ef-hom" class="em-input" type="number" min="1">
       <div class="em-hint" id="em-hom-hint"></div>
     </div>
 
@@ -2330,7 +2332,7 @@ init();
                       cursor:pointer;letter-spacing:0.05em;">Etymology of the headword and its cognates (optional)</summary>
       <div id="em-etym-list" style="margin-top:0.5rem;"></div>
       <button type="button" class="fn-col-add" id="em-etym-add" style="margin-top:0.3rem;">＋ Add an etymon (another stage of the chain)</button>
-      <div class="em-hint visible" style="margin-top:0.4rem;">The etymons of the headword's cognates are read in the order of descent set in the Settings (POc &gt; PTB …). Each may have its own TLOPO and Etymograph link. Leave the form empty if the proto-form is unknown: the cognates are still listed.</div>
+      <div class="em-hint visible" style="margin-top:0.4rem;">The etymons of the headword's cognates are read in the order of descent set in the Settings (POc &gt; PTB …). Each may have its own source link and Etymograph link. Leave the form empty if the proto-form is unknown: the cognates are still listed.</div>
     </details>
     <div class="em-others" id="em-others"></div>
 
