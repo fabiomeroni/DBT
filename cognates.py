@@ -102,35 +102,43 @@ def _alts(rule, code):
     return [x.strip() for x in r.split('/') if x.strip()]
 
 
-def via(word_ipa, b, entries, spec, inventories, min_consonants=2):
+def _cmap(spec, a, b, inventories):
+    """{consonant of `a`: {consonants of `b` that it corresponds to: [proto-sounds that give both]}}: the table read from one language to another."""
+    inv_a, inv_b, out = inventories.get(a, set()), inventories.get(b, set()), {}
+    for r in spec['rules']:
+        alts_a, alts_b = _alts(r, a), _alts(r, b)
+        if alts_a is None or alts_b is None:
+            continue
+        for alt_a in alts_a:
+            for c in consonants(alt_a, inv_a):
+                opts = out.setdefault(c, {})
+                for alt in (alts_b or [None]):
+                    opts.setdefault(() if alt is None else consonants(alt, inv_b), []).append(r['proto'])
+    return out
+
+
+def via(word_ipa, b, entries, spec, inventories, min_consonants=2, limit=MAX_SUGGESTIONS):
     """The entries that have a form in another language (`a`) and none in language `b`, whose consonants, carried from `a` to `b` through the
     table (each consonant of `a` goes back to the proto-sounds that give it in `a`, and from there to their reflexes in `b`), are the word's.
-    `entries` are [{'id', 'gloss', 'forms': {code: form}, 'ipa': {code: IPA}}]. -> [{'entry', 'from', 'form', 'steps', 'complete': False}]."""
+    `entries` are [{'id', 'gloss', 'forms': {code: form}, 'ipa': {code: IPA}}]; they need not come from the dictionary: a word of a text with its
+    gloss is one. -> [{'entry', 'from', 'form', 'steps', 'complete': False}]."""
     inv_b = inventories.get(b, set())
     target = consonants(word_ipa, inv_b)
     if len(target) < min_consonants:
         return []
-    out = []
+    maps, out = {}, []
     for e in entries:
         if e['forms'].get(b):
             continue
         for a, form in e['forms'].items():
             if a == b or not form or not e.get('ipa', {}).get(a):
                 continue
+            if a not in maps:
+                maps[a] = _cmap(spec, a, b, inventories)
             skeleton = consonants(e['ipa'][a], inventories.get(a, set()))
             if len(skeleton) < min_consonants:
                 continue
-            choices = []
-            for c in skeleton:
-                opts = {}
-                for r in spec['rules']:
-                    alts_a, alts_b = _alts(r, a), _alts(r, b)
-                    if alts_a is None or alts_b is None or c not in {x for alt in alts_a for x in consonants(alt, inventories.get(a, set()))}:
-                        continue
-                    for alt in (alts_b or [None]):
-                        key = () if alt is None else consonants(alt, inv_b)
-                        opts.setdefault(key, []).append(r['proto'])
-                choices.append((c, opts or {(c,): []}))                # a sound the table does not know is assumed kept
+            choices = [(c, maps[a].get(c) or {(c,): []}) for c in skeleton]    # a sound the table does not know is assumed kept
             hit = None
             for combo in itertools.islice(itertools.product(*[list(o.items()) for _c, o in choices]), MAX_COMBOS):
                 if tuple(x for key, _p in combo for x in key) == target:
@@ -145,4 +153,4 @@ def via(word_ipa, b, entries, spec, inventories, min_consonants=2):
                             steps.append(txt)
                 out.append({'entry': e, 'from': a, 'form': form, 'steps': steps, 'complete': False})
                 break
-    return out[:MAX_SUGGESTIONS]
+    return out if limit is None else out[:limit]
