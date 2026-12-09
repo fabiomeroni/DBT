@@ -538,7 +538,7 @@ def suite_functional(browser, site, args):
 
 
 # ───────────────────────── 4. generality suite: the code knows no language ─────────────────────────
-CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
+CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "soundcorr.py", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
 PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois)\b")
 NOT_SERVED = ["app.py", "pages/index.html", "pages/style.css", "logos/etymograph_icon.png", "pages/", "logos/", "pages%2Findex.html", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
               "project/orthography.json", "project/dictionary.xml", "project/fieldnotes.xml", "project/grammar/s1.md",
@@ -2836,6 +2836,8 @@ def suite_phonotable(browser, args):
     section("grammar: phonological charts")
     unit = subprocess.run([sys.executable, str(ROOT / "tests" / "test_phonotable.py")], capture_output=True, text=True, timeout=120)
     check(S, "the chart engine passes its own direct tests (definition, merging, black and colours, escaping, HTML, LaTeX, blocks in a section)", unit.returncode == 0, (unit.stdout.strip().split("\n") or [""])[-1] + ("" if unit.returncode == 0 else "\n" + unit.stdout[-400:]))
+    unit2 = subprocess.run([sys.executable, str(ROOT / "tests" / "test_soundcorr.py")], capture_output=True, text=True, timeout=120)
+    check(S, "the sound-correspondence engine passes its own direct tests (definition, contexts, matching against proto-forms, HTML, LaTeX)", unit2.returncode == 0, (unit2.stdout.strip().split("\n") or [""])[-1])
     proj = json.loads((ROOT / "project" / "project.json").read_text(encoding="utf-8"))
     COL = {l["code"]: l["color"] for l in proj["languages"]}; NAMES = {l["code"]: l["name"] for l in proj["languages"]}; CODES = [l["code"] for l in proj["languages"]]
     proj_abbr = {l["code"]: l["abbr"].upper() for l in proj["languages"]}
@@ -2892,7 +2894,7 @@ def suite_phonotable(browser, args):
         ta = f"#textarea-{sid}"; root = f"#pt-{sid}"
         check(S, "the editor has two tabs, Text and Tables; the Text tab is the one that is open, with the textarea", [b.inner_text() for b in page.locator(f"#editor-{sid} .ed-tab").all()] == ["Text", "Tables"] and page.locator(ta).is_visible() and not page.locator(root).is_visible())
         page.click('.ed-tab[data-tab="phono"]')
-        check(S, "the Tables tab replaces the textarea with a list of the charts of the section (none yet) and three buttons to make one (consonants, vowels, comparative table)", page.locator(root).is_visible() and not page.locator(ta).is_visible() and "None yet" in page.inner_text(root) and page.locator(f'{root} [data-act="new"]').count() == 3)
+        check(S, "the Tables tab replaces the textarea with a list of the charts of the section (none yet) and four buttons to make one (consonants, vowels, comparative table, sound correspondences)", page.locator(root).is_visible() and not page.locator(ta).is_visible() and "None yet" in page.inner_text(root) and page.locator(f'{root} [data-act="new"]').count() == 4)
         page.click(f'{root} [data-act="new"][data-kind="consonants"]'); page.wait_for_selector(".pt-grid input")
         vals = lambda axis: [i.input_value() for i in page.locator(f'.pt-axis[data-axis="{axis}"] li input').all()]
         check(S, "a new consonant chart starts from the suggested columns and rows (Bilabial … Glottal; Plosive … Lateral approximant), and an empty caption (no title is suggested)", vals("columns") == CONS_COLS and vals("rows") == CONS_ROWS and page.input_value(f"#pt-caption-{sid}") == "")
@@ -3019,7 +3021,7 @@ def suite_phonotable(browser, args):
         txt = page.input_value(ta)
         check(S, "a chart is inserted where the cursor is, with a blank line before and after, and the paragraphs around it untouched", re.fullmatch(r"Alpha paragraph\.\n\n```phonotable\n\{.*\}\n```\n\nOmega paragraph\.\n", txt, re.S) is not None, txt[:120])
         page.click('.ed-tab[data-tab="text"]'); page.fill(ta, "Before.\n\n```phonotable\n{not json\n```\n\nAfter.\n"); page.click('.ed-tab[data-tab="phono"]'); page.click(f'{root} [data-act="back"]')
-        check(S, "a block that is not valid is listed as unreadable (to be mended in the Text tab), and does not break the tab", "unreadable" in page.inner_text(root) and page.locator(f'{root} [data-act="new"]').count() == 3)
+        check(S, "a block that is not valid is listed as unreadable (to be mended in the Text tab), and does not break the tab", "unreadable" in page.inner_text(root) and page.locator(f'{root} [data-act="new"]').count() == 4)
         page.click(f"#editor-{sid} .modal-btn:not(.primary)")
         check(S, "the editor raised no JavaScript error and no dialog", not errs, "; ".join(errs[:2]))
         # a server older than the page: the tab says so (never an empty pane), and works as soon as the server answers
@@ -3031,7 +3033,7 @@ def suite_phonotable(browser, args):
         pane = ed.locator(".pt-root")
         check(S, "if the server does not know the tool (older than the page) the Tables tab says so, tells what to do (update, restart, reload), and offers to try again: it is not empty", "could not start" in pane.inner_text() and "restart the application" in pane.inner_text() and pane.locator("[data-retry]").count() == 1 and pane.locator('[data-act="new"]').count() == 0, pane.inner_text()[:120])
         pg2.unroute("**/api/phonotable/defaults"); pane.locator("[data-retry]").click(); pane.locator('[data-act="new"]').first.wait_for(timeout=6000)
-        check(S, "…and once the server answers, Try again shows the buttons to make a chart, with no reload", pane.locator('[data-act="new"]').count() == 3)
+        check(S, "…and once the server answers, Try again shows the buttons to make a chart, with no reload", pane.locator('[data-act="new"]').count() == 4)
         pg2.route("**/api/phonotable/preview", lambda route: route.fulfill(status=404, content_type="text/html", body="<!doctype html>"))
         pane.locator('[data-act="new"][data-kind="consonants"]').click(); pane.locator(".pt-grid input").first.wait_for(); pg2.wait_for_timeout(700)
         check(S, "if the preview cannot be made (an older server) the message says why instead of leaving the preview blank", "could not make the preview" in pane.locator(".pt-msg").inner_text() and "restart" in pane.locator(".pt-msg").inner_text(), pane.locator(".pt-msg").inner_text()[:140])
@@ -4755,7 +4757,7 @@ def suite_lextable(browser, args):
         pa = au.new_page(); e3_ = []; watch(pa, e3_); pa.on("dialog", lambda d_: e3_.append("DIALOG " + d_.message))
         open_page(pa, site, "grammar.html", ".section-edit.visible", 900)
         pa.click(".section-edit"); pa.wait_for_selector(".md-editor-wrap.visible"); pa.click('.ed-tab[data-tab="phono"]'); pa.wait_for_selector('[data-act="new"][data-kind="lexical"]', timeout=8000)
-        check(S, "the Tables tab offers a comparative table of words next to the consonant and vowel charts", pa.locator('[data-act="new"][data-kind="lexical"]:visible').count() == 1 and pa.locator('[data-act="new"]:visible').count() == 3)
+        check(S, "the Tables tab offers a comparative table of words next to the consonant and vowel charts", pa.locator('[data-act="new"][data-kind="lexical"]:visible').count() == 1 and pa.locator('[data-act="new"]:visible').count() == 4)
         pa.click('[data-act="new"][data-kind="lexical"]'); pa.wait_for_selector("#pt-grid-" + sid)
         check(S, "a new comparative table starts with no row and no column (nothing is suggested), asks for a part of speech, and has no Sounds panel and no button of suggested rows", pa.locator('.pt-axis[data-axis="rows"] li').count() == 0 and pa.locator('.pt-axis[data-axis="columns"] li').count() == 0 and pa.locator("#pt-pos-" + sid).count() == 1 and pa.locator(".pt-segtable").count() == 0 and pa.locator('[data-act="reset"]').count() == 0)
         for axis, names in (("columns", ["singular", "plural"]), ("rows", ["1 exclusive", "3"])):
