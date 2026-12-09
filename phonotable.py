@@ -1,29 +1,7 @@
 """
-Phonological charts for the grammar: one chart of consonants and one of vowels, whose rows and columns the author decides, and
-an inventory for each language of the project, merged in a single chart.
-
-In a grammar section a chart is a fenced block that the editor writes (the author never has to type it):
-
-    ```phonotable
-    {"kind": "consonants", "caption": "The consonant phonemes",
-     "columns": ["Bilabial", "Alveolar", "Velar"], "rows": ["Plosive", "Nasal"],
-     "inventory": {"drg": {"Plosive": {"Bilabial": "p b", "Alveolar": "t d"}, "Nasal": {"Bilabial": "m"}}}}
-    ```
-
-Each sound is followed by a small coloured tag with the abbreviation of the language(s) that have it (NUM, DRG ...), and the background of
-each cell takes the colour(s) of the languages involved. A sound found in every language shown has no tag. Over a sound the reader sees
-a box with its description (place and manner of articulation, as the author typed it), a button that plays it and a link to PHOIBLE: they
-are in the optional "segments" of the definition ({"p": {"description": "...", "audio": "p.mp3", "phoible": "https://phoible.org/..."}}).
-A chart of vowels with long vowels (iː) is two tables, short and long, under one caption and one legend.
-In LaTeX the chart is split into one plain table for each language.
-
-A third kind, "lexical", is a comparative table of words (the independent personal pronouns, the numerals ...): the same rows and columns, and in each
-cell the word of each language. A word found in every language of the table is shown in black, one found in only some is followed by the tags of
-those languages, exactly as for the sounds (but no cell is tinted). A tilde separates a word from its variant (`ni ~ nē`); each part is a link to
-its entry of the dictionary, as {{entry: ID}} is (`na@ID` links to that entry when the word alone is not enough).
-
-Nothing here knows a language or the web framework: the languages (code, name, colour) are given.
+Tables for the grammar
 """
+
 import html as _html
 import json
 import re
@@ -31,8 +9,9 @@ import unicodedata
 from urllib.parse import quote as _urlquote
 
 import captions as _cap
+import soundcorr as _corr
 
-KINDS = ('consonants', 'vowels', 'lexical')
+KINDS = ('consonants', 'vowels', 'lexical', 'correspondences')
 
 # What the author starts from (and may change: add, remove, reorder). The IPA order of places and manners.
 DEFAULT_AXES = {
@@ -45,6 +24,7 @@ DEFAULT_AXES = {
         'rows': ['Close', 'Near-close', 'Close-mid', 'Mid', 'Open-mid', 'Near-open', 'Open'],
     },
     'lexical': {'columns': [], 'rows': []},              # the author's own: nothing is suggested
+    'correspondences': {'columns': [], 'rows': []},      # its own kind of table: rules, not rows and columns
 }
 MAX_AXIS, MAX_LABEL, MAX_PHONEMES, MAX_PHONEME, MAX_BLOCK = 40, 60, 24, 16, 200_000
 MAX_SEGMENTS, MAX_DESCRIPTION, MAX_LINK = 400, 200, 400
@@ -203,7 +183,9 @@ def clean(spec, language_codes=None):
         return None, 'The definition of the table is not an object.'
     kind = spec.get('kind')
     if kind not in KINDS:
-        return None, 'The kind of the table must be "consonants" or "vowels".'
+        return None, 'The kind of the table must be "consonants", "vowels", "lexical" or "correspondences".'
+    if kind == 'correspondences':
+        return _corr.clean(spec, language_codes)
     cols, rows = _axis(spec.get('columns')), _axis(spec.get('rows'))
     if not cols or not rows:
         return None, 'The table needs at least one row and one column.'
@@ -267,6 +249,8 @@ def merge(spec, languages):
 
 def present_languages(spec, languages):
     """The languages (as the project lists them, in its order) that have at least one sound in the chart."""
+    if spec.get('kind') == 'correspondences':
+        return _corr.languages_of(spec, languages)
     inv = spec.get('inventory', {})
     return [l for l in languages if any(units(spec['kind'], cell) for row in inv.get(l['code'], {}).values() for cell in row.values())]
 
@@ -299,11 +283,13 @@ def _stripes(colors, alpha='2e'):
     return 'linear-gradient(90deg,' + ','.join('%s%s %g%% %g%%' % (c, alpha, round(100 * i / n, 2), round(100 * (i + 1) / n, 2)) for i, c in enumerate(colors)) + ')'
 
 
-def render_html(spec, languages, number=None, lab=None, anchors=True, resolver=None):
+def render_html(spec, languages, number=None, lab=None, anchors=True, resolver=None, examples=None):
     """The chart as HTML, with its caption above it ("Table 3 – …"; the number is given by the caller). The text of the table is escaped;
     the colours and the tags come from the languages of the project, never from the table. With one language there are no tags and no tints.
     For a lexical table `resolver(code, word, id, pos)` -> (entry id, title) or None says where a word is in the dictionary (each part of a word is a link
     to its entry); without it nothing is a link."""
+    if spec['kind'] == 'correspondences':
+        return _corr.render_html(spec, languages, number, lab, anchors, examples)
     e = _html.escape
     m = merge(spec, languages)
     present, by_code = m['languages'], {l['code']: l for l in languages}
@@ -407,6 +393,8 @@ def render_latex(spec, languages, render_text=None, lab=None):
     that are empty for it left out): they share the number of the chart and are lettered, Table 1a, 1b ... The caption of each has its language:
     {language} is replaced by its name, or, if the caption has no {language}, " (name)" is added. A chart with one language is one table, numbered
     as usual. `render_text` makes a caption safe for LaTeX (default: escaping), so that a caption can hold references."""
+    if spec['kind'] == 'correspondences':
+        return _corr.render_latex(spec, languages, render_text, lab)
     render_text = render_text or _tex
     present = present_languages(spec, languages)
     label = spec.get('label') or ''
@@ -453,14 +441,14 @@ def extract(md_text):
     return BLOCK_RE.sub(take, md_text), blocks
 
 
-def render_block(text, languages, fmt='html', number=None, lab=None, render_text=None, resolver=None):
+def render_block(text, languages, fmt='html', number=None, lab=None, render_text=None, resolver=None, examples=None):
     """One fenced block -> its chart; if it cannot be read, a message in its place (never an exception)."""
     spec, err = parse_block(text)
     if spec is not None:
         spec, err = clean(spec, {l['code'] for l in languages})
     if spec is None:
         return ('<div class="shortcode-error">Phonological table: %s</div>' % _html.escape(err)) if fmt == 'html' else '%% phonological table: %s\n' % err.replace('\n', ' ')
-    return render_html(spec, languages, number, lab, resolver=resolver) if fmt == 'html' else render_latex(spec, languages, render_text, lab)
+    return render_html(spec, languages, number, lab, resolver=resolver, examples=examples) if fmt == 'html' else render_latex(spec, languages, render_text, lab)
 
 
 def list_charts(blocks, languages):
@@ -473,7 +461,7 @@ def list_charts(blocks, languages):
         spec = clean(spec, codes)[0] if spec is not None else None
         if spec is not None:
             present = present_languages(spec, languages)
-            out.append((spec['label'], _cap.fill_language(spec['caption'], caption_names(spec, languages)), [l['code'] for l in present] if len(present) > 1 else []))
+            out.append((spec['label'], _cap.fill_language(spec['caption'], caption_names(spec, languages)), [l['code'] for l in present] if len(present) > 1 and spec['kind'] != 'correspondences' else []))
     return out
 
 
@@ -494,7 +482,7 @@ def count_valid(blocks, languages):
     return sum(1 for b in blocks if parse_block(b)[0] is not None and clean(parse_block(b)[0], codes)[0] is not None)
 
 
-def put_back(rendered, blocks, languages, fmt='html', start=0, lab=None, render_text=None, resolver=None):
+def put_back(rendered, blocks, languages, fmt='html', start=0, lab=None, render_text=None, resolver=None, examples_for=None):
     """Replace the markers in the converted text by the charts. In HTML each chart that can be shown is numbered, from start + 1, in the
     order of the text (a block that cannot be read has a message and no number); LaTeX numbers its own tables."""
     codes, n = {l['code'] for l in languages}, start
@@ -503,7 +491,12 @@ def put_back(rendered, blocks, languages, fmt='html', start=0, lab=None, render_
         ok = spec is not None and clean(spec, codes)[0] is not None
         if ok:
             n += 1
-        out = render_block(b, languages, fmt, n if ok else None, lab, render_text, resolver)
+        ex = None
+        if ok and fmt == 'html' and examples_for is not None:           # the entries of the dictionary that have an etymon in the proto-language of a table of correspondences
+            sp = clean(parse_block(b)[0], codes)[0]
+            if sp['kind'] == 'correspondences':
+                ex = examples_for(sp['proto'])
+        out = render_block(b, languages, fmt, n if ok else None, lab, render_text, resolver, ex)
         marker = 'PHONOTABLEXZ%dZX' % i
         rendered = rendered.replace('<p>%s</p>' % marker, out).replace(marker, out)
     return rendered
