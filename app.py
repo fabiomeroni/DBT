@@ -24,6 +24,9 @@ import security
 import references as refs_lib
 import concordance as conc
 import phonotable as phono
+import minpairs as mp
+import soundcorr as sc_lib
+import cognates as cog_lib
 import captions as captions_lib
 import xmlimport as xmlimport_lib
 import glossary as glossary_lib
@@ -870,6 +873,161 @@ def concordance_ngrams():
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     return jsonify(res)
+
+def _grammar_specs():
+    """Every chart of the grammar that can be shown, cleaned: [spec]."""
+    out, codes = [], {l['code'] for l in PROJECT['languages']}
+    try:
+        names = sorted(os.listdir(GRAMMAR_FOLDER))
+    except OSError:
+        return out
+    for fn in names:
+        if not fn.endswith('.md'):
+            continue
+        try:
+            with open(os.path.join(GRAMMAR_FOLDER, fn), encoding='utf-8') as f:
+                _md, blocks = phono.extract(f.read())
+        except OSError:
+            continue
+        for b in blocks:
+            spec = phono.parse_block(b)[0]
+            spec = phono.clean(spec, codes)[0] if spec is not None else None
+            if spec is not None:
+                out.append(spec)
+    return out
+
+def _phoneme_inventory():
+    """{language code: set of sounds}: what the consonant and vowel charts of the grammar say each language has."""
+    inv = {}
+    for spec in _grammar_specs():
+        if spec['kind'] not in ('consonants', 'vowels'):
+            continue
+        for code, by_row in spec['inventory'].items():
+            for by_col in by_row.values():
+                for cell in by_col.values():
+                    inv.setdefault(code, set()).update(phono.phonemes(cell))
+    return inv
+
+def _correspondence_tables():
+    """{proto-language, in lower case: its table of correspondences} (the tables of one proto-language put together)."""
+    by = {}
+    for spec in _grammar_specs():
+        if spec['kind'] == 'correspondences':
+            by.setdefault(spec['proto'].strip().lower(), []).append(spec)
+    return {k: sc_lib.merge_specs(v) for k, v in by.items()}
+
+def _text_words(code):
+    """[{'form', 'glosses', 'count', 'link', 'label'}]: the words of the texts in language `code`, glossed or not: one for each form, with the glosses it has. The IPA is the entry's phonetic form when the dictionary has the word, otherwise what the orthography table gives."""
+    d = get_dict_xml()
+    ipa_of = {}
+    for el in (d.findall('.//EntréeLexicale') if d is not None else []):
+        phon = {n.get('langue', ''): _text_of(n) for n in el.findall('Lemme/FormePhonétique') if _text_of(n)}
+        for c, f in _entry_forms_clean(el).items():
+            if c == code and phon.get(c):
+                ipa_of.setdefault(f, _ipa_norm(phon[c]))
+    words = {}
+    for line in _corpus_lines():
+        if line['lang'] != code:
+            continue
+        for tok in line['tokens']:
+            gloss = (tok.get('gloss') or '').strip()
+            if not (tok.get('form') or '').strip():
+                continue
+            w = words.setdefault(tok['form'], {'form': tok['form'], 'glosses': [], 'count': 0, 'link': line['link'], 'label': line['label']})
+            w['count'] += 1
+            if gloss and gloss not in w['glosses']:
+                w['glosses'].append(gloss)
+    return list(words.values()), ipa_of
+
+@app.route('/api/minimal-pairs')
+def minimal_pairs():
+    """Minimal pairs among the words of the texts in one language: /api/minimal-pairs?lang=code&stress=0&tone=0&indels=1&bound=0&same=0"""
+    code = request.args.get('lang', '')
+    if code not in LANG_CODES:
+        return jsonify({'error': 'Unknown language.'}), 400
+    words, ipa_of = _text_words(code)
+    bound = _flag('bound', False)
+    todo = []
+    for w in words:
+        c = mp.clean_form(w['form'], bound=bound)
+        if c:
+            todo.append(dict(w, form=c, ipa=ipa_of.get(_clean_form(w['form'])) or ipa_of.get(c) or _orth_to_ipa(c)))
+    inv = _phoneme_inventory().get(code, set())
+    res = mp.find_pairs(todo, inv, stress=_flag('stress', False), tone=_flag('tone', False), indels=_flag('indels', True), same_gloss=_flag('same', False))
+    res['language'] = code
+    res['glossed'] = len(todo)
+    res['inventory'] = len(inv)
+    return jsonify(res)
+
+def _glossed_ipa_map(code):
+    """{orthographic form: IPA} of the entries of the dictionary, in language `code`."""
+    d, out = get_dict_xml(), {}
+    for el in (d.findall('.//EntréeLexicale') if d is not None else []):
+        phon = {n.get('langue', ''): _text_of(n) for n in el.findall('Lemme/FormePhonétique') if _text_of(n)}
+        for c, f in _entry_forms_clean(el).items():
+            if c == code and phon.get(c):
+                out.setdefault(f, _ipa_norm(phon[c]))
+    return out
+
+def _entries_with_ipa():
+    """[{'id', 'gloss', 'forms': {code: form}, 'ipa': {code: IPA}}] for every entry of the dictionary that has a form (variants are left out)."""
+    d, out = get_dict_xml(), []
+    _index, glosses = _dictionary_index()
+    for el in (d.findall('.//EntréeLexicale') if d is not None else []):
+        if el.find('VarianteDe') is not None:
+            continue
+        forms = {n.get('langue', ''): _lc_first(n.text) for n in el.findall('Lemme/ReprésentationDeForme')
+                 if n.get('langue', '') in LANG_CODES and (n.text or '').strip() not in ('', '\u2014')}
+        if not forms:
+            continue
+        phon = {n.get('langue', ''): _ipa_norm(_text_of(n)) for n in el.findall('Lemme/FormePhonétique') if _text_of(n)}
+        ident = el.get('identifiant', '')
+        out.append({'id': ident, 'gloss': glosses.get(ident, ''), 'forms': forms, 'ipa': {c: phon.get(c) or _orth_to_ipa(_clean_form(f)) for c, f in forms.items()}})
+    return out
+
+def _word_ipa(code, form, ipa_of=None):
+    c = _clean_form(form)
+    return (ipa_of or {}).get(c) or _orth_to_ipa(c)
+
+@app.route('/api/cognate-suggestions')
+def cognate_suggestions():
+    """The entries that could be these words, by the regular sound changes of the grammar's tables of correspondences, for the author who is glossing
+    or reviewing proposals: /api/cognate-suggestions?f=lkn:gēj&f=drg:gēn  ->  {'suggestions': [{id, gloss, proto, protoform, forms, matches: [{lang, form,
+    steps}], complete}]}. An entry that has a form of its own in the language of a word is not suggested for it."""
+    if not session.get('author'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    asked = []
+    for f in request.args.getlist('f')[:12]:
+        code, _sep, form = f.partition(':')
+        if code in LANG_CODES and form.strip():
+            asked.append((code, form.strip()))
+    tables, inv_all, found = _correspondence_tables(), _phoneme_inventory(), {}
+    if tables and asked:
+        examples_for, ipa_cache = _corr_examples_fn(), {}
+        for code, form in asked:
+            if code not in ipa_cache:
+                ipa_cache[code] = _glossed_ipa_map(code)
+            ipa = _word_ipa(code, form, ipa_cache[code])
+            for proto, spec in tables.items():
+                entries = [e for e in examples_for(spec['proto']) if not e['only'] or code in e['only']]
+                for s in cog_lib.suggest(ipa, code, entries, spec, inv_all.get(code, set())):
+                    e = s['entry']
+                    item = found.setdefault(e['id'], {'id': e['id'], 'gloss': e['gloss'], 'proto': spec['proto'], 'protoform': e['form'], 'forms': e['forms'], 'matches': [], 'complete': True})
+                    item['matches'].append({'lang': code, 'form': form, 'steps': s['steps']})
+                    item['complete'] = item['complete'] and s['complete']
+    if tables and asked:                                           # entries with no proto-form: from their form in another language, through the table
+        every = _entries_with_ipa()
+        for code, form in asked:
+            ipa = _word_ipa(code, form, ipa_cache[code])
+            for proto, spec in tables.items():
+                for s in cog_lib.via(ipa, code, every, spec, inv_all):
+                    e = s['entry']
+                    if e['id'] in found:
+                        continue
+                    found[e['id']] = {'id': e['id'], 'gloss': e['gloss'], 'proto': spec['proto'], 'protoform': '', 'forms': e['forms'], 'complete': False, 'from': s['from'],
+                                      'matches': [{'lang': code, 'form': form, 'steps': s['steps']}]}
+    out = sorted(found.values(), key=lambda x: (not x['complete'], -len(x['matches'])))
+    return jsonify({'suggestions': out[:cog_lib.MAX_SUGGESTIONS]})
 
 @app.route('/api/texts/stats')
 def texts_stats():
@@ -2603,7 +2761,7 @@ def _corr_examples_fn():
                     ipa.setdefault(c, _orth_to_ipa(f))
                 out.append({'id': ident, 'form': _text_of(et.find('Forme')), 'gloss': glosses.get(ident, ''),
                             'forms': {c: f for c, f in forms.items() if not only or c in only},
-                            'ipa': {c: f for c, f in ipa.items() if not only or c in only}})
+                            'ipa': {c: f for c, f in ipa.items() if not only or c in only}, 'only': only})
         cache[key] = out
         return out
     return examples_for
