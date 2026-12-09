@@ -451,6 +451,9 @@ sup.hom-num { font-family: 'DejaVu Serif', serif; font-size: 0.55em; font-weight
 .proposed-btn.add:hover { background: #267040; color: white; }
 .proposed-btn.dismiss { border-color: #c06060; color: #c06060; }
 .proposed-btn.dismiss:hover { background: #c06060; color: white; }
+.proposed-cog-item { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--ink-mid); }
+.proposed-cog-item a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted var(--gold); }
+.proposed-cog-why { color: var(--ink-light); font-size: 0.82rem; }
 .proposed-example {
   font-family: 'DejaVu Serif', serif; font-size: 0.88rem;
   font-style: italic; color: var(--ink-light);
@@ -1530,10 +1533,41 @@ function renderProposedEntries() {
       </div>
       <div class="entry-equivs">${equivs}</div>
       <div class="entry-gloss">${e.gloss}</div>
+      <div class="proposed-cog" data-col-key="${key}"></div>
       ${examples}
       ${actions}
     </div>`;
   }).join('');
+  loadProposalCognates();
+}
+
+// The entries that a proposed word could be a form of, by the regular sound changes of the grammar's table of correspondences
+const cogProposed = {};                                         // colKey -> suggestions
+function paintProposalCognates(key) {
+  const box = [...document.querySelectorAll('.proposed-cog')].find(b => b.dataset.colKey === key);
+  const list = cogProposed[key] || [];
+  if (!box) return;
+  box.innerHTML = list.map(x => {
+    const others = Object.entries(x.forms || {}).slice(0, 3).map(([c, f]) => `${escHTML(c.toUpperCase())} ${escHTML(f)}`).join(', ');
+    const why = x.matches.map(m => m.steps.join('; ')).filter(Boolean).join(' / ');
+    const from = x.protoform ? escHTML(x.protoform) : (x.from ? 'from ' + escHTML(x.from.toUpperCase()) : '');
+    return `<div class="proposed-cog-item">Could be a form of <a href="dictionary.html#${escHTML(x.id)}" onclick="const el = entryAnchor('${escHTML(x.id)}'); if (el) { el.scrollIntoView({block: 'start'}); return false; }">${escHTML(x.gloss)}</a>
+      <span class="proposed-cog-why">(cf. ${others}${from ? '; ' + from : ''}${why ? ' · ' + escHTML(why) : ''}${x.complete ? '' : ' · to check'})</span></div>`;
+  }).join('');
+}
+async function loadProposalCognates() {
+  let asked = 0;
+  for (const [key, e] of Object.entries(proposedEntries)) {
+    if (cogProposed[key] !== undefined) { paintProposalCognates(key); continue; }
+    const forms = Object.entries(e.forms || {}).filter(([, f]) => f && f !== '\u2014');
+    if (!forms.length || asked++ >= 30) continue;
+    cogProposed[key] = [];
+    try {
+      const r = await fetch('/api/cognate-suggestions?' + forms.map(([c, f]) => 'f=' + encodeURIComponent(c + ':' + f)).join('&'));
+      if (r.ok) cogProposed[key] = (await r.json()).suggestions || [];
+    } catch (err) { delete cogProposed[key]; continue; }
+    paintProposalCognates(key);
+  }
 }
 
 async function addProposedToDict(colKey) {
