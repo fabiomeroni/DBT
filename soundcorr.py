@@ -262,10 +262,12 @@ def _match_left(items, segs, pos, classes):
     return True
 
 
-def rule_applies(rule, form, spec):
+def rule_applies(rule, form, spec, masked=False):
     """Does the proto-form (a string) have the sound of the rule in the place the rule says? True / False."""
     classes, vocab = class_members(spec.get('classes')), vocabulary(spec)
-    segs = tokenise(proto_form(form), vocab)
+    if masked:                                              # a sound in [ ] is not certain: the rule is not tried on it
+        form = re.sub(r'\[([^\]]*)\]', lambda m: '\u2022' * len(m.group(1)), _nfc(form))
+    segs = tokenise(proto_form(form).replace('\u2022', '\u2022'), vocab)
     want = tokenise(rule['proto'], vocab)
     k = len(want)
     if not k or len(segs) < k:
@@ -295,27 +297,42 @@ def examples_for(rule, spec, entries, limit=MAX_EXAMPLES):
     return hits[:limit], len(hits)
 
 
+_IPA_SAME = {'\u02a7': 't\u0361\u0283', '\u02a4': 'd\u0361\u0292', '\u02a6': 't\u0361s', '\u02a3': 'd\u0361z', '\u035c': '\u0361',
+             '\u207f': 'n', '\u1d50': 'm', '\u1d51': '\u014b', '\u02c8': '', '\u02cc': '', '.': '', '[': '', ']': '', '/': ''}
+
+
+def norm_ipa(s):
+    """A form of the dictionary (or a reflex of the table) with the spellings of one sound made one: ʧ and t͡ʃ, ⁿd and nd; stress marks and brackets dropped."""
+    s = _nfc(s)
+    return ''.join(_IPA_SAME.get(ch, ch) for ch in s)
+
+
 def check_entry(rule, entry, spec, languages):
     """{language code: True (the expected reflex is in the form), False (it is not), None (nothing to check)} for the languages of the table.
     What is expected is the reflex the rule gives for the language, or the proto-sound itself where the table has a dash; alternatives are written a/b.
-    It is a quick check (the reflex is somewhere in the word), not an alignment: it finds the words to look at, it does not judge them."""
+    It is made on the IPA of the entry (its phonetic form, else the form as written). It is a quick check (the reflex is somewhere in the word), not an alignment: it finds the words to look at, it does not judge them."""
     out = {}
     for l in languages_of(spec, languages):
-        code, form = l['code'], _nfc(entry['forms'].get(l['code'], ''))
+        code = l['code']
+        form = norm_ipa((entry.get('ipa') or {}).get(code) or '')           # the IPA of the entry, where it has one; otherwise its form as written
+        form = form or norm_ipa(entry['forms'].get(code, ''))
         if not form:
             continue
         want = rule['reflex'].get(code, rule['proto'])
         if want == NULL or want.startswith('='):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
             out[code] = None
             continue
-        out[code] = any(w.strip() and w.strip() in form for w in want.split('/'))
+        out[code] = any(w.strip() and norm_ipa(w.strip()) in form for w in want.split('/'))
     return out
 
 
 def verdict(rule, entry, spec, languages):
-    """'exception' (the author says so), 'miss' (a language lacks the expected reflex) or 'fit'."""
+    """'exception' (the author says so), 'skip' (not checked: an etymon of several morphemes, whose forms cannot be lined up with the words, or a sound
+    in [ ] that is not certain), 'miss' (a language lacks the expected reflex) or 'fit'."""
     if entry['id'] in rule.get('exceptions', []):
         return 'exception'
+    if re.search(r'[=\-]', _nfc(entry['form']).lstrip('*')) or not rule_applies(rule, entry['form'], spec, masked=True):
+        return 'skip'
     return 'miss' if any(v is False for v in check_entry(rule, entry, spec, languages).values()) else 'fit'
 
 
@@ -390,9 +407,10 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
             verd = {h['id']: (verdict(r, h, spec, languages) if checking else 'fit') for h in allhits}
             misses = sum(1 for v in verd.values() if v == 'miss')
             excs = sum(1 for v in verd.values() if v == 'exception')
+            skips = sum(1 for v in verd.values() if v == 'skip')
             if total:
-                badge = '' if not checking else f' <span class="corr-count{" corr-bad" if misses else ""}">{total - misses - excs} of {total} fit' + (f', {misses} to look at' if misses else '') + (f', {excs} exception{"s" if excs != 1 else ""}' if excs else '') + '</span>'
-                order = sorted(allhits, key=lambda h: {'miss': 0, 'exception': 1, 'fit': 2}[verd[h['id']]])[:MAX_EXAMPLES]
+                badge = '' if not checking else f' <span class="corr-count{" corr-bad" if misses else ""}">{total - misses - excs - skips} of {total} fit' + (f', {misses} to look at' if misses else '') + (f', {excs} exception{"s" if excs != 1 else ""}' if excs else '') + (f', {skips} not checked' if skips else '') + '</span>'
+                order = sorted(allhits, key=lambda h: {'miss': 0, 'exception': 1, 'fit': 2, 'skip': 3}[verd[h['id']]])[:MAX_EXAMPLES]
                 items = ''
                 for h in order:
                     v, chk = verd[h['id']], (check_entry(r, h, spec, languages) if checking else {})
@@ -402,7 +420,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
                             cls = ' corr-miss' if chk.get(c) is False else ''
                             forms += f'<span class="corr-ex-lang" style="--tag:{_hex(by[c].get("color"))}">{e(str(by[c].get("abbr") or c).title())}</span> <span class="corr-form{cls}">{e(f)}</span> '
                     gl = f' <span class="corr-gloss">‘{e(h["gloss"])}’</span>' if h.get('gloss') else ''
-                    tagx = {'miss': ' <span class="corr-flag" title="A language lacks the reflex the table gives">to look at</span>', 'exception': ' <span class="corr-flag corr-exc">exception</span>', 'fit': ''}[v]
+                    tagx = {'miss': ' <span class="corr-flag" title="A language lacks the reflex the table gives">to look at</span>', 'exception': ' <span class="corr-flag corr-exc">exception</span>', 'fit': '', 'skip': ' <span class="corr-flag corr-exc" title="Several morphemes, or the sound is in [ ]: the words cannot be lined up with the etymon">not checked</span>'}[v]
                     ident = f' <span class="corr-id" title="Entry id: to declare an exception, write it in the rule">{e(h["id"])}</span>' if not anchors else ''
                     items += f'<li class="corr-{v}"><a class="corr-ex-link" href="dictionary.html#{e(h["id"])}"><span class="corr-form">{e(h["form"])}</span></a>{gl} → {forms}{tagx}{ident}</li>'
                 more = f' <span class="corr-more">({total} in the dictionary)</span>' if total > len(order) else ''
