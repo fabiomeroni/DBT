@@ -95,5 +95,14 @@ ok('ᵑɡ matches ᵑg in a form, as one sound', sc.rule_applies(sp3['rules'][0]
 ok('merged with is not checked', sc.check_entry(sp3['rules'][2], {'id': 'm', 'form': '*ⁿdra', 'forms': {'aaa': 'x'}}, sp3, LANGS) == {'aaa': None})
 ok('ⁿd and nd are one sound in the check', sc.check_entry(sp3['rules'][1], {'id': 'm', 'form': '*ⁿda', 'forms': {'aaa': 'x'}, 'ipa': {'aaa': 'nda'}}, sp3, LANGS) == {'aaa': True})
 ok('the reader sees the notes', 'corr-notes' in sc.render_html(dict(sn, rules=[dict(sn['rules'][0], note='A note.')]), LANGS, 1, None, True, None))
+
+# Vː: lost, and the vowel before it lengthened
+sv, _ = sc.clean({'kind': 'correspondences', 'proto': 'PX', 'rules': [{'proto': 'k', 'context': '_#', 'reflex': {'aaa': 'V:'}}, {'proto': 'k', 'context': '!_#', 'reflex': {'aaa': 'g'}}]}, set(CODES))
+ok('V: is kept as Vː', sv['rules'][0]['reflex'] == {'aaa': 'Vː'})
+st = sc.derive('*mak', sv, 'aaa')
+ok('Vː: the sound is lost and the preceding vowel lengthened', [s for s in st if s['proto'] == 'k'][0]['alts'] == [] and [s for s in st if s['proto'] == 'k'][0]['effect'] == 'prev-long')
+ok('Vː is not judged by the check', sc.check_entry(sv['rules'][0], {'id': 'x', 'form': '*mak', 'forms': {'aaa': 'maː'}}, sv, LANGS) == {'aaa': None})
+hh = sc.render_html(sv, LANGS, 1, None, True, None)
+ok('Vː shows in the table itself, with its legend, and no +', 'Vː</span>' in hh and 'Vː means' in hh and 'corr-fx' not in hh and '“+”' not in hh)
 print('OK' if not fails else 'FAIL: ' + '; '.join(fails))
 sys.exit(1 if fails else 0)
