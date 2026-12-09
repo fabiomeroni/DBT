@@ -2598,8 +2598,12 @@ def _corr_examples_fn():
                 if (_text_of(et.find('Langue')) or '').strip().lower() != key or not _text_of(et.find('Forme')):
                     continue
                 only = (et.get('langues') or '').split()
+                ipa = {n.get('langue', ''): _ipa_norm(_text_of(n)) for n in el.findall('Lemme/FormePhonétique') if _text_of(n)}
+                for c, f in forms.items():                        # a form with no phonetic form: the one the orthography table gives
+                    ipa.setdefault(c, _orth_to_ipa(f))
                 out.append({'id': ident, 'form': _text_of(et.find('Forme')), 'gloss': glosses.get(ident, ''),
-                            'forms': {c: f for c, f in forms.items() if not only or c in only}})
+                            'forms': {c: f for c, f in forms.items() if not only or c in only},
+                            'ipa': {c: f for c, f in ipa.items() if not only or c in only}})
         cache[key] = out
         return out
     return examples_for
