@@ -95,7 +95,7 @@ def _alts(rule, code):
     r = rule['reflex'].get(code)
     if r is None:
         return [rule['proto']]
-    if r == _sc.NULL:
+    if r in (_sc.NULL, _sc.LENGTH):
         return []
     if re.match(r'\s*(=|merged with)', r):
         return None                                                   # a merger: the other sound's rule says it
