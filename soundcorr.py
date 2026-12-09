@@ -36,7 +36,8 @@ _CONTEXT_ALIASES = {
     'intervocalic': 'V_V', 'between vowels': 'V_V', 'between consonants': 'C_C',
 }
 _VOWEL_BASES = set('aeiouyɛɔɪʊəɨɯøæɑɐœɒɤɵʉɜɞʌɘɶɚɝ')
-_MARKS = re.compile(r'[\u0300-\u036f\u02b0-\u02ff\u1d2c-\u1d6a\u207f\u0361\u035c]')   # combining marks, modifier letters (ʰ ʷ ː ˈ ...), ⁿ, ties
+_PRE = '\u1d50\u207f\u1d51'                                  # ᵐ ⁿ ᵑ: a prenasalised sound is one sound, the superscript belongs to the letter after it
+_MARKS = re.compile(r'[\u0300-\u036f\u02b0-\u02ff\u1d2c-\u1d6a\u0361\u035c]')   # combining marks, modifier letters (ʰ ʷ ː ˈ ...), ⁿ, ties
 _CLASS_NAME = re.compile(r'[A-Z][A-Za-z]{0,2}')
 
 
@@ -157,7 +158,7 @@ def is_vowel(seg):
 
 def class_members(classes):
     """{name: set of sounds} for the classes the author defined (C and V keep their meaning unless redefined)."""
-    return {n: set(m.split()) for n, m in (classes or {}).items()}
+    return {n: set(_g(m).split()) for n, m in (classes or {}).items()}
 
 
 def in_class(name, seg, classes):
@@ -170,9 +171,13 @@ def in_class(name, seg, classes):
     return False
 
 
+def _g(s):
+    return s.replace('\u0261', 'g')                        # ɡ (script g) and g are one letter when forms are compared
+
+
 def proto_form(raw):
     """The proto-form of an etymon as a string of sounds: no asterisk, no brackets of uncertainty, no morpheme boundaries."""
-    return re.sub(r'[*\[\]()\-=.,;?!]', '', _nfc(raw)).strip()
+    return _g(re.sub(r'[*\[\]()\-=.,;?!]', '', _nfc(raw)).strip())
 
 
 def tokenise(form, vocab):
@@ -185,27 +190,28 @@ def tokenise(form, vocab):
         if hit:
             out.append(hit); i += len(hit); continue
         j = i + 1
-        if form[i] == '\u207f' and j < n:                    # a prenasalised sound
+        if form[i] in _PRE and j < n:                        # a prenasalised sound
             j += 1
-        while j < n and (_MARKS.match(form[j]) and form[j] != '\u207f'):
+        while j < n and _MARKS.match(form[j]) and form[j] not in _PRE:
             j += 1
         if j < n and form[j - 1:j] in ('\u0361', '\u035c'):  # a tie takes the letter after it
             j += 1
-            while j < n and _MARKS.match(form[j]) and form[j] != '\u207f':
+            while j < n and _MARKS.match(form[j]) and form[j] not in _PRE:
                 j += 1
         out.append(form[i:j]); i = j
     return out
 
 
 def vocabulary(spec):
-    v = {r['proto'] for r in spec.get('rules', [])}
+    v = {_g(r['proto']) for r in spec.get('rules', [])}
     for m in (spec.get('classes') or {}).values():
-        v.update(m.split())
+        v.update(_g(m).split())
     return v
 
 
 def _side(text, classes, vocab):
     """One side of a context as a list of items: '#', ('class', name) or ('seg', sound)."""
+    text = _g(text)
     items, i = [], 0
     names = sorted(set(classes) | {'C', 'V'}, key=len, reverse=True)
     while i < len(text):
@@ -268,7 +274,7 @@ def rule_applies(rule, form, spec, masked=False):
     if masked:                                              # a sound in [ ] is not certain: the rule is not tried on it
         form = re.sub(r'\[([^\]]*)\]', lambda m: '\u2022' * len(m.group(1)), _nfc(form))
     segs = tokenise(proto_form(form).replace('\u2022', '\u2022'), vocab)
-    want = tokenise(rule['proto'], vocab)
+    want = tokenise(_g(rule['proto']), vocab)
     k = len(want)
     if not k or len(segs) < k:
         return False
@@ -297,7 +303,7 @@ def examples_for(rule, spec, entries, limit=MAX_EXAMPLES):
     return hits[:limit], len(hits)
 
 
-_IPA_SAME = {'\u02a7': 't\u0361\u0283', '\u02a4': 'd\u0361\u0292', '\u02a6': 't\u0361s', '\u02a3': 'd\u0361z', '\u035c': '\u0361',
+_IPA_SAME = {'\u0261': 'g', '\u02a7': 't\u0361\u0283', '\u02a4': 'd\u0361\u0292', '\u02a6': 't\u0361s', '\u02a3': 'd\u0361z', '\u035c': '\u0361',
              '\u207f': 'n', '\u1d50': 'm', '\u1d51': '\u014b', '\u02c8': '', '\u02cc': '', '.': '', '[': '', ']': '', '/': ''}
 
 
@@ -319,7 +325,7 @@ def check_entry(rule, entry, spec, languages):
         if not form:
             continue
         want = rule['reflex'].get(code, rule['proto'])
-        if want == NULL or want.startswith('='):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
+        if want == NULL or want.startswith('=') or want.lower().startswith('merged'):                # a deletion, or "= *nd" (merged with another sound): nothing to look for
             out[code] = None
             continue
         out[code] = any(w.strip() and norm_ipa(w.strip()) in form for w in want.split('/'))
@@ -375,7 +381,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
             head += '<th scope="col" class="corr-lang" style="--tag:%s" title="%s">%s</th>' % (_hex(l.get('color')), e(l['name']), e(name))
         else:
             head += '<th scope="col" class="corr-stage">%s</th>' % e(name)
-    body, details = '', ''
+    body, details, notes = '', '', ''
     for n, r in enumerate(spec['rules']):
         ctx = r['context']
         where = where_text(ctx, lambda s: '<span class="corr-ctx">' + e(s) + '</span>') if ctx not in ('', 'medial') else where_text(ctx)
@@ -400,7 +406,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
         if r['note']:
             lines += f'<div class="corr-note">{e(r["note"])}</div>'
         badge = ''
-        if examples is not None:
+        if examples is not None and not anchors:
             allhits = [h for h in examples if rule_applies(r, h['form'], spec)]
             total = len(allhits)
             checking = not anchors                              # the check is for the author (the preview); the reader page shows the examples only
@@ -427,6 +433,10 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
                 lines += f'<ul class="corr-examples">{items}</ul>{more}'
             else:
                 lines += '<div class="corr-none">No entry of the dictionary has an etymon in %s that shows this rule yet.</div>' % e(spec['proto'])
+        if r['note'] and anchors:
+            notes += f'<li><span class="corr-form">*{e(r["proto"])}</span>{"" if not ctx else " (" + where_text(ctx, e) + ")"}: {e(r["note"])}</li>'
+        if anchors:                                           # the reader sees the table and its notes; the rules with their examples and checks are for the author (the preview)
+            continue
         details += f'<details class="corr-rule"><summary><span class="corr-form">*{e(r["proto"])}</span> {where}{tag}{badge}</summary>{lines}</details>'
     legend = ''
     if spec['classes']:
@@ -436,7 +446,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     names = [l['name'] for l in (languages_of(spec, languages) or languages)]
     return (f'<figure class="phonotable corr" data-kind="correspondences"{ident}>{_cap.caption_html("table", number, _cap.fill_language(spec["caption"], names, lab), lab)}'
             f'<div class="phono-scroll"><table class="phono corr-table"><thead><tr>{head}</tr></thead><tbody>{body or "<tr><td>No rule yet.</td></tr>"}</tbody></table></div>'
-            f'{legend}<div class="corr-rules">{details}</div></figure>')
+            f'{legend}{f'<ul class="corr-notes">{notes}</ul>' if notes else ''}<div class="corr-rules">{details}</div></figure>')
 
 
 def render_latex(spec, languages, render_text=None, lab=None):
