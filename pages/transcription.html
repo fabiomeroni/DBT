@@ -774,7 +774,7 @@ function showAlignmentEditor(sid, btn) {
     const glossCells2 = Array.from({length: st.n}, (_, i) => {
       const val = (editGlosses[i] || '').replace(/"/g, '&quot;');
       return `<td><input class="fn-cell-input" data-col="${i}"
-                     value="${val}" placeholder="gloss" spellcheck="false"
+                     value="${val}" spellcheck="false"
                      style="font-family:'DejaVu Sans Mono',monospace;font-size:0.75rem;"></td>`;
     }).join('');
 
@@ -1188,7 +1188,7 @@ function _abbrTooltipHTML(abbr, info) {
     ? `<div class="tt-grammar-edit">
          <input class="tt-link-input" data-abbr="${abbr}"
                 value="${link.replace(/"/g,'&quot;')}"
-                placeholder="grammar.html#section">
+>
          <button class="tt-link-save" data-abbr="${abbr}">Save</button>
        </div>`
     : '';
@@ -1335,7 +1335,7 @@ function renderTranslationField(sid, currentTransl, editable) {
   return `<div class="tx-transl-wrap">
     <span class="tx-transl-label">transl.</span>
     <input class="tx-transl-input" data-sid="${sid}"
-           value="${t}" placeholder="Add translation…" spellcheck="true">
+           value="${t}" spellcheck="true">
     <span class="tx-gloss-save-status" id="tstatus-${sid}"></span>
   </div>`;
 }
@@ -1438,7 +1438,7 @@ function renderColGlossControl(words, tokens, sid, colIdx, currentGloss, editabl
   }
   const has = glossGroups(words, tokens, colIdx).length > 0;
   return `<div class="fn-gloss-control" data-sid="${sid}" data-col="${colIdx}">
-    <input class="fn-col-gloss" data-sid="${sid}" data-col="${colIdx}" value="${g.replace(/"/g,'&quot;')}" placeholder="…" spellcheck="false" autocomplete="off">
+    <input class="fn-col-gloss" data-sid="${sid}" data-col="${colIdx}" value="${g.replace(/"/g,'&quot;')}" spellcheck="false" autocomplete="off">
     <button type="button" class="fn-combo-btn" tabindex="-1" title="Glosses used before, in the dictionary and in the texts"${has ? '' : ' hidden'}>▾</button>
     <div class="fn-combo-list" hidden></div>
     <span class="tx-gloss-save-status" id="${statusId}"></span>
