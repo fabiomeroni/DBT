@@ -1779,16 +1779,16 @@ function renderEtymCards() {
   const idx = chainIdx();
   box.innerHTML = idx.map((i, n) => { const e = _etyms[i]; return `<div class="em-etym-card" data-i="${i}">
     <div class="em-etym-grid">
-      <label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(e.lang || '')}" placeholder="POc">
-      <label>Form</label><input class="em-input" data-ef="form" value="${escHTML(e.form || '')}" placeholder="*qaliŋa-" spellcheck="false">
-      <label>Meaning</label><input class="em-input" data-ef="gloss" value="${escHTML(e.gloss || '')}" placeholder="voice">
-      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" value="${escHTML(e.tlopo || '')}" placeholder="https://tlopo…">
+      <label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(e.lang || '')}" placeholder="">
+      <label>Form</label><input class="em-input" data-ef="form" value="${escHTML(e.form || '')}" placeholder="Insert etymon" spellcheck="false">
+      <label>Meaning</label><input class="em-input" data-ef="gloss" value="${escHTML(e.gloss || '')}" placeholder="">
+      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" value="${escHTML(e.tlopo || '')}" placeholder="">
       <label>Etymograph</label><input class="em-input" data-ef="etymograph" value="${escHTML(e.etymograph || '')}" placeholder="https://evosem…">
     </div>${idx.length > 1 ? `<button type="button" class="st-del" data-del="${i}" title="Remove this etymon">✕ remove</button>` : ''}</div>`; }).join('') ||
-    `<div class="em-etym-grid"><label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(PROTO_ORDER[0] || 'POc')}" placeholder="POc">
-      <label>Form</label><input class="em-input" data-ef="form" placeholder="*qaliŋa-" spellcheck="false">
-      <label>Meaning</label><input class="em-input" data-ef="gloss" placeholder="voice">
-      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" placeholder="https://tlopo…">
+    `<div class="em-etym-grid"><label>Proto-language</label><input class="em-input" data-ef="lang" value="${escHTML(PROTO_ORDER[0] || 'POc')}" placeholder="">
+      <label>Form</label><input class="em-input" data-ef="form" placeholder="" spellcheck="false">
+      <label>Meaning</label><input class="em-input" data-ef="gloss" placeholder="">
+      <label>TLOPO link</label><input class="em-input" data-ef="tlopo" placeholder="">
       <label>Etymograph</label><input class="em-input" data-ef="etymograph" placeholder="https://evosem…"></div>`;
 }
 function showEditorRows() {
