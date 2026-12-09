@@ -82,6 +82,28 @@ body[data-view="kwic"] .cc-ng-only, body[data-view="ngrams"] .cc-kwic-only { dis
   .cc-src { text-align: left; margin-top: 0.15rem; }
   .cc-transl { padding-top: 0.15rem; }
 }
+.mp-opts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; align-items: center; font-size: 0.95rem; color: var(--ink-light); }
+.mp-opts label { display: inline-flex; align-items: center; gap: 0.35rem; }
+.mp-opts select { font: inherit; font-size: 1rem; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; color: var(--ink); }
+.mp-help { font-size: 0.88rem; color: var(--ink-light); margin: 0.6rem 0 0; }
+.mp-contrast { margin: 1.1rem 0 0; }
+.mp-contrast h2 { font-family: 'DejaVu Serif', serif; font-size: 1.25rem; font-weight: 600; margin: 0 0 0.2rem; color: var(--ink); }
+.mp-contrast h2 .cc-count { font-size: 0.85rem; font-weight: 400; color: var(--ink-light); margin-left: 0.5rem; }
+.mp-snd { font-family: var(--font-ipa, 'DejaVu Serif', serif); }
+.mp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 8rem; column-gap: 1rem; align-items: baseline; padding: 0.3rem 0.3rem; border-top: 1px solid var(--border-lt);
+  font-family: 'DejaVu Serif', serif; font-size: 1.08rem; }
+.mp-pair:hover { background: #eff6fc; }
+.mp-w a { color: #2a4766; text-decoration: none; border-bottom: 1px dotted var(--ink-light); }
+.mp-w a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+.mp-w .mp-ipa { font-family: var(--font-ipa, 'DejaVu Serif', serif); margin-right: 0.4rem; }
+.mp-w .cc-gloss { font-style: normal; font-family: 'DejaVu Sans Mono', monospace; font-size: 0.74rem; background: #dae8f5; border-radius: 2px; padding: 0 0.3rem; }
+.mp-w .mp-form { font-size: 0.85rem; color: var(--ink-light); margin-left: 0.3rem; }
+.mp-env { font-size: 0.85rem; color: var(--ink-light); text-align: right; }
+.mp-note { font-size: 0.92rem; color: var(--ink-light); margin: 1.4rem 0 0; }
+@media (max-width: 720px) { .mp-pair { grid-template-columns: 1fr; } .mp-env { text-align: left; } }
+body[data-view="minpairs"] #cc-form, body[data-view="minpairs"] #cc-summary, body[data-view="minpairs"] #cc-tools, body[data-view="minpairs"] #cc-results { display: none; }
+#mp-panel { display: none; }
+body[data-view="minpairs"] #mp-panel { display: block; }
 </style>
 </head>
 <body>
@@ -158,6 +180,25 @@ body[data-view="kwic"] .cc-ng-only, body[data-view="ngrams"] .cc-kwic-only { dis
   <div class="cc-views" role="tablist" aria-label="What to show">
     <button type="button" class="cc-view active" data-view="kwic" role="tab" title="Every occurrence of the string, in its context">Concordance</button>
     <button type="button" class="cc-view" data-view="ngrams" role="tab" title="The runs of words that contain the string, with their frequency">N-grams</button>
+    <button type="button" class="cc-view" data-view="minpairs" role="tab" title="Pairs of words of the texts that differ in one sound">Minimal pairs</button>
+  </div>
+
+  <div id="mp-panel">
+    <form class="cc-form" id="mp-form" autocomplete="off" onsubmit="return false">
+      <div class="mp-opts">
+        <label>Language <select id="mp-lang"></select></label>
+        <label><input type="checkbox" id="mp-stress"> stress counts</label>
+        <label><input type="checkbox" id="mp-tone"> tone counts</label>
+        <label><input type="checkbox" id="mp-indels" checked> a sound more or less (∅)</label>
+        <label><input type="checkbox" id="mp-bound"> bound morphemes and compounds</label>
+        <label><input type="checkbox" id="mp-same"> words that share a gloss</label>
+        <button type="button" class="cc-btn" id="mp-csv" title="Download what is shown as a spreadsheet file (CSV)">CSV</button>
+      </div>
+      <p class="mp-help">Every word of the texts is used, glossed or not. The sounds are those of the language's consonant and vowel charts in the grammar (a prenasalised stop or a long vowel is one sound). With stress and tone off, words that differ only by them are the same word. Words that have a gloss in common are left out (they are usually spelling variants), which cannot be told of words without a gloss.</p>
+    </form>
+    <div class="cc-summary" id="mp-summary" aria-live="polite"></div>
+    <div id="mp-results"></div>
+    <div class="mp-note" id="mp-notes"></div>
   </div>
   <div class="cc-summary" id="cc-summary" aria-live="polite"></div>
   <div class="cc-tools" id="cc-tools">
@@ -231,7 +272,7 @@ function addressState() {
   return p;
 }
 function setView(v) {
-  VIEW = v === 'ngrams' ? 'ngrams' : 'kwic';
+  VIEW = v === 'ngrams' || v === 'minpairs' ? v : 'kwic';
   document.body.dataset.view = VIEW;
   document.querySelectorAll('.cc-view').forEach(b => b.classList.toggle('active', b.dataset.view === VIEW));
   $('cc-unit').disabled = $('cc-scope').value !== 'forms';
@@ -251,6 +292,7 @@ function restore() {                                            // the address s
 
 let runId = 0, runCtl = null;                  // only the latest search may update the page: an older answer can arrive last
 async function run() {
+  if (VIEW === 'minpairs') return mpRun();
   const my = ++runId;
   if (runCtl) runCtl.abort();
   runCtl = new AbortController();
@@ -371,6 +413,57 @@ function csv() {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
+let MP_LAST = null, mpRunId = 0;
+const MP_OPTS = { stress: 'mp-stress', tone: 'mp-tone', indels: 'mp-indels', bound: 'mp-bound', same: 'mp-same' };
+
+function mpParams() {
+  const p = new URLSearchParams();
+  p.set('lang', $('mp-lang').value);
+  for (const [k, id] of Object.entries(MP_OPTS)) p.set(k, $(id).checked ? '1' : '0');
+  return p;
+}
+function mpRestore() {
+  const p = new URLSearchParams(location.search);
+  if (p.has('lang') && DBT.langs.some(l => l.code === p.get('lang'))) $('mp-lang').value = p.get('lang');
+  for (const [k, id] of Object.entries(MP_OPTS)) if (p.has(k)) $(id).checked = p.get(k) === '1';
+}
+const word = w => `<span class="mp-w"><a href="${esc(w.link)}" title="${esc(w.label)}"><span class="mp-ipa">${esc(w.ipa)}</span></a>` +
+  `${w.forms.filter(f => f !== w.ipa).length ? `<span class="mp-form">${esc(w.forms.join(', '))}</span>` : ''} ` +
+  `${w.glosses.slice(0, 3).map(g => `<span class="cc-gloss">${window.dbtGlossHTML ? window.dbtGlossHTML(g) : esc(g)}</span>`).join(' ')}</span>`;
+const snd = s => `<span class="mp-snd">${s === '\u2205' ? '∅' : esc(s)}</span>`;
+
+async function mpRun() {
+  const my = ++mpRunId, lang = $('mp-lang').value;
+  if (!lang) return;
+  { const a = mpParams(); a.set('view', 'minpairs'); history.replaceState(null, '', location.pathname + '?' + a.toString()); }
+  $('mp-summary').textContent = 'Looking for pairs…';
+  let res;
+  try { res = await (await fetch('/api/minimal-pairs?' + mpParams().toString())).json(); } catch (e) { $('mp-summary').innerHTML = '<span class="cc-error">The pairs could not be loaded.</span>'; return; }
+  if (my !== mpRunId) return;
+  if (res.error) { $('mp-summary').innerHTML = `<span class="cc-error">${esc(res.error)}</span>`; return; }
+  MP_LAST = res;
+  const n = res.contrasts.reduce((a, c) => a + c.count, 0);
+  $('mp-summary').innerHTML = res.glossed
+    ? `${nameOf(lang)}: ${res.words.toLocaleString()} different words (${res.glossed.toLocaleString()} forms) · <strong>${n.toLocaleString()}</strong> pair${n === 1 ? '' : 's'} in ${res.total_contrasts.toLocaleString()} contrast${res.total_contrasts === 1 ? '' : 's'}`
+    : `${esc(nameOf(lang))} has no word in the texts yet.`;
+  $('mp-results').innerHTML = res.contrasts.map(c => `<section class="mp-contrast"><h2>${snd(c.a)} ~ ${snd(c.b)}<span class="cc-count">${c.count} pair${c.count === 1 ? '' : 's'}${c.count > c.pairs.length ? ', ' + c.pairs.length + ' shown' : ''}</span></h2>` +
+    c.pairs.map(p => `<div class="mp-pair">${word(p.w1)}${word(p.w2)}<span class="mp-env" title="${esc(p.place)}">${esc(p.env)}</span></div>`).join('') + '</section>').join('') ||
+    (res.glossed ? '<div class="cc-empty">No minimal pair among these words.</div>' : '');
+  const notes = [];
+  if (res.inventory === 0) notes.push('This language has no consonant or vowel chart in the grammar yet, so sounds are read letter by letter: a prenasalised stop or a long vowel would count as two sounds.');
+  if (res.outside.length) notes.push('Sounds of the words that are not in the language’s charts: ' + res.outside.map(snd).join(' ') + '. Check the chart, or the orthography table in the dictionary settings.');
+  if (res.unpaired.length) notes.push('Sounds of the charts found in the words but in no pair: ' + res.unpaired.map(snd).join(' ') + '.');
+  $('mp-notes').innerHTML = notes.map(x => `<p>${x}</p>`).join('');
+}
+function mpCsv() {
+  if (!MP_LAST || !MP_LAST.contrasts.length) return;
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['sound 1', 'sound 2', 'word 1 (IPA)', 'gloss 1', 'word 2 (IPA)', 'gloss 2', 'position', 'environment']];
+  MP_LAST.contrasts.forEach(c => c.pairs.forEach(p => rows.push([c.a, c.b, p.w1.ipa, p.w1.glosses.join('; '), p.w2.ipa, p.w2.glosses.join('; '), p.place, p.env])));
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'minimal-pairs-' + MP_LAST.language + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
 $('cc-form').addEventListener('submit', e => { e.preventDefault(); run(); });
 document.querySelectorAll('.cc-view').forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); run(); }));
 ['cc-sort', 'cc-ngsort'].forEach(id => $(id).addEventListener('change', () => { history.replaceState(null, '', location.pathname + '?' + addressState().toString()); render(); }));
@@ -381,10 +474,15 @@ $('cc-csv').addEventListener('click', csv);
 }));
 document.addEventListener('change', e => { if (e.target.classList.contains('cc-src-box') && $('cc-q').value.trim()) run(); });
 
+$('mp-lang').innerHTML = DBT.langs.map(l => `<option value="${esc(l.code)}">${esc(l.name)}</option>`).join('');
+if (DBT.langs.length < 2) $('mp-lang').closest('label').style.display = 'none';
+restore();
+['mp-lang', ...Object.values(MP_OPTS)].forEach(id => $(id).addEventListener('change', run));
+$('mp-csv').addEventListener('click', mpCsv);
 bindLoginModal();
 checkAuth();
 setView('kwic');
-loadInfo().then(() => { if (restore()) run(); });
+loadInfo().then(() => { const searched = restore(); mpRestore(); if (searched || VIEW === 'minpairs') run(); });
 </script>
 </body>
 </html>
