@@ -579,9 +579,23 @@ function relationsHTML(entry, sn) {
   return parts.length ? `<div class="entry-rel">${parts.join(' · ')}</div>` : '';
 }
 window.dbtSettingsSaved = async () => { await loadDisplay(); await reloadDictionary(); };       // the shared Settings dialog (settings.js) saved: redraw
+let POS_LIST = [];                                       // the parts of speech the author chose (Settings): {abbr, name, kind}
+const posInfo = v => POS_LIST.find(p => p.abbr === v);
+const posTitle = v => { const p = posInfo(v); return p ? ` title="${escHTML(p.name + (p.name ? ', ' : '') + (p.kind === 'grammeme' ? 'grammatical word' : 'lexical word'))}"` : ''; };
+function fillPosSelect(current) {
+  const sel = document.getElementById('ef-pos'), free = document.getElementById('ef-pos-free');
+  const useList = POS_LIST.length > 0;
+  sel.style.display = useList ? '' : 'none'; free.style.display = useList ? 'none' : '';
+  free.value = current || '';
+  const known = !current || POS_LIST.some(p => p.abbr === current);
+  sel.innerHTML = '<option value="">(none)</option>' + POS_LIST.map(p => `<option value="${escHTML(p.abbr)}">${escHTML(p.abbr)}${p.name ? ' — ' + escHTML(p.name) : ''} (${p.kind})</option>`).join('')
+    + (known ? '' : `<option value="${escHTML(current)}">${escHTML(current)} (not in the list)</option>`);
+  sel.value = current || '';
+}
+const posValue = () => { const sel = document.getElementById('ef-pos'); return (sel.style.display === 'none' ? document.getElementById('ef-pos-free') : sel).value.trim(); };
 let PROTO_ORDER = [], _protoFirst = null;             // the proto-languages in order of descent (Settings); else the order they first appear in
 async function loadDisplay() {
-  try { const r = await fetch('/api/dictionary/display'); if (r.ok) { const d = await r.json(); SHOW_RELATIONS = d.relations !== false; PROTO_ORDER = d.protoOrder || []; } } catch (e) { /* the default: shown */ }
+  try { const r = await fetch('/api/dictionary/display'); if (r.ok) { const d = await r.json(); SHOW_RELATIONS = d.relations !== false; PROTO_ORDER = d.protoOrder || []; POS_LIST = d.posList || []; } } catch (e) { /* the default: shown */ }
 }
 function protoRank(lang) {
   const i = PROTO_ORDER.indexOf(lang);
@@ -1072,7 +1086,7 @@ function entryHTML(entry) {
   return `<div class="entry" id="${entry.id}">
     <div class="entry-header">
       <span class="entry-headword" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))}>${headwordHTML(entry)}</span>${ipaHTML(entry)}${etymInline}
-      <span class="entry-pos">${entry.pos}</span>
+      <span class="entry-pos"${posTitle(entry.pos)}>${entry.pos}</span>
       <span class="entry-domain">${entry.domain}</span>
     </div>
     <div class="entry-actions${isLoggedIn ? ' visible' : ''}" id="ea-${entry.id}">
@@ -1131,7 +1145,7 @@ function senseItemHTML(entry, sn) {
   return `<div class="sg-item" data-entry="${entry.id}">
     <div class="sg-head">
       <a class="sg-hw" href="#${entry.id}" data-entry="${entry.id}" style="color:${color};"${ipaAttrOf(entry, headwordLang(entry))} title="Open the entry">${headwordHTML(entry)}</a>${ipaHTML(entry)}${eb.inline}
-      <span class="entry-pos">${entry.pos}</span>
+      <span class="entry-pos"${posTitle(entry.pos)}>${entry.pos}</span>
       <span class="entry-domain">${entry.domain}</span>
     </div>
     <div class="entry-actions${isLoggedIn ? ' visible' : ''}">
@@ -1856,11 +1870,12 @@ function _openEntryModal(title, entry) {
   document.getElementById('em-msg').textContent = '';
 
   // Clear all inputs first
-  [...DBT.codes, ...DBT.codes.map(c => 'var-' + c), 'pos','domain','hom'].forEach(id => {
+  [...DBT.codes, ...DBT.codes.map(c => 'var-' + c), 'domain','hom'].forEach(id => {
     const el = document.getElementById('ef-'+id);
     if (el) el.value = '';
   });
   LANGS.forEach(l => setIpaBox(LANG_CODE[l], '', true));
+  fillPosSelect(entry ? (entry.pos || '') : '');
 
   if (entry) {
     LANGS.forEach(lang => {
@@ -1874,7 +1889,6 @@ function _openEntryModal(title, entry) {
       setIpaBox(LANG_CODE[lang], v?.text || '', v ? v.auto : true);
       if (!v && entry.langs[lang] && entry.langs[lang] !== '\u2014') suggestIpa(LANG_CODE[lang]);        // a form without IPA gets a suggestion
     });
-    document.getElementById('ef-pos').value    = entry.pos    || '';
     document.getElementById('ef-domain').value = entry.domain || '';
     document.getElementById('ef-hom').value    = entry.homonym || '';
     _senses = entry.senses.map(s => ({ ref: s.ref, definition: s.definition || '',
@@ -1925,7 +1939,7 @@ function _collectEntryData() {
   LANGS.forEach(lang => { const c = LANG_CODE[lang]; variants[c] = document.getElementById('ef-var-' + c)?.value.trim() || ''; });
   return {
     forms, ipa, variants,
-    pos:     document.getElementById('ef-pos')?.value.trim()    || '',
+    pos:     posValue(),
     domain:  document.getElementById('ef-domain')?.value.trim() || '',
     homonym: document.getElementById('ef-hom')?.value.trim()    || '',
     senses:  _senses.map(s => ({ ref: s.ref, definition: s.definition.trim(),
@@ -2296,7 +2310,8 @@ init();
 
     <div id="em-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 1rem;margin-bottom:0.9rem;">
       <label class="em-label">Part of speech</label>
-      <input id="ef-pos" class="em-input" placeholder="n., v.tr., part.…">
+      <select id="ef-pos" class="em-input"></select>
+      <input id="ef-pos-free" class="em-input" placeholder="n., v.tr., part.…" style="display:none;">
       <label class="em-label">Semantic domain</label>
       <input id="ef-domain" class="em-input" placeholder="Language, Nature…">
       <label class="em-label" title="Entries with the same form are told apart by a number">Homonym no.</label>
