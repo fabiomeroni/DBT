@@ -29,6 +29,17 @@ const DIALOG_HTML = () => `<div class="dbt-modal-backdrop" id="settings-modal">
       <input id="st-proto-new" class="em-input" style="width:7rem;" placeholder="e.g. PEOc" spellcheck="false">
       <button type="button" class="fn-col-add" id="st-proto-add">＋ Add</button>
     </div>
+    <h4 class="st-h" style="margin-top:1.1rem;">Parts of speech</h4>
+    <p class="modal-desc">The labels offered in the dictionary's <i>Part of speech</i> field. For each one, say whether it is a class of <b>lexemes</b> (lexical words) or of <b>grammemes</b> (grammatical words).</p>
+    <div id="st-pos" class="st-pos"></div>
+    <div class="st-actions" style="margin-top:0.2rem;">
+      <input id="st-pos-abbr" class="em-input" style="width:6rem;" placeholder="e.g. N" maxlength="16" spellcheck="false">
+      <input id="st-pos-name" class="em-input" style="width:13rem;" placeholder="noun" maxlength="80" spellcheck="false">
+      <select id="st-pos-kind" class="em-input" style="width:7.5rem;"><option value="lexeme">lexeme</option><option value="grammeme">grammeme</option></select>
+      <button type="button" class="fn-col-add" id="st-pos-add">＋ Add</button>
+      <button type="button" class="fn-col-add" id="st-pos-reset" title="Back to the starting list">↺ Starting list</button>
+    </div>
+    <div id="st-pos-unlisted" class="modal-desc"></div>
     <h4 class="st-h" style="margin-top:1.1rem;">Glossing abbreviations (texts)</h4>
     <p class="modal-desc">The abbreviations of the Leipzig Glossing Rules offered while glossing the texts. Untick the ones your languages do not need; add your own below (e.g. REDUP, reduplication).</p>
     <div class="st-actions" style="margin:0 0 0.3rem;">
@@ -192,6 +203,19 @@ function renderProtos() {
     <button type="button" data-pm="down" data-i="${i}" ${i < _stProtos.length - 1 ? '' : 'disabled'} title="Later">↓</button>
     <button type="button" data-pm="del" data-i="${i}" title="Remove">✕</button></div>`).join('') || '<div class="modal-desc">No proto-language yet.</div>';
 }
+let _stPos = [], _stPosDefault = [], _stPosUnlisted = [];
+function renderPos() {
+  document.getElementById('st-pos').innerHTML = _stPos.map((p, i) => `<div class="st-posrow">
+    <input class="em-input" data-pf="abbr" data-i="${i}" value="${esc0(p.abbr)}" style="width:6rem;" maxlength="16" spellcheck="false">
+    <input class="em-input" data-pf="name" data-i="${i}" value="${esc0(p.name)}" style="width:13rem;" maxlength="80" spellcheck="false">
+    <select class="em-input" data-pf="kind" data-i="${i}" style="width:7.5rem;"><option value="lexeme"${p.kind === 'lexeme' ? ' selected' : ''}>lexeme</option><option value="grammeme"${p.kind === 'grammeme' ? ' selected' : ''}>grammeme</option></select>
+    <button type="button" data-pp="up" data-i="${i}" ${i ? '' : 'disabled'} title="Earlier">↑</button>
+    <button type="button" data-pp="down" data-i="${i}" ${i < _stPos.length - 1 ? '' : 'disabled'} title="Later">↓</button>
+    <button type="button" data-pp="del" data-i="${i}" title="Remove">✕</button></div>`).join('') || '<div class="modal-desc">No part of speech yet: the field will be free text.</div>';
+  const listed = new Set(_stPos.map(p => p.abbr)), un = _stPosUnlisted.filter(u => !listed.has(u.value));
+  document.getElementById('st-pos-unlisted').innerHTML = un.length
+    ? 'Written in the dictionary but not in this list: ' + un.map(u => `<b>${esc0(u.value)}</b> (${u.count})`).join(', ') + '. They stay as they are until you change them in the entries.' : '';
+}
 let _stGlOff = new Set(), _stGlCustom = [];
 function renderGloss() {
   const q = (document.getElementById('st-gl-filter').value || '').trim().toLowerCase(), all = window.DBT_LEIPZIG_ALL || [];
@@ -242,6 +266,7 @@ async function openSettings() {
     document.getElementById('st-rel').checked = !d.display || d.display.relations !== false;
     _stColors = {...d.colors}; _stColorsLoaded = {...d.colors}; _stDefaultColors = d.default_colors; _stColorNames = d.color_names;
     _stProtos = (d.protos || []).slice(); renderProtos();
+    _stPos = ((d.display && d.display.posList) || []).map(p => ({ ...p })); _stPosDefault = d.posDefault || []; _stPosUnlisted = d.posUnlisted || []; renderPos();
     await loadLeipzigScript();
     _stGlOff = new Set((d.display && d.display.glossOff) || []); _stGlCustom = ((d.display && d.display.glossCustom) || []).map(c => ({ ...c }));
     document.getElementById('st-gl-filter').value = ''; renderGloss();
@@ -255,7 +280,7 @@ async function saveSettings() {
   msg.textContent = 'Saving…'; msg.className = 'dbt-modal-msg'; btn.disabled = true;
   try {
     const r = await fetch('/api/dictionary/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ correspondences: stCollect(), colors: _stColors, display: { relations: document.getElementById('st-rel').checked, protoOrder: _stProtos, glossOff: [..._stGlOff], glossCustom: _stGlCustom }, rederive: document.getElementById('st-rederive').checked }) });
+      body: JSON.stringify({ correspondences: stCollect(), colors: _stColors, display: { relations: document.getElementById('st-rel').checked, protoOrder: _stProtos, glossOff: [..._stGlOff], glossCustom: _stGlCustom, posList: _stPos.filter(p => p.abbr.trim()) }, rederive: document.getElementById('st-rederive').checked }) });
     const d = await r.json();
     if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
     const display = { relations: document.getElementById('st-rel').checked };
@@ -306,6 +331,22 @@ function bindSettings() {
   const addProto = () => { const inp = document.getElementById('st-proto-new'), v = inp.value.trim();
     if (v && !_stProtos.includes(v)) { _stProtos.push(v); renderProtos(); } inp.value = ''; };
   document.getElementById('st-proto-add').addEventListener('click', addProto);
+  const posBox = document.getElementById('st-pos');
+  posBox.addEventListener('input', e => { const f = e.target.dataset.pf; if (f) _stPos[+e.target.dataset.i][f] = e.target.value; });
+  posBox.addEventListener('change', e => { const f = e.target.dataset.pf; if (f) _stPos[+e.target.dataset.i][f] = e.target.value; });
+  posBox.addEventListener('click', e => {
+    const b = e.target.closest('button[data-pp]'); if (!b) return;
+    const i = +b.dataset.i, k = b.dataset.pp;
+    if (k === 'del') _stPos.splice(i, 1);
+    else { const j = k === 'up' ? i - 1 : i + 1; if (j >= 0 && j < _stPos.length) [_stPos[i], _stPos[j]] = [_stPos[j], _stPos[i]]; }
+    renderPos();
+  });
+  const addPos = () => { const a = document.getElementById('st-pos-abbr'), n = document.getElementById('st-pos-name'), k = document.getElementById('st-pos-kind');
+    const v = a.value.trim(); if (!v || _stPos.some(p => p.abbr === v)) { a.focus(); return; }
+    _stPos.push({ abbr: v, name: n.value.trim(), kind: k.value }); a.value = ''; n.value = ''; renderPos(); a.focus(); };
+  document.getElementById('st-pos-add').addEventListener('click', addPos);
+  ['st-pos-abbr', 'st-pos-name'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPos(); } }));
+  document.getElementById('st-pos-reset').addEventListener('click', () => { if (confirm('Replace the list by the starting one? Nothing is saved until you press "Save settings".')) { _stPos = _stPosDefault.map(p => ({ ...p })); renderPos(); } });
   document.getElementById('st-proto-new').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addProto(); } });
   document.getElementById('st-add-row').addEventListener('click', () => {
     _stRows.push({ orth: '', ipa: '', type: 'consonant', default: false }); renderSettingsRows();
