@@ -77,7 +77,6 @@
 
 /* ── Main content ── */
 .grammar-main { padding: 2.5rem 3rem 6rem; max-width: none; min-width: 0; }        /* the page uses the whole window: tables are not squeezed */
-.grammar-main :is(p, ul, ol, blockquote, dl) { max-width: 62rem; }  /* but a line of prose stays readable */
 @media (max-width: 820px) { .grammar-main { padding: 1.4rem 1rem 4rem; } }
 
 /* ── Section wrapper ── */
@@ -168,7 +167,7 @@
 .grammar-section p  { font-family: 'DejaVu Serif', serif; font-size: 1.08rem; line-height: 1.78; color: var(--ink-mid); margin-bottom: 0.9rem; }
 .grammar-section strong { font-weight: 600; color: var(--ink); }
 .grammar-section em     { font-style: italic; }
-.grammar-section table  { border-collapse: collapse; margin: 1rem 0; font-family: 'DejaVu Serif', serif; font-size: 0.98rem; }
+.grammar-section table  { border-collapse: collapse; margin: 1rem auto; font-family: 'DejaVu Serif', serif; font-size: 0.98rem; }
 .grammar-section table th { font-variant: small-caps; letter-spacing: 0.05em; background: #dfecf8; border: 1px solid var(--border); padding: 4px 14px 5px; text-align: left; }
 .grammar-section table td { border: 1px solid var(--border-lt); padding: 4px 14px 5px; }
 
