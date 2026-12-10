@@ -23,10 +23,10 @@ const DIALOG_HTML = () => `<div class="dbt-modal-backdrop" id="settings-modal">
     <h4 class="st-h" style="margin-top:1.1rem;">Dictionary</h4>
     <label class="st-check"><input type="checkbox" id="st-rel"> Show the semantic relations (synonyms, antonyms) under the senses</label>
     <h4 class="st-h" style="margin-top:1.1rem;">Etymology</h4>
-    <p class="modal-desc">The proto-languages in the order of descent, oldest first (e.g. POc, then PTB). An entry's etymons are shown in this order, as a chain <i>POc *x &gt; PTB *y</i>, and so are the etymologies in the tables of words.</p>
+    <p class="modal-desc">The proto-languages in the order of descent, oldest first. An entry's etymons are shown in this order, as a chain from the oldest to the newest, and so are the etymologies in the tables of words.</p>
     <div id="st-protos" class="st-protos"></div>
     <div class="st-actions" style="margin-top:0.2rem;">
-      <input id="st-proto-new" class="em-input" style="width:7rem;" placeholder="e.g. PEOc" spellcheck="false">
+      <input id="st-proto-new" class="em-input" style="width:7rem;" spellcheck="false">
       <button type="button" class="fn-col-add" id="st-proto-add">＋ Add</button>
     </div>
     <h4 class="st-h" style="margin-top:1.1rem;">Parts of speech</h4>
