@@ -424,8 +424,6 @@ footer a { color: #6d8cab; }
 
 /* ── A project with a single language: nothing to choose between, so the language selectors disappear ── */
 html.one-language .sidebar-head,          /* dictionary: headword-language buttons */
-html.one-language .sidebar-lang-head,     /* grammar: language toggles */
-html.one-language .lang-pills-wrap,
 html.one-language .filter-row-lang { display: none; }   /* texts: language filter */
 
 
@@ -467,9 +465,9 @@ figure.grammar-figure figcaption.caption { max-width: 46rem; }
 .phonotable .ph-off { display: none; }
 .phonotable .ph-seg { cursor: help; border-bottom: 1px dotted transparent; }
 .phonotable .ph-seg:hover, .phonotable .ph-seg:focus { border-bottom-color: var(--ink-light); outline: none; background: #e2eefa; border-radius: 2px; }
-/* the tag after a sound: the abbreviation of the language, in its colour; the cell takes the colours of its languages as a light background */
-.ph-tag, .lg-tag { display: inline-block; font-family: 'DejaVu Serif', serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; line-height: 1;
-  color: #fff; background: var(--tag, #808080); border-radius: 3px; padding: 2px 4px 2px; margin-left: 0.18em; vertical-align: 0.5em; font-variant: normal; }
+/* the tag after a sound: the abbreviation of the language, in its colour, with no background; the cell takes the colours of its languages as a light background */
+.ph-tag, .lg-tag { display: inline-block; font-family: 'DejaVu Serif', serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em; line-height: 1;
+  color: var(--tag, #808080); margin-left: 0.2em; vertical-align: 0.4em; font-variant: normal; }
 .ph-tag[hidden] { display: none; }
 .lg-tag { vertical-align: 0.1em; margin-left: 0.1em; }
 .grammar-section table.phono td.ph-cell { background-image: var(--cell-bg, none); }
