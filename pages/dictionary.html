@@ -697,7 +697,7 @@ async function parseLexicaXML(url) {
     // (textContent unescapes &amp; → & inside URLs automatically)
     const etyms = [...el.querySelectorAll(':scope > Étymologie > Étymon')].map((x, ref) => ({
       ref,
-      lang:       x.querySelector('Langue')?.textContent.trim() || 'POc',
+      lang:       x.querySelector('Langue')?.textContent.trim() || '',
       form:       x.querySelector('Forme')?.textContent.trim() ?? '',
       gloss:      x.querySelector('Glose[langue="eng"]')?.textContent.trim() ?? '',
       tlopo:      x.querySelector('LienTLOPO')?.textContent.trim() ?? '',
@@ -751,7 +751,7 @@ function etymNodeHTML(et, withGloss) {
   </span>`;
 }
 
-// One stage of an etymology written after the headword: "< PTB *nau" (the form links to its source when the author gave a link)
+// One stage of an etymology written after the headword: "< PL1 *x" (the form links to its source when the author gave a link)
 function etymInlineHTML(et, withGloss) {
   const lang = escHTML(et.lang), tl = safeUrl(et.tlopo), eg = safeUrl(et.etymograph);
   const form = `<span class="etym-form">${escHTML(et.form)}${withGloss && et.gloss ? ` <span class="etym-gl">'${escHTML(et.gloss)}'</span>` : ''}</span>`;
@@ -1033,7 +1033,7 @@ function senseHTML(entry, sn, multi, vis, number, cognate) {
 // (they depend on the sense). Used by the list of entries and by the list of senses, so that both say the same.
 function etymBlock(entry) {
   const cognate = new Set(), groups = [];
-  etymsFor(entry).forEach(et => {                      // the etymons that apply to the same languages are the stages of one chain (POc > PTB)
+  etymsFor(entry).forEach(et => {                      // the etymons that apply to the same languages are the stages of one chain (an older proto-language, then a later one)
     const all = !et.langs || et.langs.length === LANGS.length, key = all ? '*' : [...et.langs].sort().join(',');
     let g = groups.find(x => x.key === key);
     if (!g) groups.push(g = { key, langs: all ? null : et.langs, ets: [] });
@@ -1041,7 +1041,7 @@ function etymBlock(entry) {
   });
   const inline = [];
   const html = groups.map(g => {
-    // nearest stage first, as in "na < PTB *nau < POc *[i]au": the chain is kept oldest-first in the Settings, so it is read backwards
+    // nearest stage first: the chain is kept oldest-first in the Settings, so it is read backwards
     const chain = sortChain(g.ets.filter(e => e.form)).reverse();
     if (chain.length) inline.push(chain.map((et, i) => etymInlineHTML(et, i === chain.length - 1 || (chain[i + 1].gloss || '') !== (et.gloss || ''))).join(' '));
     const cogs = LANGS.filter(l => l !== activeLang && (!g.langs || g.langs.includes(l)) && hasForm(entry, l));
@@ -2331,7 +2331,7 @@ init();
                       cursor:pointer;letter-spacing:0.05em;">Etymology of the headword and its cognates (optional)</summary>
       <div id="em-etym-list" style="margin-top:0.5rem;"></div>
       <button type="button" class="fn-col-add" id="em-etym-add" style="margin-top:0.3rem;">＋ Add an etymon (another stage of the chain)</button>
-      <div class="em-hint visible" style="margin-top:0.4rem;">The etymons of the headword's cognates are read in the order of descent set in the Settings (POc &gt; PTB …). Each may have its own source link and Etymograph link. Leave the form empty if the proto-form is unknown: the cognates are still listed.</div>
+      <div class="em-hint visible" style="margin-top:0.4rem;">The etymons of the headword's cognates are read in the order of descent set in the Settings. Each may have its own source link and Etymograph link. Leave the form empty if the proto-form is unknown: the cognates are still listed.</div>
     </details>
     <div class="em-others" id="em-others"></div>
 
