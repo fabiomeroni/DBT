@@ -95,6 +95,7 @@ window.dbtLeipzigApply = function (display) {
   const off = new Set((display && display.glossOff) || []);
   const own = ((display && display.glossCustom) || []).filter(c => c && c.abbr).map(c => [c.abbr, c.name || '']);
   window.DBT_LEIPZIG_CUSTOM = own;
+  if (display && display.glossLegend) Object.assign(window.DBT_ABBR_LEGEND, display.glossLegend);       // the abbreviations of the project's own
   const ownSet = new Set(own.map(c => c[0]));
   window.DBT_LEIPZIG = window.DBT_LEIPZIG_ALL.filter(([a]) => !off.has(a) && !ownSet.has(a)).concat(own);
 };
@@ -127,7 +128,7 @@ window.dbtLeipzigSuggest = function (value, caret, max) {
   out.items = out.items.slice(0, max);
   return out;
 };
-// The abbreviations with the wording this project gives them (and more besides the standard ones: DBT-specific).
+// The abbreviations with the wording this project gives them (a project adds its own in project/abbreviations.json).
 window.DBT_ABBR_LEGEND = {
   // Person
   '1SG':  {full:'1st person singular',      desc:'The speaker alone.'},
@@ -187,11 +188,6 @@ window.DBT_ABBR_LEGEND = {
   'PROX': {full:'Proximal',                 desc:'Refers to something near the speaker.'},
   'DIST': {full:'Distal',                   desc:'Refers to something far from the speaker.'},
   'PRO':  {full:'Pronoun',                  desc:'Personal pronoun.'},
-  // DBT / Oceanic specific
-  'NONDUM\u2081': {full:'Pre-verbal negator (NONDUM)', desc:'First element of the discontinuous negation construction. Occupies pre-verbal position.'},
-  'NONDUM\u2082': {full:'Post-verbal negator (NONDUM)',desc:'Second element of the discontinuous negation construction. Follows the verbal complex.'},
-  'NONDUM':{full:'Negator (nondum-type)',    desc:'Element of the discontinuous negation construction. Semantically related to Latin nondum "not yet".'},
-  'POSS:1INCL.PL': {full:'1st person inclusive plural possessive', desc:'Possessive clitic or suffix marking the 1st person inclusive plural possessor.'},
 };
 window.dbtLeipzigInfo = function (abbr) {
   if (window.DBT_ABBR_LEGEND && window.DBT_ABBR_LEGEND[abbr] && !(window.DBT_LEIPZIG_CUSTOM || []).some(([a]) => a === abbr)) return window.DBT_ABBR_LEGEND[abbr];
@@ -202,7 +198,7 @@ window.dbtLeipzigInfo = function (abbr) {
 };
 
 // A gloss as HTML, with the conventions of the Leipzig Glossing Rules in small caps: every segment (between . - = ~ : ; , ( ) < > / or a space) written
-// in capitals (3SG, PFV, NONDUM) is a grammatical label and is set in small caps; a word of the language's own meaning (know, go.down) is left as it is.
+// in capitals (3SG, PFV, NEG) is a grammatical label and is set in small caps; a word of the language's own meaning (know, go.down) is left as it is.
 window.dbtGlossHTML = function (text) {
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   return String(text == null ? '' : text).split(/([.\-=~:;,()<>\/\s]+)/).map(seg =>
@@ -218,7 +214,7 @@ window.dbtAbbrExplain = function (gloss, extra) {
   for (const seg of String(gloss || '').split(/[.\-=~:;,()<>\/\s]+/)) {
     if (!/^[A-Z0-9\u2080-\u2089]+$/.test(seg) || !/[A-Z0-9]/.test(seg) || seen.has(seg)) continue;
     seen.add(seg);
-    const base = seg.replace(/[\u2080-\u2089]+$/, '');                 // NONDUM₁, NONDUM₂: the label is NONDUM
+    const base = seg.replace(/[\u2080-\u2089]+$/, '');                 // NEG₁, NEG₂: the label is NEG
     let info = (extra && (extra(seg) || extra(base))) || window.dbtLeipzigInfo(seg) || window.dbtLeipzigInfo(base);
     if (!info) {
       const m = /^([123])([A-Z]+)$/.exec(seg), rest = m && window.dbtLeipzigInfo(m[2]);
