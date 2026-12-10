@@ -79,7 +79,7 @@ const PhonoEditor = (() => {
         <p class="pt-help">Optional. The part of speech of the dictionary entries that the words are links to, as the dictionary writes it (<code>pro.</code> for pronouns): it tells <code>na</code>, the pronoun, from <code>na</code>, the article. The new entries proposed for the words that are not in the dictionary get it too.</p>
         <div class="pt-field"><input type="text" id="pt-pos-${id}" value="${esc(spec.pos || '')}" maxlength="30" aria-label="Part of speech of the entries" autocomplete="off" spellcheck="false" style="max-width:12rem;"></div>
         <h4>Etymologies</h4>
-        <label class="pt-check"><input type="checkbox" id="pt-etym-${id}"${spec.etymology ? ' checked' : ''}> Show, first in each cell, the etymology (POc, PTB…) that the dictionary gives for the entries the words are links to. The reader can hide it with a tick under the table; nothing is shown for words that have no entry or no etymology.</label>` : ''}
+        <label class="pt-check"><input type="checkbox" id="pt-etym-${id}"${spec.etymology ? ' checked' : ''}> Show, first in each cell, the etymology (the proto-forms) that the dictionary gives for the entries the words are links to. The reader can hide it with a tick under the table; nothing is shown for words that have no entry or no etymology.</label>` : ''}
         <h4>Columns and rows</h4>
         <p class="pt-help">${lex ? 'Add the rows and the columns you need, with any names (for the personal pronouns: the rows 1 inclusive, 1 exclusive, 2, 3 and the columns singular, dual, trial, plural); rename, move (↑ ↓) or remove (✕) them as needed.' : 'Start from the suggested order and change what you need: rename, move (↑ ↓), remove (✕), or add rows and columns of your own, with any names.'}</p>
         <div class="pt-axes"><div class="pt-axis" data-axis="columns"></div><div class="pt-axis" data-axis="rows"></div></div>
@@ -89,7 +89,7 @@ const PhonoEditor = (() => {
         ${several ? `<div class="pt-langs" id="pt-langs-${id}">${langs.map(l => `<button type="button" class="pt-lang${l.code === st.lang ? ' active' : ''}" data-lang="${esc(l.code)}"><i style="background:${esc(l.color)}"></i>${esc(l.name)}</button>`).join('')}</div>` : ''}
         <div class="pt-grid-wrap"><table class="pt-grid" id="pt-grid-${id}"></table></div>
         ${lex ? '' : `<h4>Sounds</h4>
-        <p class="pt-help">For each sound of the chart: its <b>description</b> as the reader will see it when hovering over it, place and manner of articulation (for example <code>prenasalised voiced bilabial plosive</code>); the <b>audio</b>, the name of a file in the audio folder of the project (<code>p.mp3</code>) or an address; and the <b>PHOIBLE</b> link. Any of them may stay empty.</p>
+        <p class="pt-help">For each sound of the chart: its <b>description</b> as the reader will see it when hovering over it, place and manner of articulation (for example <code>voiced bilabial plosive</code>); the <b>audio</b>, the name of a file in the audio folder of the project (<code>p.mp3</code>) or an address; and the <b>PHOIBLE</b> link. Any of them may stay empty.</p>
         <div class="pt-segs-wrap"><table class="pt-segtable" id="pt-segs-${id}"></table></div>
         <div class="pt-segmsg" id="pt-segmsg-${id}"></div>`}
         <h4>Preview</h4><div class="pt-preview" id="pt-preview-${id}"></div>
@@ -143,10 +143,10 @@ const PhonoEditor = (() => {
         <p class="pt-help">Optional. A short name that lets the text refer to this table: <code>{{ref: name}}</code>.</p>
         <div class="pt-field"><input type="text" id="pt-label-${id}" value="${esc(spec.label || '')}" maxlength="40" aria-label="Label of the table" autocomplete="off" spellcheck="false"></div>
         <h4>Proto-language</h4>
-        <p class="pt-help">The language the sounds on the left belong to (PTB, POc…). The dictionary entries that have an etymon in this language are used as examples of each rule. You can make several tables, one for each proto-language.</p>
+        <p class="pt-help">The language the sounds on the left belong to. The dictionary entries that have an etymon in this language are used as examples of each rule. You can make several tables, one for each proto-language.</p>
         <div class="pt-field"><input type="text" id="pc-proto-${id}" value="${esc(spec.proto || '')}" maxlength="30" aria-label="Name of the proto-language" autocomplete="off" spellcheck="false" style="max-width:12rem"></div>
         <h4>Intermediate stages</h4>
-        <p class="pt-help">Optional: proto-languages between this one and the languages of the project (for example PTB between POc and the languages of the project), separated by commas. Each gets its own column.</p>
+        <p class="pt-help">Optional: proto-languages between this one and the languages of the project, separated by commas. Each gets its own column.</p>
         <div class="pt-field"><input type="text" id="pc-stages-${id}" value="${esc(spec.stages.join(', '))}" maxlength="120" aria-label="Intermediate stages" autocomplete="off" spellcheck="false" style="max-width:20rem"></div>
         <h4>Classes of sounds</h4>
         <p class="pt-help">For the contexts: <code>C</code> (consonant) and <code>V</code> (vowel) are always understood; add your own, for example <code>N</code> = <code>m n ŋ</code>. Then <code>N_</code> means “after a nasal”.</p>
