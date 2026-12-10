@@ -787,3 +787,4 @@ a.gloss-link:hover { color: var(--gold); border-bottom-style: solid; }
 .grammar-section table.corr-table tbody th.corr-proto { vertical-align: middle; text-align: left; background: #dfecf8; }
 .grammar-section table.corr-table tr.corr-first > th, .grammar-section table.corr-table tr.corr-first > td { border-top: 2px solid #9db9d3; }
 .grammar-section table.corr-table td.corr-stage { vertical-align: middle; background: #eef3f8; font-weight: 600; }
+.grammar-section :is(.ex-table, .cite-ilg-table, .cite-fn-table) { margin-left: 0; margin-right: 0; }     /* examples stay at the left */
