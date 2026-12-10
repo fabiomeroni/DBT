@@ -1,7 +1,29 @@
 """
-Tables for the grammar
-"""
+Phonological charts for the grammar: one chart of consonants and one of vowels, whose rows and columns the author decides, and
+an inventory for each language of the project, merged in a single chart.
 
+In a grammar section a chart is a fenced block that the editor writes (the author never has to type it):
+
+    ```phonotable
+    {"kind": "consonants", "caption": "The consonant phonemes",
+     "columns": ["Bilabial", "Alveolar", "Velar"], "rows": ["Plosive", "Nasal"],
+     "inventory": {"drg": {"Plosive": {"Bilabial": "p b", "Alveolar": "t d"}, "Nasal": {"Bilabial": "m"}}}}
+    ```
+
+Each sound is followed by a small coloured tag with the abbreviation of the language(s) that have it (NUM, DRG ...), and the background of
+each cell takes the colour(s) of the languages involved. A sound found in every language shown has no tag. Over a sound the reader sees
+a box with its description (place and manner of articulation, as the author typed it), a button that plays it and a link to PHOIBLE: they
+are in the optional "segments" of the definition ({"p": {"description": "...", "audio": "p.mp3", "phoible": "https://phoible.org/..."}}).
+A chart of vowels with long vowels (iː) is two tables, short and long, under one caption and one legend.
+In LaTeX the chart is split into one plain table for each language.
+
+A third kind, "lexical", is a comparative table of words (the independent personal pronouns, the numerals ...): the same rows and columns, and in each
+cell the word of each language. A word found in every language of the table is shown in black, one found in only some is followed by the tags of
+those languages, exactly as for the sounds (but no cell is tinted). A tilde separates a word from its variant (`ni ~ nē`); each part is a link to
+its entry of the dictionary, as {{entry: ID}} is (`na@ID` links to that entry when the word alone is not enough).
+
+Nothing here knows a language or the web framework: the languages (code, name, colour) are given.
+"""
 import html as _html
 import json
 import re
@@ -354,15 +376,11 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, resolver=N
     if several and lexical:
         boxes = ' '.join(f'<label class="lg"><input type="checkbox" checked data-lang="{e(c)}" data-color="{_hex(by_code[c].get("color"))}">'
                          f'<span class="lg-name">{e(by_code[c]["name"])}</span> <span class="lg-tag" style="--tag:{_hex(by_code[c].get("color"))}">{e(str(by_code[c].get("abbr") or c).upper())}</span></label>' for c in present)
-        legend = (f'<div class="phono-legend"><span class="pl-title">Languages shown:</span> {boxes}'
-                  '<div class="pl-note">The tag after a word says which language has it; a word without a tag is the same in all the languages shown. A tilde separates a word from its variant. '
-                  'Untick a language to leave its words out. Click a word to go to its entry of the dictionary.</div></div>')
+        legend = (f'<div class="phono-legend"><span class="pl-title">Languages shown:</span> {boxes}</div>')
     elif several:                                             # the legend is a set of check boxes: the reader chooses the languages to show
         boxes = ' '.join(f'<label class="lg"><input type="checkbox" checked data-lang="{e(c)}" data-color="{_hex(by_code[c].get("color"))}">'
                          f'<span class="lg-name">{e(by_code[c]["name"])}</span> <span class="lg-tag" style="--tag:{_hex(by_code[c].get("color"))}">{e(str(by_code[c].get("abbr") or c).upper())}</span></label>' for c in present)
-        legend = (f'<div class="phono-legend"><span class="pl-title">Languages shown:</span> {boxes}'
-                  '<div class="pl-note">The tag after a sound says which language has it; a cell that holds a sound not found in all the languages shown is tinted with the colours of the languages that have it, and what all of them share stays plain; '
-                  'a sound without a tag is found in all the languages shown. Untick a language to leave its sounds out. Hover over a sound to read about it.</div></div>')
+        legend = (f'<div class="phono-legend"><span class="pl-title">Languages shown:</span> {boxes}</div>')
     if protos:                                                # the reader can hide the etymologies: one tick for each proto-language
         legend += ('<div class="phono-legend lx-etym-legend"><span class="pl-title">Etymologies shown:</span> '
                    + ' '.join(f'<label class="lg"><input type="checkbox" checked data-etym="{e(pl)}"><span class="lg-name">{e(pl)}</span></label>' for pl in protos)
