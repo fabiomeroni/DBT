@@ -185,8 +185,7 @@ body { overflow: hidden; }
 /* The clickable language-abbreviation badge */
 .étiquette_lang {
   display: inline-block;
-  border-radius: 3px;
-  padding: 1px 6px 2px;
+  padding: 0;
   margin-right: 4px;
   position: relative;
   cursor: pointer;
@@ -198,7 +197,7 @@ body { overflow: hidden; }
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: white;
+  color: inherit;
   text-decoration: none;
   line-height: 1;
 }
@@ -770,7 +769,7 @@ function formBadges(entry, langs) {
       // (e.g. from grammar entry chips): dictionary.html?lang=<language name>#<entry id>
       const href  = `dictionary.html?lang=${lang}#${entry.id}`;
       const badge = `<span class="étiquette_lang"
-                           style="background:${color};"
+                           style="color:${color};"
                            data-tooltip="Switch to ${lang}"
                            data-lang="${lang}"
                            data-entry="${entry.id}">
