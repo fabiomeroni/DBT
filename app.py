@@ -294,7 +294,7 @@ def _load_stored_glosses(key):
 
 _GLOSS_SPLIT = re.compile(r'([.\-=~:;,()<>/\s]+)')
 def _gloss_caps(seg):
-    """A segment of a gloss written in capitals (3SG, PFV, NONDUM): a grammatical label, as the Leipzig Glossing Rules write them."""
+    """A segment of a gloss written in capitals (3SG, PFV, NEG): a grammatical label, as the Leipzig Glossing Rules write them."""
     return bool(re.fullmatch(r'[A-Z0-9\u2080-\u2089]+', seg)) and bool(re.search(r'[A-Z]', seg))
 
 def _gloss_html(text):
@@ -304,6 +304,45 @@ def _gloss_html(text):
 def _gloss_latex(text):
     """A gloss for LaTeX, the Leipzig conventions in small caps: \\textsc{3sg}."""
     return ''.join(f'\\textsc{{{seg.lower()}}}' if _gloss_caps(seg) else _le(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
+
+def _parse_cite_spec(spec):
+    """'fieldnotes#0#d01.Road:23 | words=2-4 | translation=Their own words' -> (key, options).
+    words = the columns kept (numbered from 1, as in the aligned example): a portion cut from a longer utterance.
+    translation = the translation shown instead of the sentence's own; it is the last option, and may hold any text."""
+    parts = _html.unescape(spec).split('|')
+    key, opts = parts[0].strip(), {}
+    for i, part in enumerate(parts[1:], 1):
+        name, _eq, val = part.partition('=')
+        name = name.strip().lower()
+        if name in ('translation', 'tr'):
+            opts['translation'] = re.sub(r'<[^>]+>', '', '|'.join(parts[i:]).partition('=')[2]).strip()
+            break
+        m = re.fullmatch(r'\s*(\d+)\s*(?:[-\u2013]\s*(\d+))?\s*', val) if name in ('words', 'cols') else None
+        if m:
+            a, b = int(m.group(1)), int(m.group(2) or m.group(1))
+            opts['crop'] = (max(1, min(a, b)), max(a, b))
+    return key, opts
+
+def _crop_list(items, crop):
+    return list(items)[crop[0] - 1:crop[1]] if crop else list(items)
+
+def _crop_example(tokens, col_glosses, n_cols, transl, opts):
+    """The columns of an aligned example that a {{cite: … | words=a-b | translation=…}} keeps, and its translation."""
+    opts = opts or {}
+    if opts.get('crop'):
+        tokens = {c: _crop_list(t, opts['crop']) for c, t in tokens.items()}
+        col_glosses = _crop_list(col_glosses, opts['crop'])
+        n_cols = len(_crop_list(range(n_cols), opts['crop']))
+    return tokens, col_glosses, n_cols, (opts['translation'] if opts.get('translation') is not None else transl)
+
+_PARTIAL_TIP = 'This example is part of a longer utterance, see the full text for the bigger picture'
+
+def _partial_mark(opts, n_all):
+    """The "!" at the right of the reference of an example that is a portion of a longer utterance."""
+    crop = (opts or {}).get('crop')
+    if crop and (crop[0] > 1 or crop[1] < n_all):
+        return f' <span class="cite-partial" title="{_esc(_PARTIAL_TIP)}">!</span>'
+    return ''
 
 def _cite_ref_html(ref, link=None):
     """The reference of a cited example; a link to that sentence in the corpus when it has one."""
@@ -326,7 +365,7 @@ def _cite_ilg_table(words, stored_gloss, lang_code='', form=''):
         form = words[0]['form'] if words else form
         return f'<table class="cite-ilg-table"><tr><td class="cite-form-cell">{form}</td></tr></table>'
 
-def build_narrative_citation(filename, sent_id, n):
+def build_narrative_citation(filename, sent_id, n, opts=None):
     path = os.path.join(TRANSCRIPTIONS_FOLDER, filename)
     if not os.path.exists(path):
         return f'<span class="shortcode-error">Transcription not found: {filename}</span>'
@@ -351,17 +390,23 @@ def build_narrative_citation(filename, sent_id, n):
         transl = stored.get('translation') if stored.get('translation') is not None else sent['transl']
         abbr = next((x[1] for x in _FN_LANGS if x[0] == code), str(code).upper())
         return _cite_fn_table({code: toks}, stored.get('glosses', []), len(toks), transl, ref, n,
-                              langs=[(code, abbr, lang_name)], show_abbr=False, ref_link=nlink)
-    ilg       = _cite_ilg_table(sent.get('words', []), stored, lang_code, form=sent['form'])
+                              langs=[(code, abbr, lang_name)], show_abbr=False, ref_link=nlink, opts=opts)
+    opts      = opts or {}
+    words     = sent.get('words', [])
+    mark      = _partial_mark(opts, len(words))
+    if opts.get('crop') and words:
+        words = _crop_list(words, opts['crop'])
+    shown_tr  = opts['translation'] if opts.get('translation') is not None else sent['transl']
+    ilg       = _cite_ilg_table(words, stored, lang_code, form=sent['form'])
     return (f'<div class="grammar-cite">'
             f'<span class="cite-n">({n})</span>'
             f'<div class="cite-body">'
             f'<div class="cite-ilg" style="--cite-color:{color};">{ilg}</div>'
-            f'<div class="cite-transl">‘{sent["transl"]}’</div>'
-            f'<div class="cite-ref">[{_cite_ref_html(ref, nlink)}]</div>'
+            f'<div class="cite-transl">‘{_esc(shown_tr)}’</div>'
+            f'<div class="cite-ref">[{_cite_ref_html(ref, nlink)}]{mark}</div>'
             f'</div></div>')
 
-def build_fieldnotes_citation(group_index, sent_id, n):
+def build_fieldnotes_citation(group_index, sent_id, n, opts=None):
     xml = get_fieldnotes_xml()
     if xml is None:
         return '<span class="shortcode-error">No fieldnotes XML loaded</span>'
@@ -395,7 +440,7 @@ def build_fieldnotes_citation(group_index, sent_id, n):
         col_glosses = [''] * n_cols
         for code, _, _ in _FN_LANGS:
             while len(tokens[code]) < n_cols: tokens[code].append('')
-    # Prefer author-stored translation; fall back to Bislama prompt
+    # Prefer author-stored translation; fall back to the prompt of the questionnaire
     display_transl = (
         stored.get('translation')
         if stored and isinstance(stored, dict) and stored.get('translation') is not None
@@ -403,7 +448,7 @@ def build_fieldnotes_citation(group_index, sent_id, n):
     )
     return _cite_fn_table(tokens, col_glosses, n_cols, display_transl,
                           f'Fieldnotes \u00b7 {ti} \u00b7 {sent_id}', n,
-                          ref_link=f'transcription.html?fieldnotes=1&index={group_index}&title={_urlq(ti)}#{_urlq(sent_id)}')
+                          ref_link=f'transcription.html?fieldnotes=1&index={group_index}&title={_urlq(ti)}#{_urlq(sent_id)}', opts=opts)
 
 
 # ── "Examples from papers": a text made of the <Example>s of the corpus XML ──────────
@@ -487,11 +532,19 @@ def _paper_state(ex):
               else (ex.findtext('Translation[@lang="eng"]') or '').strip())
     return tokens, glosses, n_cols, transl
 
-def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None, langs=None, show_abbr=None, ref_link=None):
+def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None, langs=None, show_abbr=None, ref_link=None, opts=None):
     """Numbered example: the forms in each language, gloss line, translation, reference.
     Each form carries data-lang / data-form / data-gloss so the page can link it to the
     dictionary (only where the gloss agrees); words with a known entry also carry data-dict-id."""
     dict_links = dict_links or {}
+    opts = opts or {}
+    mark = _partial_mark(opts, n_cols)                    # a portion cut from the sentence: the columns kept, and perhaps its own translation
+    if opts.get('crop'):
+        tokens = {c: _crop_list(t, opts['crop']) for c, t in tokens.items()}
+        col_glosses = _crop_list(col_glosses, opts['crop'])
+        n_cols = len(_crop_list(range(n_cols), opts['crop']))
+    if opts.get('translation') is not None:
+        transl = opts['translation']
     if show_abbr is None:
         show_abbr = len(langs or _FN_LANGS) > 1          # one language: no label in front of its row
     lang_rows = ''
@@ -517,10 +570,10 @@ def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None,
             f'<tr class="cite-fn-sep">{sep}</tr>'
             f'<tr><td></td>{gcells}</tr></table></div>'
             f'<div class="cite-transl">\u2018{_esc(transl)}\u2019</div>'
-            f'<div class="cite-ref">[{_cite_ref_html(ref, ref_link)}]</div>'
+            f'<div class="cite-ref">[{_cite_ref_html(ref, ref_link)}]{mark}</div>'
             f'</div></div>')
 
-def build_papers_citation(example_id, n):
+def build_papers_citation(example_id, n, opts=None):
     """{{cite: papers#ID}} - an example from the "Examples from papers" text."""
     ex = _paper_example(example_id)
     if ex is None:
@@ -529,32 +582,34 @@ def build_papers_citation(example_id, n):
     label = (ex.findtext('Label') or '').strip()
     ref   = f'{PAPERS_TITLE} \u00b7 {label}' if label else f'{PAPERS_TITLE} \u00b7 {example_id}'
     return _cite_fn_table(tokens, glosses, n_cols, transl, ref, n, _paper_link_map(ex),
-                          ref_link=f'transcription.html?papers=1&index=0&title={_urlq(PAPERS_TITLE)}#{_urlq(example_id)}')
+                          ref_link=f'transcription.html?papers=1&index=0&title={_urlq(PAPERS_TITLE)}#{_urlq(example_id)}', opts=opts)
 
 def build_citation(spec, n):
-    """Dispatch {{cite: spec}} — all exceptions become inline error spans, never HTML."""
+    """Dispatch {{cite: key | words=a-b | translation=…}} — all exceptions become inline error spans, never HTML."""
     try:
+        spec, opts = _parse_cite_spec(spec)
         if spec.startswith('papers#'):
-            return build_papers_citation(spec.split('#', 1)[1].strip(), n)
+            return build_papers_citation(spec.split('#', 1)[1].strip(), n, opts)
         if spec.startswith('fieldnotes#'):
             parts = spec.split('#', 2)
             if len(parts) < 3:
-                return f'<span class="shortcode-error">Invalid fieldnotes cite: {spec}</span>'
+                return f'<span class="shortcode-error">Invalid fieldnotes cite: {_esc(spec)}</span>'
             try:
                 idx = int(parts[1])
             except ValueError:
-                return f'<span class="shortcode-error">Bad group index: {parts[1]}</span>'
-            return build_fieldnotes_citation(idx, parts[2].strip(), n)
+                return f'<span class="shortcode-error">Bad group index: {_esc(parts[1])}</span>'
+            return build_fieldnotes_citation(idx, parts[2].strip(), n, opts)
         elif '#' in spec:
             filename, sent_id = spec.split('#', 1)
-            return build_narrative_citation(filename.strip(), sent_id.strip(), n)
-        return f'<span class="shortcode-error">Invalid cite spec: {spec}</span>'
+            return build_narrative_citation(filename.strip(), sent_id.strip(), n, opts)
+        return f'<span class="shortcode-error">Invalid cite spec: {_esc(spec)}</span>'
     except Exception as e:
         import traceback as _tb
         return (f'<details class="shortcode-error">'
                 f'<summary>Citation error: {e}</summary>'
                 f'<pre>{_tb.format_exc()}</pre></details>')
 
+# ══════════════════════════════════════════════════════════════
 #  SHORTCODE RESOLVERS
 # ══════════════════════════════════════════════════════════════
 
@@ -1116,6 +1171,39 @@ def _cite_key(line):
     if kind == 'recording' and ref:
         return f'{ref}#{sid}'
     return ''
+
+@app.route('/api/cite/search')
+def cite_search():
+    """The sentences of the corpus that can be cited in the grammar, for the editor's picker: /api/cite/search?q=… finds the text in a sentence (any
+    language) or in its translation, or a key written out (fieldnotes#0#d01.Road:23). One result for each citable sentence."""
+    q = (request.args.get('q') or '').strip()[:200]
+    if len(q) < 2:
+        return jsonify({'results': []})
+    fold = lambda t: ''.join(c for c in unicodedata.normalize('NFD', str(t or '')) if unicodedata.category(c) != 'Mn').lower()
+    needle = fold(q)
+    out, by_key = [], {}
+    for line in _corpus_lines():
+        key = _cite_key(line)
+        if not key:
+            continue
+        if key.lower() != q.lower() and needle not in fold(line.get('text')) and needle not in fold(line.get('translation')):
+            continue
+        r = by_key.get(key)
+        if r is None:
+            if len(out) >= 40:
+                continue
+            r = by_key[key] = {'key': key, 'label': line.get('label', ''), 'translation': conc.nfc(line.get('translation', '')), 'texts': []}
+            out.append(r)
+        r['texts'].append({'lang': line.get('lang', ''), 'text': conc.nfc(line.get('text', ''))})
+    return jsonify({'results': out})
+
+@app.route('/api/cite/preview')
+def cite_preview():
+    """A sentence as {{cite: key}} shows it, for the picker where the author chooses the columns to keep: {html, translation}."""
+    key = (request.args.get('key') or '').strip()
+    html = build_citation(key, 1)
+    m = re.search(r'<div class="cite-transl">\u2018(.*?)\u2019</div>', html, re.S)
+    return jsonify({'html': html, 'translation': _html.unescape(re.sub(r'<[^>]+>', '', m.group(1))) if m else '', 'error': 'shortcode-error' in html})
 
 @app.route('/api/dictionary/example-suggestions', methods=['POST'])
 def dictionary_example_suggestions():
@@ -2935,7 +3023,7 @@ def _write_dict(tree):
 
 # ── Entry editing: multiple senses, homonym numbers, edits made in place ─────────────────
 #
-# Model (the same as the Mwotlap / LEXICA dictionaries):
+# Model (LEXICA-style entries):
 #   <EntréeLexicale>  one per homonym; homonyms share a lemma form and carry <NuméroDHomonyme>
 #     <Lemme> … <NuméroDHomonyme> <ClasseGrammaticale> <DomaineSémantique> <Étymologie> …
 #     <Sens identifiant="…ⓢN">  one per sense, numbered by <NuméroDeSens>
@@ -3214,7 +3302,7 @@ def _fill_etymon(ety, ed):
             for n in ety.findall(tag):
                 ety.remove(n)
     else:
-        put('Langue', str(ed.get('lang') or 'POc').strip())
+        put('Langue', str(ed.get('lang') or '').strip())
         put('Forme', str(ed.get('form') or '').strip())
         put('Glose', str(ed.get('gloss') or '').strip(), {'langue': 'eng'})
         put('LienTLOPO', str(ed.get('tlopo') or '').strip(), keep_blank=False)
@@ -3234,7 +3322,7 @@ def _apply_etymons(el, payload):
     for ed in items:
         if isinstance(ed.get('langs'), list):
             asked = frozenset(c for c in LANG_CODES if c in {str(x) for x in ed['langs']})
-            if asked in chains:                # the same languages as an earlier etymon: the two are stages of one chain (POc > PTB), they share them
+            if asked in chains:                # the same languages as an earlier etymon: the two are stages of one chain (an older proto-language, then a later one), they share them
                 mine = chains[asked]
             else:
                 mine = [c for c in LANG_CODES if c in asked and c not in taken]
@@ -3598,7 +3686,7 @@ def _orth_to_ipa(s, corr=None):
             out.append(s[i]); prev = None; i += 1
     return ''.join(out)
 
-# ── Phonetic forms: <Lemme><FormePhonétique langue="…"> (as in the Mwotlap dictionary) ─────────
+# ── Phonetic forms: <Lemme><FormePhonétique langue="…"> (as in LEXICA) ─────────
 # Every form of an entry carries its IPA, shown in [ ] next to the headword. A transcription that
 # was DERIVED from the orthography is stored with statut="auto" until the author confirms it:
 # the derivation follows the correspondence table of the Settings (⚙).
@@ -3766,14 +3854,10 @@ def _clean_gloss_custom(v):
 
 # The parts of speech the author chooses from in the dictionary (Settings > Parts of speech): abbreviation, name, and whether the class holds
 # lexemes (lexical words) or grammemes (grammatical words). This is the list a new project starts with; the author edits it in the Settings.
-_DEFAULT_POS = [(a, n, k) for a, n, k in (
-    ('N', 'noun', 'lexeme'), ('INAL', 'inalienable noun', 'lexeme'), ('V', 'verb', 'lexeme'), ('POSTV', 'postverb', 'lexeme'),
-    ('ADJ', 'adjective', 'lexeme'), ('PRED', 'predicative', 'lexeme'), ('INTJ', 'interjection', 'grammeme'), ('ADV', 'adverb', 'lexeme'),
-    ('NUM', 'numeral', 'lexeme'), ('PRO', 'pronoun', 'lexeme'), ('SUB', 'subordinator', 'grammeme'), ('COORD', 'coordinator', 'grammeme'),
-    ('REL', 'relativiser', 'grammeme'), ('LOC', 'locative', 'grammeme'), ('PREP', 'preposition', 'grammeme'),
-    ('TAMP', 'tense aspect mood polarity marker', 'grammeme'), ('DEI', 'linker', 'grammeme'), ('DIR', 'directional', 'lexeme'),
-    ('POSS', 'possessive classifier', 'lexeme'), ('TOP', 'topicaliser', 'grammeme'), ('QTF', 'quantifier', 'grammeme'),
-    ('DET', 'determiner', 'grammeme'), ('INT', 'intensifier', 'grammeme'), ('PART', 'particle', 'grammeme'))]
+_GENERIC_POS = [(a, n, k) for a, n, k in (
+    ('N', 'noun', 'lexeme'), ('V', 'verb', 'lexeme'), ('ADJ', 'adjective', 'lexeme'), ('ADV', 'adverb', 'lexeme'), ('NUM', 'numeral', 'lexeme'),
+    ('PRO', 'pronoun', 'grammeme'), ('DET', 'determiner', 'grammeme'), ('ADP', 'adposition', 'grammeme'), ('CONJ', 'conjunction', 'grammeme'),
+    ('PART', 'particle', 'grammeme'), ('INTJ', 'interjection', 'grammeme'))]
 
 def _clean_pos(v):
     """The parts of speech: [{abbr, name, kind}], abbreviation distinct; kind is 'lexeme' or 'grammeme'."""
@@ -3789,9 +3873,29 @@ def _clean_pos(v):
             out.append({'abbr': a, 'name': n, 'kind': k})
     return out
 
+def _default_pos():
+    """The starting list of the parts of speech: the project's own (project/parts-of-speech.json: [{abbr, name, kind}]), else a short general one."""
+    try:
+        with open(os.path.join(os.path.dirname(PROJECT_PATH), 'parts-of-speech.json'), encoding='utf-8') as f:
+            own = _clean_pos(json.load(f))
+    except (OSError, ValueError):
+        own = []
+    return own or [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _GENERIC_POS]
+
+def _gloss_legend():
+    """The wording this project gives to abbreviations of its own, beyond the standard ones: project/abbreviations.json,
+    {"ABBR": {"full": "…", "desc": "…"}}. The code knows no language: what belongs to one project is in its folder."""
+    try:
+        with open(os.path.join(os.path.dirname(PROJECT_PATH), 'abbreviations.json'), encoding='utf-8') as f:
+            raw = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {str(a)[:40]: {'full': str(v.get('full') or a)[:120], 'desc': str(v.get('desc') or '')[:300]}
+            for a, v in (raw.items() if isinstance(raw, dict) else []) if isinstance(v, dict)}
+
 def _display_current():
     """How the dictionary is shown (the author's choices, read by everyone): whether the semantic relations appear under the senses, and the order of
-    descent of the proto-languages (protoOrder: the etymons of an entry read POc > PTB …)."""
+    descent of the proto-languages (protoOrder: the order in which the etymons of an entry are read)."""
     try:
         with open(_SETTINGS_PATH, encoding='utf-8') as f:
             d = json.load(f).get('display')
@@ -3800,7 +3904,7 @@ def _display_current():
     d = d if isinstance(d, dict) else {}
     return {'relations': bool(d.get('relations', True)), 'protoOrder': _clean_protos(d.get('protoOrder')),
             'glossOff': _clean_gloss_off(d.get('glossOff')), 'glossCustom': _clean_gloss_custom(d.get('glossCustom')),
-            'posList': _clean_pos(d['posList']) if 'posList' in d else [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _DEFAULT_POS]}
+            'posList': _clean_pos(d['posList']) if 'posList' in d else _default_pos()}
 
 def _merge_display(new):
     cur = _display_current()
@@ -3825,7 +3929,7 @@ def _proto_order():
 
 @app.route('/api/dictionary/display')
 def dictionary_display():
-    return jsonify(_display_current())
+    return jsonify(dict(_display_current(), glossLegend=_gloss_legend()))
 
 def _pos_unlisted():
     """The parts of speech written in the dictionary that are not in the author's list: [{value, count}], most frequent first."""
@@ -3847,7 +3951,7 @@ def dictionary_settings():
         cfg, custom = _cfg_current()
         return jsonify({'correspondences': cfg, 'defaults': _DEFAULT_CORR, 'custom': custom, 'display': _display_current(), 'protos': _proto_order(),
                         'colors': _colors_current(), 'default_colors': _DEFAULT_COLORS, 'color_names': _COLOR_NAMES,
-                        'posUnlisted': _pos_unlisted(), 'posDefault': [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _DEFAULT_POS]})
+                        'posUnlisted': _pos_unlisted(), 'posDefault': _default_pos()})
     data = request.get_json(silent=True) or {}
     cfg, err = _clean_corr(data.get('correspondences'))
     if err:
@@ -4478,7 +4582,7 @@ def _entry_latex(entry_id):
     forms_str = ', '.join(parts)
     return f'\\textit{{{_le(gloss)}}} [{forms_str}]'
 
-def _cite_fieldnotes_latex(group_index, sent_id, n):
+def _cite_fieldnotes_latex(group_index, sent_id, n, opts=None):
     xml = get_fieldnotes_xml()
     if xml is None:
         return f'\\textit{{[Fieldnotes not loaded]}}'
@@ -4507,6 +4611,7 @@ def _cite_fieldnotes_latex(group_index, sent_id, n):
         col_glosses = [''] * n_cols
         for code, _, _ in _FN_LANGS:
             while len(tokens[code]) < n_cols: tokens[code].append('')
+    tokens, col_glosses, n_cols, display_transl = _crop_example(tokens, col_glosses, n_cols, display_transl, opts)
     rows = []
     for code, abbr, _ in _FN_LANGS:
         cells = [_le(tokens[code][i] if i < len(tokens[code]) else '---') for i in range(n_cols)]
@@ -4524,7 +4629,7 @@ def _cite_fieldnotes_latex(group_index, sent_id, n):
             f'\\trans `{_le(display_transl)}\'\n'
             f'\\end{{exe}}')
 
-def _cite_narrative_latex(filename, sent_id, n):
+def _cite_narrative_latex(filename, sent_id, n, opts=None):
     path = os.path.join(TRANSCRIPTIONS_FOLDER, filename)
     if not os.path.exists(path):
         return f'\\textit{{[{_le(filename)} not found]}}'
@@ -4539,17 +4644,23 @@ def _cite_narrative_latex(filename, sent_id, n):
     transl = (stored.get('translation') if stored and isinstance(stored, dict)
               and stored.get('translation') is not None else sent['transl'])
     lang_code = data.get('lang', '')
+    opts = opts or {}
+    if opts.get('translation') is not None:
+        transl = opts['translation']
     if isinstance(stored, dict) and stored.get('tokens'):
         toks = _stored_tokens(stored, _TX_LANG_TO_CODE.get(lang_code) or lang_code)
         gl = stored.get('glosses', [])
+        if opts.get('crop'):
+            toks, gl = _crop_list(toks, opts['crop']), _crop_list(gl, opts['crop'])
         form_cells  = ' & '.join(_le(t) for t in toks)
         gloss_cells = ' & '.join(_gloss_latex(gl[i] if i < len(gl) else '') for i in range(len(toks)))
         body = (f'\\begin{{tabular}}[t]{{@{{}}{"l" * len(toks)}@{{}}}}\n'
                 f'{form_cells}\\\\\n{gloss_cells}\\\\\n\\end{{tabular}}')
     elif sent['has_gloss'] and sent['words']:
-        form_cells  = ' & '.join(_le(w['form'])  for w in sent['words'])
-        gloss_cells = ' & '.join(_gloss_latex(w['gloss'] or '') for w in sent['words'])
-        sep = 'l' * len(sent['words'])
+        words = _crop_list(sent['words'], opts.get('crop'))
+        form_cells  = ' & '.join(_le(w['form'])  for w in words)
+        gloss_cells = ' & '.join(_gloss_latex(w['gloss'] or '') for w in words)
+        sep = 'l' * len(words)
         body = (f'\\begin{{tabular}}[t]{{@{{}}{sep}@{{}}}}\n'
                 f'{form_cells}\\\\\n{gloss_cells}\\\\\n\\end{{tabular}}')
     else:
@@ -4562,11 +4673,12 @@ def _cite_narrative_latex(filename, sent_id, n):
 
 # ── Markdown → LaTeX ──────────────────────────────────────────
 
-def _cite_papers_latex(example_id, n):
+def _cite_papers_latex(example_id, n, opts=None):
     ex = _paper_example(example_id)
     if ex is None:
         return f'\\textit{{[{_le(example_id)} not found]}}'
     tokens, col_glosses, n_cols, transl = _paper_state(ex)
+    tokens, col_glosses, n_cols, transl = _crop_example(tokens, col_glosses, n_cols, transl, opts)
     rows = []
     for code, abbr, _ in _FN_LANGS:
         cells = [_le((tokens.get(code, [])[i] if i < len(tokens.get(code, [])) else '') or '---')
@@ -4588,16 +4700,17 @@ def _md_to_latex_body(source, cited=None):
     source, phono_blocks = phono.extract(source)
 
     def resolve_cite(m):
-        counter[0] += 1; spec = m.group(1).strip(); n = counter[0]
+        counter[0] += 1; n = counter[0]
+        spec, opts = _parse_cite_spec(m.group(1).strip())
         try:
             if spec.startswith('papers#'):
-                return _cite_papers_latex(spec.split('#', 1)[1].strip(), n)
+                return _cite_papers_latex(spec.split('#', 1)[1].strip(), n, opts)
             if spec.startswith('fieldnotes#'):
                 parts = spec.split('#', 2)
-                return _cite_fieldnotes_latex(int(parts[1]), parts[2].strip(), n)
+                return _cite_fieldnotes_latex(int(parts[1]), parts[2].strip(), n, opts)
             elif '#' in spec:
                 fn, sid = spec.split('#', 1)
-                return _cite_narrative_latex(fn.strip(), sid.strip(), n)
+                return _cite_narrative_latex(fn.strip(), sid.strip(), n, opts)
         except Exception as e:
             return f'\\textit{{[cite error: {_le(str(e))}]}}'
         return f'\\textit{{[invalid cite]}}'
