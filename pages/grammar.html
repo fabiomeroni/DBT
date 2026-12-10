@@ -79,11 +79,6 @@
        onmouseout="this.style.color='';this.style.borderColor=''">
       Export LaTeX
     </a>
-
-    <div class="sidebar-lang-head">
-      <span class="sidebar-section-label">Show languages</span>
-    </div>
-    <div class="lang-pills-wrap" id="lang-pills"></div>
   </aside>
 
   <!-- ── Main ── -->
@@ -115,8 +110,6 @@
 const LANGS  = DBT.names;
 const COLORS = DBT.colorByName;
 
-let activeLangs = new Set(LANGS);
-
 function onAuthChange(loggedIn) {
   // Add-section sidebar button
   const addBtn = document.getElementById('add-section-btn');
@@ -125,37 +118,6 @@ function onAuthChange(loggedIn) {
   document.querySelectorAll('.delete-tab').forEach(b =>
     b.classList.toggle('visible', loggedIn)
   );
-}
-
-// ── Language toggle pills ──────────────────────────────────────
-function buildLangPills() {
-  const wrap = document.getElementById('lang-pills');
-  if (!wrap) return;
-  LANGS.forEach(lang => {
-    const btn = document.createElement('button');
-    btn.className = 'lang-pill active';
-    btn.textContent = lang;
-    btn.style.background = COLORS[lang];
-    btn.dataset.lang = lang;
-    btn.addEventListener('click', () => {
-      if (activeLangs.has(lang)) {
-        if (activeLangs.size === 1) return;
-        activeLangs.delete(lang);
-        btn.classList.remove('active');
-      } else {
-        activeLangs.add(lang);
-        btn.classList.add('active');
-      }
-      applyLangFilter();
-    });
-    wrap.appendChild(btn);
-  });
-}
-
-function applyLangFilter() {
-  document.querySelectorAll('tr[data-lang]').forEach(row => {
-    row.classList.toggle('lang-hidden', !activeLangs.has(row.dataset.lang));
-  });
 }
 
 // ── TOC builder ────────────────────────────────────────────────
@@ -280,7 +242,6 @@ async function loadSection(id) {
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     document.getElementById('content-' + id).innerHTML = data.html;
-    applyLangFilter();
     bindDictLinksInSection(document.getElementById('content-' + id));
     bindDictLinksInSection(document.getElementById('content-' + id));
   } catch(e) {
@@ -301,7 +262,6 @@ async function renumberOthers(exceptId) {
       if (d.html && d.html !== box.innerHTML) { box.innerHTML = d.html; bindDictLinksInSection(box); }
     } catch (e) { /* the next save will do it */ }
   }
-  applyLangFilter();
   buildTOC();                                                   // the numbers of the sections and the indexes follow
 }
 
@@ -329,7 +289,6 @@ async function saveSection(id) {
     const data = await resp.json();
     if (data.ok) {
       document.getElementById('content-' + id).innerHTML = data.html;
-      applyLangFilter();
       cancelEdit(id);
       buildTOC(); // headings may have changed
       renumberOthers(id); // a table or a figure more or less here changes the numbers of those that follow
@@ -432,7 +391,6 @@ function bindScrollspy() {
 
 // ── Init ───────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
-  buildLangPills();
   bindLoginModal();
   await Promise.all([checkAuth(), loadGrammarDict()]);
 
