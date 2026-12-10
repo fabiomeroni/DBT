@@ -120,6 +120,17 @@ function onAuthChange(loggedIn) {
   );
 }
 
+// ── Captions: centred on one line, justified on several ──
+function fitCaptions() {
+  document.querySelectorAll('.grammar-section .caption').forEach(c => {
+    c.classList.remove('cap-multi');
+    const lh = parseFloat(getComputedStyle(c).lineHeight) || 24;
+    if (c.getBoundingClientRect().height > lh * 1.5) c.classList.add('cap-multi');
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCaptions());
+window.addEventListener('resize', () => { clearTimeout(fitCaptions._t); fitCaptions._t = setTimeout(fitCaptions, 150); });
+
 // ── TOC builder ────────────────────────────────────────────────
 // Called after all sections have loaded. Scans every h2/h3 that has
 // an id (added by Python-Markdown's toc extension) and builds:
@@ -168,6 +179,7 @@ function buildCaptionIndexes() {
 }
 
 function buildTOC() {
+  setTimeout(fitCaptions, 0);                                   // the captions are measured once the page has them
   numberHeadings();
   buildCaptionIndexes();
   const sideList  = document.getElementById('toc-list');
