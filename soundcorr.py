@@ -274,6 +274,11 @@ def _match_left(items, segs, pos, classes):
 def context_here(context, segs, i, k, classes, vocab):
     """Does the context hold for the sound(s) segs[i:i+k]? A context starting with ! is the opposite: everywhere except there."""
     neg = context.startswith('!')
+    if ',' in context and context.count('_') == 1:         # "_o,u": before o or before u (the alternatives are those after the comma)
+        body = context[1:] if neg else context
+        left, right = body.split('_')
+        here = any(context_here(left + '_' + alt, segs, i, k, classes, vocab) for alt in right.split(',') if alt)
+        return here != neg
     ctx = parse_context(context[1:] if neg else context, classes, vocab)
     if ctx == 'unreadable' or (neg and ctx is None):
         return False
@@ -436,7 +441,7 @@ def groups(spec):
     out, pending = [], []
     for n, r in enumerate(rules):
         t = target[n]
-        if t and any(q['proto'] == t and target[i] is None for i, q in enumerate(rules)):
+        if t and not r['context'] and any(q['proto'] == t and target[i] is None for i, q in enumerate(rules)):
             pending.append(n); continue                    # attached to its target's cell below
         if out and out[-1]['protos'][0] == r['proto'] and not target[out[-1]['rules'][0]]:
             out[-1]['rules'].append(n)
@@ -447,6 +452,16 @@ def groups(spec):
         if rules[n]['proto'] not in g['protos']:
             g['protos'].append(rules[n]['proto'])
     return out
+
+def effective(spec, n, target_of=None):
+    """The reflexes of rule n as the table shows them: a rule merged with another sound shows that sound's reflexes."""
+    r = spec['rules'][n]
+    t = merged_into(r)
+    if t:
+        for q in spec['rules']:
+            if q['proto'] == t and merged_into(q) is None:
+                return q['reflex'], q['effect']
+    return r['reflex'], r['effect']
 
 def render_html(spec, languages, number=None, lab=None, anchors=True, examples=None):
     """The table of correspondences with its caption, and under it the rules in detail, each with the dictionary entries that show it.
@@ -472,23 +487,32 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     for n, r in enumerate(spec['rules']):
         ctx = r['context']
         where = where_text(ctx, lambda s: '<span class="corr-ctx">' + e(s) + '</span>') if ctx not in ('', 'medial') else where_text(ctx)
+        gx = next((g for g in grp if n in g['rules']), None)
+        if gx and any(spec['rules'][m]['proto'] != gx['protos'][0] for m in gx['rules']):      # rows of different proto-sounds share the cell: name the sound in each
+            where = f'<span class="corr-form">*{e(r["proto"])}</span> ' + where
         tag = ' <span class="corr-tend" title="A tendency: not without exceptions">tendency</span>' if r['status'] == 'tendency' else ''
         tds, std = '', ''
+        rfl, fxr = effective(spec, n)
         g0 = next((g for g in grp if n in g['rules']), None)
         for k, _name, l in sorted(cols, key=lambda c: c[2] is not None):
-            v = r['reflex'].get(k)
+            v = rfl.get(k)
             if g0 is None:                                 # a sound merged into another's row: no row of its own
                 if l is None:
                     continue
                 span, rs = 1, ''
             else:                                          # equal neighbours within one proto-sound are one merged cell, in every column
-                same = lambda m: spec['rules'][m]['reflex'].get(k) == v and spec['rules'][m]['effect'].get(k) == r['effect'].get(k)
-                i = g0['rules'].index(n)
-                if i > 0 and same(g0['rules'][i - 1]):
+                flat = [m for g in grp for m in g['rules']]
+                def linked(a, b):                          # the next row continues the cell: in the same proto-sound, or a sound merged (in a context) with the other
+                    if a in g0['rules'] and b in g0['rules']:
+                        return True
+                    return merged_into(spec['rules'][a]) == spec['rules'][b]['proto'] or merged_into(spec['rules'][b]) == spec['rules'][a]['proto']
+                same = lambda m: effective(spec, m)[0].get(k) == v and effective(spec, m)[1].get(k) == fxr.get(k)
+                i = flat.index(n)
+                if i > 0 and linked(flat[i - 1], n) and same(flat[i - 1]):
                     continue
                 span = 1
-                for m in g0['rules'][i + 1:]:
-                    if not same(m):
+                for m in flat[i + 1:]:
+                    if not (linked(flat[flat.index(m) - 1], m) and same(m)):
                         break
                     span += 1
                 rs = f' rowspan="{span}"' if span > 1 else ''
@@ -498,7 +522,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
             if v is None:
                 tds += f'<td class="corr-same"{rs}>\u2013</td>'
                 continue
-            fx = r['effect'].get(k)
+            fx = fxr.get(k)
             mark = f'<sup class="corr-fx" title="{e(effect_text(fx))}">+</sup>' if fx else ''
             style = ' style="--cell-bg:%s2e"' % _hex(l.get('color')) if l else ''
             tds += f'<td class="corr-cell"{style}{rs}><span class="corr-form">{e(v)}</span>{mark}</td>'
@@ -575,7 +599,8 @@ def render_latex(spec, languages, render_text=None, lab=None):
         for i, n in enumerate(g['rules']):
             r = spec['rules'][n]
             where = where_text(r['context']).replace('word-medially', 'medially')
-            cells = [tex(r['reflex'].get(k, '--')) + ('$^{+}$' if k in r['effect'] else '') for k, _n in cols]
+            rf, fe = effective(spec, n)
+            cells = [tex(rf.get(k, '--')) + ('$^{+}$' if k in fe else '') for k, _n in cols]
             first = tex(' / '.join('*' + x for x in g['protos'])) if i == 0 else ''
             rows.append(f'{first} & {tex(where)}{" (tendency)" if r["status"] == "tendency" else ""} & ' + ' & '.join(cells) + r' \\')
         rows[-1] += r' \addlinespace[2pt]'
