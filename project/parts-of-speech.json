@@ -1,0 +1,122 @@
+[
+ {
+  "abbr": "N",
+  "name": "noun",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "INAL",
+  "name": "inalienable noun",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "V",
+  "name": "verb",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "POSTV",
+  "name": "postverb",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "ADJ",
+  "name": "adjective",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "PRED",
+  "name": "predicative",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "INTJ",
+  "name": "interjection",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "ADV",
+  "name": "adverb",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "NUM",
+  "name": "numeral",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "PRO",
+  "name": "pronoun",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "SUB",
+  "name": "subordinator",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "COORD",
+  "name": "coordinator",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "REL",
+  "name": "relativiser",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "LOC",
+  "name": "locative",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "PREP",
+  "name": "preposition",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "TAMP",
+  "name": "tense aspect mood polarity marker",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "DEI",
+  "name": "linker",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "DIR",
+  "name": "directional",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "POSS",
+  "name": "possessive classifier",
+  "kind": "lexeme"
+ },
+ {
+  "abbr": "TOP",
+  "name": "topicaliser",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "QTF",
+  "name": "quantifier",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "DET",
+  "name": "determiner",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "INT",
+  "name": "intensifier",
+  "kind": "grammeme"
+ },
+ {
+  "abbr": "PART",
+  "name": "particle",
+  "kind": "grammeme"
+ }
+]
