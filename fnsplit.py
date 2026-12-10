@@ -2,7 +2,7 @@
 Splitting a parallel sentence of the fieldnotes (questionnaire) into several, one per group of languages.
 
 A sentence of the questionnaire is one <rfGroup> (its id in <rf>) holding the prompt and one element per language. The author may split it, for
-example d01.Road:10 into d01.Road:10a (Nume, Dorig) and d01.Road:10b (Koro, Olrat, Lakon): each part is then a sentence of its own, with its own
+example s1 into s1a (the first two languages) and s1b (the others): each part is then a sentence of its own, with its own
 alignment and glosses. This module knows no web framework: it changes the XML tree and the stored glosses it is given.
 """
 import copy
