@@ -538,8 +538,8 @@ def suite_functional(browser, site, args):
 
 
 # ───────────────────────── 4. generality suite: the code knows no language ─────────────────────────
-CODE_FILES = ["app.py", "security.py", "references.py", "concordance.py", "pages/concordance.html", "pages/ttr.js", "phonotable.py", "soundcorr.py", "minpairs.py", "cognates.py", "pages/minpairs.html", "pages/phonotable.js", "setup.html", "pages/auth.js", "pages/style.css", "pages/index.html", "pages/dictionary.html", "pages/grammar.html", "pages/texts.html", "pages/transcription.html", "pages/references.html"]
-PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois)\b")
+CODE_FILES = sorted(str(f.relative_to(ROOT)) for pat in ("*.py", "pages/*.js", "pages/*.css", "pages/*.html", "setup.html") for f in ROOT.glob(pat))      # all the code: nothing in it belongs to a language
+PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois|PTB|POc|PEOc|PNCV|Oceanic|Proto-Oceanic|Austronesian|Melanesian|Mwotlap|Bislama|NONDUM)\b")
 NOT_SERVED = ["app.py", "pages/index.html", "pages/style.css", "logos/etymograph_icon.png", "pages/", "logos/", "pages%2Findex.html", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
               "project/orthography.json", "project/dictionary.xml", "project/fieldnotes.xml", "project/grammar/s1.md",
               "project/texts/crdo-WWO_FARFADETS.xml", "uploads/dictionary_settings.json", "tests/run_tests.py", "grammar_content/s1.md",
