@@ -416,34 +416,97 @@ def rule_notation(rule, spec, languages):
     return f'*{rule["proto"]} > ' + ', '.join(parts) + ctx
 
 
+_MERGE = re.compile(r'\s*(?:=|merged with)\s*\*?\s*(\S+)', re.I)
+
+def merged_into(rule):
+    """The proto-sound that `rule` is wholly merged with ("merged with *ⁿd" in every language), or None."""
+    targets = set()
+    for v in rule['reflex'].values():
+        m = _MERGE.match(str(v))
+        if not m:
+            return None
+        targets.add(m.group(1).lstrip('*'))
+    return targets.pop() if len(targets) == 1 else None
+
+def groups(spec):
+    """The rows of the table as the reader sees them: [{'protos': ['ⁿd', 'ⁿdr'], 'rules': [index, …]}]. The contexts of one proto-sound
+    are rows of one merged cell, and a sound merged with another shares that other's cell (*ⁿd / *ⁿdr)."""
+    rules = spec['rules']
+    target = {n: merged_into(r) for n, r in enumerate(rules)}
+    out, pending = [], []
+    for n, r in enumerate(rules):
+        t = target[n]
+        if t and any(q['proto'] == t and target[i] is None for i, q in enumerate(rules)):
+            pending.append(n); continue                    # attached to its target's cell below
+        if out and out[-1]['protos'][0] == r['proto'] and not target[out[-1]['rules'][0]]:
+            out[-1]['rules'].append(n)
+        else:
+            out.append({'protos': [r['proto']], 'rules': [n]})
+    for n in pending:                                      # a merged sound is named in the cell of the sound it merged with
+        g = next(x for x in out if x['protos'][0] == target[n])
+        if rules[n]['proto'] not in g['protos']:
+            g['protos'].append(rules[n]['proto'])
+    return out
+
 def render_html(spec, languages, number=None, lab=None, anchors=True, examples=None):
     """The table of correspondences with its caption, and under it the rules in detail, each with the dictionary entries that show it.
     `examples` is a list of entries (see examples_for) of the proto-language of the table, or None."""
     e = _html.escape
     by = {l['code']: l for l in languages}
     cols = [('stage:' + s, s, None) for s in spec['stages']] + [(l['code'], str(l.get('abbr') or l['code']).upper(), l) for l in languages_of(spec, languages)]
-    head = f'<th scope="col" class="corr-proto">{e(spec["proto"])}</th><th scope="col">Where</th>'
-    for _k, name, l in cols:
+    head = f'<th scope="col" class="corr-proto">{e(spec["proto"])}</th>'
+    for _k, name, l in sorted(cols, key=lambda c: c[2] is not None):    # the stages (PTB) come right after the proto-language, then the context, then the languages
+        if l is not None and 'Where</th>' not in head:
+            head += '<th scope="col">Where</th>'
         if l:
             head += '<th scope="col" class="corr-lang" style="--tag:%s" title="%s">%s</th>' % (_hex(l.get('color')), e(l['name']), e(name))
         else:
             head += '<th scope="col" class="corr-stage">%s</th>' % e(name)
+    if 'Where</th>' not in head:
+        head += '<th scope="col">Where</th>'
     body, details, notes = '', '', ''
+    grp = groups(spec)
+    first = {g['rules'][0]: g for g in grp}
+    shown = {n for g in grp for n in g['rules']}
+    rowbodies = {}
     for n, r in enumerate(spec['rules']):
         ctx = r['context']
         where = where_text(ctx, lambda s: '<span class="corr-ctx">' + e(s) + '</span>') if ctx not in ('', 'medial') else where_text(ctx)
         tag = ' <span class="corr-tend" title="A tendency: not without exceptions">tendency</span>' if r['status'] == 'tendency' else ''
-        tds = ''
-        for k, _name, l in cols:
+        tds, std = '', ''
+        g0 = next((g for g in grp if n in g['rules']), None)
+        for k, _name, l in sorted(cols, key=lambda c: c[2] is not None):
             v = r['reflex'].get(k)
+            if g0 is None:                                 # a sound merged into another's row: no row of its own
+                if l is None:
+                    continue
+                span, rs = 1, ''
+            else:                                          # equal neighbours within one proto-sound are one merged cell, in every column
+                same = lambda m: spec['rules'][m]['reflex'].get(k) == v and spec['rules'][m]['effect'].get(k) == r['effect'].get(k)
+                i = g0['rules'].index(n)
+                if i > 0 and same(g0['rules'][i - 1]):
+                    continue
+                span = 1
+                for m in g0['rules'][i + 1:]:
+                    if not same(m):
+                        break
+                    span += 1
+                rs = f' rowspan="{span}"' if span > 1 else ''
+            if l is None:
+                std += f'<td class="corr-stage"{rs}>' + ('<span class="corr-form">' + e(v) + '</span>' if v else '\u2013') + '</td>'
+                continue
             if v is None:
-                tds += '<td class="corr-same">\u2013</td>'
+                tds += f'<td class="corr-same"{rs}>\u2013</td>'
                 continue
             fx = r['effect'].get(k)
             mark = f'<sup class="corr-fx" title="{e(effect_text(fx))}">+</sup>' if fx else ''
             style = ' style="--cell-bg:%s2e"' % _hex(l.get('color')) if l else ''
-            tds += f'<td class="corr-cell"{style}><span class="corr-form">{e(v)}</span>{mark}</td>'
-        body += f'<tr data-rule="{n}"><th scope="row" class="corr-proto"><span class="corr-form">*{e(r["proto"])}</span>{tag}</th><td class="corr-where">{where}</td>{tds}</tr>'
+            tds += f'<td class="corr-cell"{style}{rs}><span class="corr-form">{e(v)}</span>{mark}</td>'
+        g = first.get(n)
+        cls = ' class="corr-first"' if g else ''
+        label = f'<th scope="row" class="corr-proto" rowspan="{len(g["rules"])}"><span class="corr-form">{" / ".join("*" + e(x) for x in g["protos"])}</span></th>' if g else ''
+        if n in shown:
+            rowbodies[n] = f'<tr data-rule="{n}"{cls}>{label}{std}<td class="corr-where">{where}{tag}</td>{tds}</tr>'
         # the rule in detail: its notation, what it does to the neighbours, the note, and the examples
         lines = f'<div class="corr-notation">{e(rule_notation(r, spec, languages))}</div>'
         for k, _name, l in cols:
@@ -485,6 +548,8 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
         if anchors:                                           # the reader sees the table and its notes; the rules with their examples and checks are for the author (the preview)
             continue
         details += f'<details class="corr-rule"><summary><span class="corr-form">*{e(r["proto"])}</span> {where}{tag}{badge}</summary>{lines}</details>'
+    for g in grp:
+        body += ''.join(rowbodies[n] for n in g['rules'])
     legend = ''
     if spec['classes']:
         legend = '<div class="corr-classes">' + '; '.join(f'<b>{e(n)}</b> = {e(m)}' for n, m in spec['classes'].items()) + '</div>'
@@ -506,10 +571,14 @@ def render_latex(spec, languages, render_text=None, lab=None):
     label = ('\\label{tab:%s}\n' % spec['label']) if spec.get('label') else ''
     head = f'{tex(spec["proto"])} & Where & ' + ' & '.join(tex(n) for _k, n in cols) + r' \\'
     rows = []
-    for r in spec['rules']:
-        where = where_text(r['context']).replace('word-medially', 'medially')
-        cells = [tex(r['reflex'].get(k, '--')) + ('$^{+}$' if k in r['effect'] else '') for k, _n in cols]
-        rows.append(f'{tex("*" + r["proto"])}{" (tendency)" if r["status"] == "tendency" else ""} & {tex(where)} & ' + ' & '.join(cells) + r' \\')
+    for g in groups(spec):
+        for i, n in enumerate(g['rules']):
+            r = spec['rules'][n]
+            where = where_text(r['context']).replace('word-medially', 'medially')
+            cells = [tex(r['reflex'].get(k, '--')) + ('$^{+}$' if k in r['effect'] else '') for k, _n in cols]
+            first = tex(' / '.join('*' + x for x in g['protos'])) if i == 0 else ''
+            rows.append(f'{first} & {tex(where)}{" (tendency)" if r["status"] == "tendency" else ""} & ' + ' & '.join(cells) + r' \\')
+        rows[-1] += r' \addlinespace[2pt]'
     note = '\\\\[2pt]{\\footnotesize A dash: the sound is the same as in the proto-language; $\\varnothing$: the sound is lost; $^{+}$: a neighbouring sound changes too.}' if spec['rules'] else ''
     spec_cols = 'll|' + '|'.join('c' for _ in cols)
     return ('\\begin{table}[ht]\n\\centering\n\\caption{%s}\n%s{\\ipafont\\resizebox{\\linewidth}{!}{%%\n\\begin{tabular}{%s}\n\\toprule\n%s\n\\midrule\n%s\n\\bottomrule\n\\end{tabular}}}\n\\end{table}\n'
