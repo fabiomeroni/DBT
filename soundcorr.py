@@ -577,7 +577,6 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     legend = ''
     if spec['classes']:
         legend = '<div class="corr-classes">' + '; '.join(f'<b>{e(n)}</b> = {e(m)}' for n, m in spec['classes'].items()) + '</div>'
-    legend += '<div class="corr-legend">A dash means that the sound is the same as in the proto-language. ∅ means that the sound is lost.' + (' Vː means that it is lost and the vowel before it is lengthened.' if any(LENGTH in r['reflex'].values() for r in spec['rules']) else '') + (' “+” marks a reflex that also changes a neighbouring sound (hover over it).' if any(r['effect'] for r in spec['rules']) else '') + '</div>'
     ident = f' id="{e(_cap.anchor("table", spec["label"]))}" data-label="{e(spec["label"])}"' if spec.get('label') and anchors else ''
     names = [l['name'] for l in (languages_of(spec, languages) or languages)]
     return (f'<figure class="phonotable corr" data-kind="correspondences"{ident}>{_cap.caption_html("table", number, _cap.fill_language(spec["caption"], names, lab), lab)}'
