@@ -1,0 +1,18 @@
+{
+ "NONDUM₁": {
+  "full": "Pre-verbal negator (NONDUM)",
+  "desc": "First element of the discontinuous negation construction. Occupies pre-verbal position."
+ },
+ "NONDUM₂": {
+  "full": "Post-verbal negator (NONDUM)",
+  "desc": "Second element of the discontinuous negation construction. Follows the verbal complex."
+ },
+ "NONDUM": {
+  "full": "Negator (nondum-type)",
+  "desc": "Element of the discontinuous negation construction. Semantically related to Latin nondum \"not yet\"."
+ },
+ "POSS:1INCL.PL": {
+  "full": "1st person inclusive plural possessive",
+  "desc": "Possessive clitic or suffix marking the 1st person inclusive plural possessor."
+ }
+}
