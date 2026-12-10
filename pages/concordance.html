@@ -41,7 +41,7 @@
 .cc-hit { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) auto minmax(0, 1fr) 13rem; column-gap: 0.7rem; align-items: baseline;
   padding: 0.38rem 0.3rem 0.1rem; border-top: 1px solid var(--border-lt); font-family: 'DejaVu Serif', serif; font-size: 1.14rem; line-height: 1.45; }
 .cc-hit:hover { background: #eff6fc; }
-.cc-lang { font-family: 'DejaVu Serif', serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; text-align: center; border-radius: 3px; padding: 0.05rem 0.25rem; align-self: center; }
+.cc-lang { font-family: 'DejaVu Serif', serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; text-align: center; padding: 0.05rem 0.25rem; align-self: center; }
 .cc-left { text-align: right; color: #2a4766; overflow-wrap: anywhere; }
 .cc-right { text-align: left; color: #2a4766; overflow-wrap: anywhere; }
 .cc-match { background: #f4dfa4; color: #16314d; font-weight: 600; border-radius: 2px; padding: 0 0.12rem; white-space: pre-wrap; }
@@ -354,7 +354,7 @@ function render() {
       : `<span class="cc-form">${esc(h.sentence)}</span>${h.translation && scope !== 'translation' ? '‘' + esc(h.translation) + '’' : ''}`;
     const gloss = scope === 'forms' && h.gloss ? `<span class="cc-gloss">${window.dbtGlossHTML(h.gloss)}</span>` : '';
     return `<div class="cc-hit">
-      <span class="cc-lang" style="background:${colorOf(h.lang)};" title="${esc(nameOf(h.lang))}">${esc(abbrOf(h.lang))}</span>
+      <span class="cc-lang" style="color:${colorOf(h.lang)};" title="${esc(nameOf(h.lang))}">${esc(abbrOf(h.lang))}</span>
       <span class="cc-left${h.leftAdj ? ' adj-l' : ''}">${h.leftCut ? '… ' : ''}${esc(h.left)}</span>${h.leftAdj ? '' : ' '}<mark class="cc-match" title="${esc(tip)}">${esc(h.match)}</mark>${h.rightAdj ? '' : ' '}<span class="cc-right${h.rightAdj ? ' adj-r' : ''}">${esc(h.right)}${h.rightCut ? ' …' : ''}</span>
       <span class="cc-src"><a href="${esc(h.link)}" title="Open this sentence in its text">${esc(h.label)}</a></span>
       <div class="cc-transl">${second}${gloss}</div>
