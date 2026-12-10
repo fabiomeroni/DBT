@@ -18,6 +18,7 @@ const MARKUP = {
   example: ()    => '{{example: negation_example_01}}',
   entry:   ()    => '{{entry: speech}}',
   source:  ()    => '{{source: Author 2020, p. 12}}',
+  note:    (sel) => `{{note: ${sel || 'Text of the note'}}}`,
   glossary: (sel) => `{{glossary: ${sel || 'predicate'}}}`,
 };
 
@@ -134,6 +135,8 @@ function mdEditorHTML(id, o) {
                 title="Entry shortcode">{{entry}}</button>
         <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','source')"
                 title="Cite a reference (see the References page)">{{source}}</button>
+        <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','note')"
+                title="A note in the margin, numbered automatically">{{note}}</button>
       </div>
       <textarea id="textarea-${id}" spellcheck="false"
                 style="border-radius:0 0 4px 4px;"></textarea>
@@ -142,6 +145,7 @@ function mdEditorHTML(id, o) {
         <ul>
           <li><code>{{example: ID}}</code> — numbered example from "Examples from papers"</li>
           <li><code>{{entry: ID}}</code> — inline word chip from dictionary XML</li>
+          <li><code>{{note: text}}</code> — a note in the margin, beside the line where you write it; the numbers are automatic</li>
           <li><code>{{source: Author 2020}}</code> — cite a reference: (Author, 2020). Add <code>, p. 12</code> for a page, <code>, narrative</code> for Author (2020), or cite several with <code>;</code>. The reference's key works too</li>
           <li><code>![the caption](images/file.jpg)</code> — uploaded image. On a line of its own it is a <b>figure</b>: the caption you write between the brackets goes below it as “Figure 3 – …”, the number being automatic through the whole grammar (an image in the middle of a line of text has no caption). Charts made in the Phonological table tab are numbered as tables, above. To be able to refer to a figure, give it a label after the image: <code>![the caption](images/map.png){#map}</code> (a chart has a Label box).</li>
         <li><code>{{glossary: id}}</code> — a link to an entry of the <b>Glossary</b>, reading as its term, with its definition as a tooltip; <code>{{glossary: id | the text shown}}</code> shows your own words. The Glossary button lists the entries.</li>
