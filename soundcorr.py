@@ -5,7 +5,7 @@ Sound correspondences for the grammar: a table that says, for each sound of a pr
 It is one more kind of phonological table (`kind: "correspondences"`), written into a section as the same fenced block the other charts use:
 
     ```phonotable
-    {"kind": "correspondences", "caption": "Reflexes of PTB consonants", "label": "corr-cons", "proto": "PTB", "stages": [],
+    {"kind": "correspondences", "caption": "Reflexes of the consonants of the proto-language", "label": "corr-cons", "proto": "PL", "stages": [],
      "classes": {"N": "m n ŋ"},
      "rules": [{"proto": "*nd", "context": "#_", "reflex": {"drg": "t͡ʃ", "lkn": "r"}, "effect": {"lkn": "prev-long"}, "status": "regular", "note": ""}]}
     ```
@@ -107,7 +107,7 @@ def clean(spec, language_codes=None):
             stages.append(s)
     proto = _one(spec.get('proto'), MAX_NAME) if isinstance(spec.get('proto'), str) else ''
     if not proto:
-        return None, 'Give the name of the proto-language the sounds come from (for example PTB).'
+        return None, 'Give the name of the proto-language the sounds come from (for example PL).'
     stages = [s for s in stages if s != proto]
     keys = set(language_codes or []) | {'stage:' + s for s in stages}          # a reflex is for a language of the project or for an intermediate stage
     rules = []
@@ -470,7 +470,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, examples=N
     by = {l['code']: l for l in languages}
     cols = [('stage:' + s, s, None) for s in spec['stages']] + [(l['code'], str(l.get('abbr') or l['code']).upper(), l) for l in languages_of(spec, languages)]
     head = f'<th scope="col" class="corr-proto">{e(spec["proto"])}</th>'
-    for _k, name, l in sorted(cols, key=lambda c: c[2] is not None):    # the stages (PTB) come right after the proto-language, then the context, then the languages
+    for _k, name, l in sorted(cols, key=lambda c: c[2] is not None):    # the stages (later proto-languages) come right after the proto-language, then the context, then the languages
         if l is not None and 'Where</th>' not in head:
             head += '<th scope="col">Where</th>'
         if l:
