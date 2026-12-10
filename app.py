@@ -1189,6 +1189,7 @@ def _refs_save(refs):
         json.dump({'references': refs}, f, ensure_ascii=False, indent=1)
     os.replace(tmp, REFERENCES_FILE)
 
+_NOTE_RE = re.compile(r'\{\{\s*note\s*:((?:[^{}]|\{\{[^{}]*\}\})*)\}\}', re.S)          # {{note: text}}, the text may hold other shortcodes
 _SOURCE_RE = re.compile(r'\{\{\s*source\s*:\s*([^\}]+)\}\}')
 
 def _grammar_citations():
@@ -1591,6 +1592,14 @@ def render_grammar(md_text, offsets=(0, 0), glossary_base='glossary.html', ref_b
 
     # A shortcode alone on a line becomes <p>{{…}}</p>; the block it expands to must not sit in a <p>
     html = re.sub(r'<p>\s*(\{\{\s*(?:example|cite)\s*:[^}]*\}\})\s*</p>', r'\1', html)
+
+    # {{note: text}}: a note for the margin, numbered in the order of the text (the number is repeated beside the note)
+    notes = [0]
+    def _note(m):
+        notes[0] += 1
+        n = notes[0]
+        return f'<sup class="fn-ref">{n}</sup><span class="fn-note"><sup class="fn-num">{n}</sup>{m.group(1).strip()}</span>'
+    html = _NOTE_RE.sub(_note, html)
 
     # {{example:}} and {{cite:}} share one counter, numbered in document order
     counter = [0]
@@ -4684,7 +4693,24 @@ def _md_to_latex_body(source, cited=None):
     return phono.put_back(result, phono_blocks, PROJECT['languages'], 'latex', render_text=lambda t: captions_lib.latex_text(t, by_label, _le))
 
 def _apply_inline(text):
-    """Apply inline Markdown formatting and escape for LaTeX."""
+    """Apply inline Markdown formatting and escape for LaTeX. A {{note: …}} is a footnote."""
+    notes, out, i = [], '', 0
+    for m in re.finditer(r'\{\{\s*note\s*:', text):
+        if m.start() < i:
+            continue
+        depth, j = 2, m.end()                                  # the note ends at the }} that closes its {{ (braces of LaTeX commands inside it balance)
+        while j < len(text) and depth:
+            depth += {'{': 1, '}': -1}.get(text[j], 0)
+            j += 1
+        if depth:
+            continue
+        notes.append(_apply_inline(text[m.end():j - 2].strip()))
+        out += text[i:m.start()] + f'\x00{len(notes) - 1}\x00'
+        i = j
+    text = out + text[i:]
+    return re.sub('\x00(\\d+)\x00', lambda m: '\\footnote{' + notes[int(m.group(1))] + '}', _apply_inline_plain(text))
+
+def _apply_inline_plain(text):
     # Bold before italic to handle **...**
     text = re.sub(r'\*\*(.+?)\*\*', lambda m: f'\\textbf{{{_le(m.group(1))}}}', text)
     text = re.sub(r'\*(.+?)\*',     lambda m: f'\\textit{{{_le(m.group(1))}}}', text)
