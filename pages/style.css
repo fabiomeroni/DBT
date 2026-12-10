@@ -446,11 +446,11 @@ html.one-language .filter-row-lang { display: none; }   /* texts: language filte
 .caption .cap-label { font-weight: 700; color: var(--ink); }
 .phonotable figcaption.caption { margin-bottom: 0.45rem; }
 /* a table is as wide as its contents, and its caption is as wide as the table: centred when it fits on one line, justified when it takes several (grammar.html sets .cap-multi) */
-figure.phonotable { display: table; max-width: 100%; }
+figure.phonotable { display: table; max-width: 100%; margin-left: auto; margin-right: auto; }
 figure.phonotable > figcaption.caption { display: table-caption; caption-side: top; }
 .caption { text-align: center; }
 .caption.cap-multi { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-figure.grammar-figure { margin: 1.5rem 0; max-width: 100%; width: fit-content; }
+figure.grammar-figure { margin: 1.5rem auto; max-width: 100%; width: fit-content; }
 .grammar-section figure.grammar-figure img { margin: 0 0 0.55rem; }
 figure.grammar-figure figcaption.caption { max-width: 46rem; margin: 0 auto; }
 .phono-scroll { overflow-x: auto; max-width: 100%; }
@@ -724,7 +724,7 @@ a.gloss-link:hover { color: var(--gold); border-bottom-style: solid; }
 .sc { font-variant-caps: all-small-caps; text-transform: none; letter-spacing: 0.05em; }
 
 /* Running text is justified and hyphenated, as in a printed book */
-.grammar-section p, .about-main p, .lang-section p, .dbt-card p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.grammar-section :is(p, li, dd, blockquote), .about-main p, .lang-section p, .dbt-card p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .grammar-section p.example-note { text-align: left; }
 
 /* Settings: the glossing abbreviations */
