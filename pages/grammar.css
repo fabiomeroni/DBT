@@ -206,3 +206,15 @@
 .toc-intro .toc-lot { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border-lt); }
 .toc-intro .toc-lot h3 { font-size: 0.85rem; font-weight: 700; color: var(--ink-light); margin: 0 0 0.5rem; letter-spacing: 0.02em; }
 .toc-intro .toc-lot ol li { font-size: 0.95rem; margin-bottom: 0.2rem; }
+
+/* ── Notes in the margin: {{note: …}} ── a strip of about an eighth of the window to the right of the text */
+.grammar-section { --fn-w: clamp(9rem, 12.5vw, 17rem); --fn-gap: 1.6rem; padding-right: calc(var(--fn-w) + var(--fn-gap)); }
+.fn-ref, .fn-num { font-family: 'DejaVu Serif', serif; font-size: 0.7em; line-height: 0; vertical-align: super; color: var(--gold); font-weight: 600; font-style: normal; }
+.fn-ref { margin-left: 1px; }
+.fn-num { margin-right: 0.3em; }
+.fn-note { float: right; clear: right; width: var(--fn-w); margin: 0.1rem calc(-1 * (var(--fn-w) + var(--fn-gap))) 0.7rem 0;
+           font-family: 'DejaVu Serif', serif; font-size: 0.8rem; line-height: 1.4; text-align: left; hyphens: auto; -webkit-hyphens: auto; color: var(--ink-mid); font-style: normal; font-weight: 400; }
+@media (max-width: 1000px) {                              /* no room for a strip: the note stands under the line, set apart */
+  .grammar-section { padding-right: 0; }
+  .fn-note { float: none; display: block; width: auto; margin: 0.35rem 0 0.5rem 1rem; padding-left: 0.7rem; border-left: 2px solid var(--border); }
+}
