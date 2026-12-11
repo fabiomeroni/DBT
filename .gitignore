@@ -1,7 +1,6 @@
-# Runtime data (never committed)
+# uploads, backups, the author's password (hashed) and the key that signs login cookies
+data/
 uploads/
-
-# Secrets: the author password (hashed) and the key that signs login cookies
 instance/
 
 # Python
@@ -11,5 +10,5 @@ venv/
 .venv/
 .env
 
-# Test output (rebuilt at every run)
+# Test output (at every run)
 tests/output/
