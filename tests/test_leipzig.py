@@ -1,5 +1,4 @@
-"""Direct tests of pages/leipzig.js: the standard abbreviations of the Leipzig Glossing Rules and the matcher that offers them while a gloss is typed.
-The code is run by node: no page.   Run alone with:  python tests/test_leipzig.py"""
+# Direct tests of web/js/leipzig.js (run by node)
 import json, subprocess
 from pathlib import Path
 
@@ -12,7 +11,7 @@ def check(name, got, want):
     else: bad += 1; print(f"✗ {name}\n    got : {got!r}\n    want: {want!r}")
 
 def node(expr):
-    script = "global.window = {}; require(%s); console.log(JSON.stringify(%s));" % (json.dumps(str(ROOT / "pages" / "leipzig.js")), expr)
+    script = "global.window = {}; require(%s); console.log(JSON.stringify(%s));" % (json.dumps(str(ROOT / "web" / "js" / "leipzig.js")), expr)
     p = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=60)
     if p.returncode != 0: raise RuntimeError(p.stderr)
     return json.loads(p.stdout)

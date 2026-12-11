@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparative Grammar</title>
+<script src="/project.js"></script>
+<script src="/colors.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="grammar.css">
+</head>
+<body>
+
+<!-- ── New section modal ── -->
+<div class="dbt-modal-backdrop" id="new-section-modal">
+  <div class="dbt-modal">
+    <h3>Add grammar section</h3>
+    <p class="modal-desc">Enter a title for the new section. A section ID will be generated automatically.</p>
+    <input type="text" id="new-section-title" placeholder="e.g. Pronouns"
+           style="width:100%;font-family:'DejaVu Serif',serif;font-size:1rem;
+                  padding:6px 10px;border:1px solid var(--border);border-radius:3px;
+                  outline:none;box-sizing:border-box;margin-bottom:0.75rem;">
+    <div class="dbt-modal-msg" id="new-section-msg"></div>
+    <div class="dbt-modal-row">
+      <button class="modal-btn" id="new-section-cancel">Cancel</button>
+      <button class="modal-btn primary" id="new-section-submit">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Login modal ── -->
+<div class="dbt-modal-backdrop" id="login-modal">
+  <div class="dbt-modal">
+    <h3>Author login</h3>
+    <input type="password" id="login-pw" placeholder="Password" autocomplete="current-password">
+    <div class="dbt-modal-msg" id="login-msg"></div>
+    <div class="dbt-modal-row">
+      <button class="modal-btn" id="login-cancel">Cancel</button>
+      <button class="modal-btn primary" id="login-submit">Log in</button>
+    </div>
+  </div>
+</div>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">◬ {{project.name}}</a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="grammar.html" class="active">Grammar</a></li>
+    <li><a href="texts.html">Texts</a></li>
+    <li><a href="dictionary.html">Dictionary</a></li>
+    <li><a href="references.html">References</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+  <div class="topnav-auth">
+    <button class="auth-btn login-btn" title="Author login">Author</button>
+    <button class="auth-btn logout-btn" style="display:none;">Logout</button>
+  </div>
+  <div class="topnav-right">{{project.nav.grammar}}</div>
+</nav>
+
+<div class="grammar-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="grammar-sidebar">
+    <span class="sidebar-section-label">Contents</span>
+    <ul class="toc-list" id="toc-list">
+      <!-- populated dynamically after sections load -->
+    </ul>
+    <button class="sidebar-add-btn" id="add-section-btn">＋ Add section</button>
+
+    <a href="/api/grammar/export/latex" download="grammar.tex"
+       style="display:block;margin:0.6rem 1rem 0;
+              font-family:'DejaVu Serif',serif;font-size:0.78rem;
+              color:var(--ink-light);text-align:center;
+              border:1px solid var(--border);border-radius:3px;
+              padding:4px 0 5px;text-decoration:none;
+              transition:color 0.12s,border-color 0.12s,background 0.12s;"
+       onmouseover="this.style.color='var(--gold)';this.style.borderColor='var(--gold)'"
+       onmouseout="this.style.color='';this.style.borderColor=''">
+      Export LaTeX
+    </a>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="grammar-main">
+    <!-- TOC overview — shown before grammar sections, built dynamically -->
+    <div class="toc-intro" id="toc-intro" style="display:none;">
+      <h2>Contents</h2>
+      <ol id="toc-intro-list"></ol>
+      <div id="toc-tables" class="toc-lot" style="display:none;"><h3>Index of tables</h3><ol id="toc-tables-list"></ol></div>
+      <div id="toc-figures" class="toc-lot" style="display:none;"><h3>Index of figures</h3><ol id="toc-figures-list"></ol></div>
+    </div>
+
+    <div id="sections-container"></div>
+  </main>
+
+</div>
+
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<script src="leipzig.js"></script>
+<script src="display.js"></script>
+<script src="phonotable.js"></script>
+<script src="phonotip.js"></script>
+<script src="editor.js"></script>
+<script>
+'use strict';
+
+// The languages come from the project (project/project.json, through /project.js)
+const LANGS  = DBT.names;
+const COLORS = DBT.colorByName;
+
+function onAuthChange(loggedIn) {
+  // Add-section sidebar button
+  const addBtn = document.getElementById('add-section-btn');
+  if (addBtn) addBtn.classList.toggle('visible', loggedIn);
+  // Per-section delete buttons
+  document.querySelectorAll('.delete-tab').forEach(b =>
+    b.classList.toggle('visible', loggedIn)
+  );
+}
+
+// ── Captions: centred on one line, justified on several ──
+function fitCaptions() {
+  document.querySelectorAll('.grammar-section .caption').forEach(c => {
+    c.classList.remove('cap-multi');
+    const lh = parseFloat(getComputedStyle(c).lineHeight) || 24;
+    if (c.getBoundingClientRect().height > lh * 1.5) c.classList.add('cap-multi');
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCaptions());
+window.addEventListener('resize', () => { clearTimeout(fitCaptions._t); fitCaptions._t = setTimeout(fitCaptions, 150); });
+
+// ── TOC builder ────────────────────────────────────────────────
+// Called after all sections have loaded. Scans every h2/h3 that has
+// an id (added by Python-Markdown's toc extension) and builds:
+//   • the sidebar .toc-list  (compact, scrollspy-linked)
+//   • the .toc-intro block   (shown at top of main content)
+// The sections are numbered by the page: 1, 1.1, 1.2, 2 … (h2, h3, h4 in the order of the grammar). A number typed in a title
+// ("§1 Pronouns", "2.1 Person") is not shown: the page gives it.
+const TYPED_NUMBER = /^(?:§\s*\d+(?:\.\d+)*\.?|\d+(?:\.\d+)+\.?|\d+\.)\s+/;
+function numberHeadings() {
+  const c = [0, 0, 0];
+  document.querySelectorAll('#sections-container h2, #sections-container h3, #sections-container h4').forEach(h => {
+    h.querySelectorAll(':scope > .sec-num').forEach(x => x.remove());
+    const lvl = Number(h.tagName[1]) - 2;
+    c[lvl]++; for (let i = lvl + 1; i < 3; i++) c[i] = 0;
+    const num = c.slice(0, lvl + 1).join('.');
+    const first = [...h.childNodes].find(n => n.nodeType === 3);
+    if (first) first.nodeValue = first.nodeValue.replace(TYPED_NUMBER, '');
+    const s = document.createElement('span');
+    s.className = 'sec-num'; s.textContent = num;
+    h.insertBefore(s, h.firstChild);
+    h.dataset.num = num;
+  });
+}
+function headingTitle(h) {
+  const k = h.cloneNode(true); k.querySelectorAll('.sec-num').forEach(x => x.remove());
+  return h.dataset.num + ' ' + k.textContent.trim();
+}
+
+// The indexes of tables and of figures: every caption of the grammar, in order, linked to its table or figure
+function buildCaptionIndexes() {
+  [['table', 'toc-tables'], ['figure', 'toc-figures']].forEach(([kind, box]) => {
+    const list = document.getElementById(box + '-list');
+    list.innerHTML = '';
+    let n = 0;
+    document.querySelectorAll('#sections-container figcaption.caption-' + kind).forEach(cap => {
+      const host = cap.closest('figure, .phonotable') || cap;
+      if (!host.id) host.id = 'auto-' + kind + '-' + (n + 1);
+      n++;
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = '#' + host.id; a.textContent = cap.textContent.trim();
+      a.addEventListener('click', e => { e.preventDefault(); host.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      li.appendChild(a); list.appendChild(li);
+    });
+    document.getElementById(box).style.display = n ? '' : 'none';
+  });
+}
+
+function buildTOC() {
+  setTimeout(fitCaptions, 0);                                   // the captions are measured once the page has them
+  numberHeadings();
+  buildCaptionIndexes();
+  const sideList  = document.getElementById('toc-list');
+  const introList = document.getElementById('toc-intro-list');
+  const intro     = document.getElementById('toc-intro');
+  sideList.innerHTML  = '';
+  introList.innerHTML = '';
+
+  const headings = document.querySelectorAll(
+    '#sections-container h2[id], #sections-container h3[id]'
+  );
+
+  if (!headings.length) return;
+
+  headings.forEach(h => {
+    const level  = h.tagName.toLowerCase(); // 'h2' or 'h3'
+    const anchor = h.id;
+    const text   = headingTitle(h);
+
+    // ── Sidebar entry ──
+    const li = document.createElement('li');
+    li.className = level === 'h3' ? 'toc-h3' : '';
+    const a = document.createElement('a');
+    a.href = '#' + anchor;
+    a.textContent = text;
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    li.appendChild(a);
+    sideList.appendChild(li);
+
+    // ── Intro block entry ──
+    const li2 = document.createElement('li');
+    li2.className = level === 'h3' ? 'intro-h3' : '';
+    const a2 = document.createElement('a');
+    a2.href = '#' + anchor;
+    a2.textContent = text;
+    a2.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    li2.appendChild(a2);
+    introList.appendChild(li2);
+  });
+
+  intro.style.display = '';
+}
+
+// ── Section loading ────────────────────────────────────────────
+async function loadSection(id) {
+  const container = document.getElementById('sections-container');
+  const wrap = document.createElement('div');
+  wrap.className = 'grammar-section';
+  wrap.id = id;
+  wrap.innerHTML = `
+    <button class="delete-tab${isLoggedIn ? ' visible' : ''}"
+            onclick="deleteSection('${id}')"
+            title="Delete this section">Delete</button>
+    <button class="edit-tab section-edit${isLoggedIn ? ' visible' : ''}" onclick="enterEditMode('${id}')"
+            title="Edit this section">Edit</button>
+    <div class="section-content" id="content-${id}">
+      <p class="section-loading">Loading…</p>
+    </div>
+    ${mdEditorHTML(id, { onCancel: 'cancelEdit', onSave: 'saveSection', saveLabel: 'Save &amp; render' })}`;
+  container.appendChild(wrap);
+  PhonoEditor.tabs(id);
+  PhonoEditor.mount(id);
+
+  try {
+    const resp = await fetch('/api/grammar/' + id);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    document.getElementById('content-' + id).innerHTML = data.html;
+    bindDictLinksInSection(document.getElementById('content-' + id));
+    bindDictLinksInSection(document.getElementById('content-' + id));
+  } catch(e) {
+    document.getElementById('content-' + id).innerHTML =
+      '<p class="section-error">Could not load section ' + id + ': ' + e.message + '</p>';
+  }
+}
+
+// The tables and the figures are numbered through the whole grammar, so when one section changes the others are shown again with their new numbers
+async function renumberOthers(exceptId) {
+  for (const el of document.querySelectorAll('#sections-container .grammar-section')) {
+    const sid = el.id;
+    if (!sid || sid === exceptId) continue;
+    const box = document.getElementById('content-' + sid);
+    if (!box || box.style.display === 'none') continue;               // a section that is being edited is left alone
+    try {
+      const d = await (await fetch('/api/grammar/' + sid)).json();
+      if (d.html && d.html !== box.innerHTML) { box.innerHTML = d.html; bindDictLinksInSection(box); }
+    } catch (e) { /* the next save will do it */ }
+  }
+  buildTOC();                                                   // the numbers of the sections and the indexes follow
+}
+
+// ── Edit mode ──────────────────────────────────────────────────
+async function enterEditMode(id) {
+  if (!isLoggedIn) { showLoginModal(); return; }
+  try {
+    const resp = await fetch('/api/grammar/' + id + '/source');
+    if (resp.status === 401) { showLoginModal(); return; }
+    const data = await resp.json();
+    document.getElementById('textarea-' + id).value = data.source;
+    PhonoEditor.showText(id);
+    document.getElementById('content-' + id).style.display = 'none';
+    document.getElementById('editor-' + id).classList.add('visible');
+  } catch(e) { alert('Could not load source: ' + e.message); }
+}
+
+async function saveSection(id) {
+  const source = document.getElementById('textarea-' + id).value;
+  try {
+    const resp = await fetch('/api/grammar/' + id, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({source})
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      document.getElementById('content-' + id).innerHTML = data.html;
+      cancelEdit(id);
+      buildTOC(); // headings may have changed
+      renumberOthers(id); // a table or a figure more or less here changes the numbers of those that follow
+    }
+  } catch(e) { alert('Save failed: ' + e.message); }
+}
+
+function cancelEdit(id) {
+  document.getElementById('content-' + id).style.display = '';
+  document.getElementById('editor-' + id).classList.remove('visible');
+}
+
+// ── Editor helpers ─────────────────────────────────────────────
+
+// a link such as grammar.html#tab-consonants goes to the table or the figure, once the sections are on the page
+function scrollToHash() {
+  if (location.hash.length < 2) return;
+  const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60);
+}
+
+// ── Delete section ─────────────────────────────────────────────
+async function deleteSection(id) {
+  if (!isLoggedIn) { showLoginModal(); return; }
+  // Get the section heading text for the confirmation message
+  const heading = document.querySelector(`#${id} h2, #${id} h3`);
+  const label   = heading ? heading.textContent.trim() : id;
+  if (!confirm(`Delete section "${label}"?\n\nThis cannot be undone.`)) return;
+  try {
+    const resp = await fetch(`/api/grammar/${id}`, { method: 'DELETE' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    // Remove from DOM and rebuild TOC
+    document.getElementById(id)?.remove();
+    buildTOC();
+    renumberOthers(id);
+  } catch(e) { alert('Delete failed: ' + e.message); }
+}
+
+// ── Add new section ────────────────────────────────────────────
+function bindAddSection() {
+  const btn    = document.getElementById('add-section-btn');
+  const modal  = document.getElementById('new-section-modal');
+  const input  = document.getElementById('new-section-title');
+  const msg    = document.getElementById('new-section-msg');
+  const cancel = document.getElementById('new-section-cancel');
+  const submit = document.getElementById('new-section-submit');
+
+  btn.addEventListener('click', () => {
+    if (!isLoggedIn) { showLoginModal(); return; }
+    input.value = ''; msg.textContent = '';
+    modal.classList.add('visible');
+    setTimeout(() => input.focus(), 60);
+  });
+  cancel.addEventListener('click', () => modal.classList.remove('visible'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('visible'); });
+
+  async function doCreate() {
+    const title = input.value.trim();
+    if (!title) { msg.textContent = 'Please enter a title.'; msg.className='dbt-modal-msg error'; return; }
+    msg.textContent = ''; msg.className = 'dbt-modal-msg';
+    try {
+      const r = await fetch('/api/grammar', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ title })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        modal.classList.remove('visible');
+        await loadSection(d.id);
+        buildTOC();
+      } else {
+        msg.textContent = d.error || 'Failed to create section.';
+        msg.className = 'dbt-modal-msg error';
+      }
+    } catch(e) {
+      msg.textContent = 'Error: ' + e.message;
+      msg.className = 'dbt-modal-msg error';
+    }
+  }
+
+  submit.addEventListener('click', doCreate);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') doCreate(); });
+}
+
+// ── Scrollspy — tracks headings, not just sections ─────────────
+function bindScrollspy() {
+  window.addEventListener('scroll', () => {
+    const headings = document.querySelectorAll(
+      '#sections-container h2[id], #sections-container h3[id]'
+    );
+    let activeId = null;
+    headings.forEach(h => {
+      if (h.getBoundingClientRect().top < 130) activeId = h.id;
+    });
+    document.querySelectorAll('.toc-list a').forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+    });
+  }, {passive: true});
+}
+
+// ── Init ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  bindLoginModal();
+  await Promise.all([checkAuth(), loadGrammarDict()]);
+
+  const secResp = await fetch('/api/grammar')
+    .then(r => r.json())
+    .catch(() => ({ sections: [{ id: 's1' }] }));
+
+  for (const sec of secResp.sections) await loadSection(sec.id);
+
+  // Re-apply auth visibility now that section buttons exist in the DOM
+  updateAuthUI();
+
+  buildTOC();
+  bindScrollspy();
+  bindAddSection();
+  scrollToHash();
+});
+
+// ── Dictionary lookup for cited examples ─────────────────────
+const G_LANG_COLORS = DBT.colorByName;
+const G_ABBRS = DBT.abbrByName;
+const G_CODE2LANG = DBT.nameFromFileCode;
+const G_LANGS = DBT.names;
+const G_CODES = DBT.codeByName;
+let gDictById = {}, gDictByForm = {}, gDictByGloss = {}, gHideTimer = null;
+
+async function loadGrammarDict() {
+  try {
+    const r = await fetch('/api/dictionary/entries');
+    if (!r.ok) return;
+    const d = await r.json();
+    (d.entries||[]).forEach(e => {
+      gDictById[e.id] = e;
+      [e.gloss, ...(e.senses||[]).map(s => s.gloss)].forEach(g => { if (g) gDictByGloss[String(g).toLowerCase()] = e; });
+      Object.entries(e.forms||{}).forEach(([lang, form]) => {
+        if (!form || form==='—') return;
+        gDictByForm[`${lang}:${form.toLowerCase()}`] = e;
+        const clean = form.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+        if (clean !== form.toLowerCase()) gDictByForm[`${lang}:${clean}`] = e;
+      });
+    });
+  } catch(e) {}
+}
+
+function showGrammarTooltip(anchor, entry, glossMode, extraHTML) {
+  if (!entry && !extraHTML) return;
+  entry = entry || {forms: {}};
+  const tt = document.getElementById('grammar-tooltip');
+  const senses = entry.senses || [];
+  const line = senses.length > 1 ? senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id);
+  // the headword first (in the language of the word under the mouse), then its senses, then the other languages
+  const lc = (anchor.closest('[data-lang]') || {dataset: {}}).dataset.lang;
+  const fm = entry.forms || {};
+  const hw = (lc && fm[lc] && fm[lc] !== '—') ? fm[lc] : (anchor.textContent.trim() || Object.values(fm).find(f => f && f !== '—') || entry.id);
+  const sen = senses.length > 1 ? senses.map(s => `${s.n}. ${s.gloss}`).join('   ') : (entry.gloss || entry.id || '');
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  if (glossMode) {                                   // a gloss: the sense(s) on top, then the forms (and what the labels stand for)
+    document.getElementById('gtt-hw').textContent = sen || anchor.textContent.trim();
+    document.getElementById('gtt-def').innerHTML  = extraHTML || '';
+  } else {
+    document.getElementById('gtt-hw').textContent  = hw;
+    document.getElementById('gtt-def').textContent = line;
+  }
+  document.getElementById('gtt-equivs').style.display = entry.id ? 'flex' : 'none';
+  document.getElementById('gtt-equivs').innerHTML = G_LANGS.map(lang => {
+    const col = G_LANG_COLORS[lang]||'#888', form = entry.forms?.[G_CODES[lang]]||'—';
+    return `<span style="font-family:'DejaVu Sans Mono',monospace;font-size:.7rem;
+      background:rgba(255,255,255,.09);border-radius:2px;padding:1px 5px;">
+      <b style="color:${col};">${G_ABBRS[lang]}</b> ${form}</span>`;
+  }).join('');
+  tt.style.opacity = '1';
+  const rect = anchor.getBoundingClientRect(), tw = 280;
+  let left = rect.left + rect.width/2 - 20;
+  if (left + tw > window.innerWidth-8) left = window.innerWidth-tw-8;
+  if (left < 8) left = 8;
+  const ttH = tt.offsetHeight||90;
+  tt.style.left = left + 'px';
+  tt.style.top  = (rect.top-ttH-8 < 8)
+    ? (rect.bottom+8+window.scrollY)+'px'
+    : (rect.top-ttH-8+window.scrollY)+'px';
+}
+function hideGrammarTooltip() {
+  clearTimeout(gHideTimer);
+  gHideTimer = setTimeout(() => {
+    const tt = document.getElementById('grammar-tooltip');
+    if (tt) tt.style.opacity = '0';
+  }, 80);
+}
+
+function bindGlossHover(container) {
+  container.querySelectorAll('td.cite-fn-gloss, td.cite-gloss-cell, td.ex-gloss').forEach(el => {
+    const g = el.textContent.trim(); if (!g || g === '—') return;
+    const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const whole = gDictByGloss[g.toLowerCase()];
+    const rows = window.dbtAbbrExplain ? window.dbtAbbrExplain(g) : [];
+    const lex = whole || g.split(/[.\-=~:;,()<>\/\s]+/).filter(s => s && !/^[A-Z0-9\u2080-\u2089]+$/.test(s)).map(s => gDictByGloss[s.toLowerCase()]).find(Boolean);
+    if (!lex && !rows.length) return;
+    const html = rows.filter(r => !whole || r.full).map(r => `<div style="margin-top:2px;"><b>${esc(r.seg)}</b> ${r.full ? esc(r.full) : '<i>not defined yet</i>'}</div>`).join('');
+    el.addEventListener('mouseenter', () => {
+      clearTimeout(gHideTimer);
+      if (lex) showGrammarTooltip(el, lex, true, html);
+      else { showGrammarTooltip(el, null, true, html); document.getElementById('gtt-hw').textContent = g; }
+    });
+    el.addEventListener('mouseleave', hideGrammarTooltip);
+  });
+}
+
+function bindDictLinksInSection(container) {
+  if (!container) return;
+  // lexlinks from {{example:}} already have href — just add hover preview
+  container.querySelectorAll('a.lexlink[data-dict-id]').forEach(el => {
+    const entry = gDictById[el.dataset.dictId];
+    if (!entry) return;
+    el.addEventListener('mouseenter', () => { clearTimeout(gHideTimer); showGrammarTooltip(el, entry); });
+    el.addEventListener('mouseleave', hideGrammarTooltip);
+  });
+  // Cited words that carry an explicit dictionary entry (data-dict-id): link them directly,
+  // whatever orthography the dictionary happens to be written in.
+  container.querySelectorAll('td[data-dict-id]').forEach(el => {
+    const entry = gDictById[el.dataset.dictId];
+    if (!entry) return;
+    el.style.cursor = 'pointer';
+    el.style.textDecorationLine = 'underline';
+    el.style.textDecorationStyle = 'dotted';
+    el.addEventListener('mouseenter', () => { clearTimeout(gHideTimer); showGrammarTooltip(el, entry); });
+    el.addEventListener('mouseleave', hideGrammarTooltip);
+    el.addEventListener('click', () => {
+      const langName = G_CODE2LANG[el.dataset.lang] || el.dataset.lang;
+      window.location.href = `dictionary.html?lang=${encodeURIComponent(langName)}#${entry.id}`;
+    });
+  });
+
+  // Form cells from {{cite:}} — data-lang + data-form
+  container.querySelectorAll('[data-lang][data-form]').forEach(el => {
+    if (el.dataset.dictId) return;            // already linked explicitly above
+    const lang = el.dataset.lang, form = el.dataset.form;
+    if (!form || form==='—' || form==='—') return;
+    const clean = form.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+    const entry = gDictByForm[`${lang}:${form.toLowerCase()}`]||gDictByForm[`${lang}:${clean}`];
+    if (!entry) return;
+    // Cited words carry their column's gloss. Link by form only when that gloss agrees with the
+    // entry's gloss, so a homophone (same form, different gloss) is never tied to the wrong
+    // entry; an unglossed word is not linked until it has been glossed.
+    if (el.hasAttribute('data-gloss')) {
+      const gl = (el.dataset.gloss || '').trim().toLowerCase();
+      const gs = (entry.glosses && entry.glosses.length ? entry.glosses : [entry.gloss || '']).map(x => x.trim().toLowerCase());
+      if (!gl || !gs.includes(gl)) return;      // the gloss must be one of the entry's senses
+    }
+    el.style.cursor = 'pointer';
+    el.style.textDecorationLine = 'underline';
+    el.style.textDecorationStyle = 'dotted';
+    el.addEventListener('mouseenter', () => { clearTimeout(gHideTimer); showGrammarTooltip(el, entry); });
+    el.addEventListener('mouseleave', hideGrammarTooltip);
+    el.addEventListener('click', () => {
+      const langName = G_CODE2LANG[lang]||lang;
+      window.location.href = `dictionary.html?lang=${encodeURIComponent(langName)}#${entry.id}`;
+    });
+  });
+}
+
+
+// ── hovering a {{source: …}} citation shows the full reference ──
+(function () {
+  let tt = null;
+  function show(a) {
+    if (!tt) {
+      tt = document.createElement('div');
+      tt.style.cssText = 'position:fixed;z-index:400;max-width:min(430px,86vw);background:#16314d;color:#e3f0fb;font:0.92rem/1.45 "DejaVu Serif",serif;' +
+                         'padding:8px 12px;border-radius:4px;pointer-events:none;display:none;overflow-wrap:anywhere;';
+      document.body.appendChild(tt);
+    }
+    tt.innerHTML = a.dataset.ref || '';
+    tt.querySelectorAll('a').forEach(l => { l.style.color = '#a9cdee'; });
+    tt.style.display = 'block';
+    const r = a.getBoundingClientRect(), w = tt.offsetWidth, h = tt.offsetHeight;
+    let y = r.bottom + 6; if (y + h > innerHeight - 8) y = r.top - h - 6;
+    tt.style.left = Math.min(Math.max(8, r.left), innerWidth - w - 8) + 'px';
+    tt.style.top = Math.max(8, y) + 'px';
+  }
+  document.addEventListener('mouseover', e => { const a = e.target.closest && e.target.closest('.source-cite'); if (a) show(a); });
+  document.addEventListener('mouseout',  e => { if (tt && e.target.closest && e.target.closest('.source-cite')) tt.style.display = 'none'; });
+})();
+</script>
+
+<!-- ── Dictionary hover tooltip (for cited examples) ── -->
+<div id="grammar-tooltip" role="tooltip" aria-hidden="true" style="
+  position:fixed;z-index:9999;pointer-events:none;
+  opacity:0;transition:opacity 0.08s ease;max-width:300px;">
+  <div style="background:#16314d;color:#e3f0fb;border-radius:5px;
+              padding:9px 14px 10px;
+              
+              font-family:'DejaVu Serif',serif;font-size:0.9rem;line-height:1.5;">
+    <div id="gtt-hw"     style="font-family:'DejaVu Serif',serif;font-size:1.1rem;font-weight:500;color:#e3f0fb;"></div>
+    <div id="gtt-def"    style="color:#b5d2ec;margin-top:3px;font-size:0.86rem;"></div>
+    <div id="gtt-equivs" style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px;"></div>
+  </div>
+</div>
+</body>
+</html>

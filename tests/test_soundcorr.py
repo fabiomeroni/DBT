@@ -1,7 +1,7 @@
-"""Direct tests of soundcorr.py (sound correspondences): definition, contexts, matching, HTML, LaTeX, and its place in phonotable.py."""
+# Direct tests of dbt/soundcorr.py
 import sys, pathlib, json
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import soundcorr as sc, phonotable as pt
+from dbt import soundcorr as sc, phonotable as pt
 
 fails = []
 def ok(name, cond):

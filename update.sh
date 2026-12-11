@@ -1,16 +1,7 @@
 #!/usr/bin/env bash
-# Brings the server up to date with GitHub without ever stopping on "Aborting".
-#
-#   ./update.sh
-#
-# What it does, in order:
-#   1. keeps whatever was changed on the server (the author's edits made through the site, new files, anything) in a commit of its own, so nothing
-#      is lost and git has nothing left to complain about ("Your local changes would be overwritten", "untracked files would be overwritten");
-#   2. fetches GitHub and merges it in. Files changed on one side only are simply updated. If the SAME lines were changed on both sides, the
-#      SERVER's version is kept (the author's work on the server is never overwritten) and the file is listed at the end, so that you can look at it;
-#   3. tells you what came in. Then restart the application (python app.py, or the service that runs it).
-#
-# To make GitHub win on the shared lines instead, run:  ./update.sh theirs
+# Brings the server up to date with GitHub and keeps the edits made on the server.
+# ./update.sh        the server's version wins where both sides changed the same lines
+# ./update.sh theirs GitHub's version wins there
 set -u
 cd "$(dirname "$0")" || exit 1
 WIN="${1:-ours}"

@@ -1,12 +1,9 @@
-"""
-Direct tests of captions.py (no server): the words of the captions, the HTML of a caption, the numbering of the figures of a section, and the
-LaTeX of a figure and of the caption words.   Run alone with:  python tests/test_captions.py
-"""
+# Direct tests of dbt/captions.py (no server)
 import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import captions as C
+from dbt import captions as C
 
 ok = bad = 0
 def check(name, got, want):

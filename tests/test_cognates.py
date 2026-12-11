@@ -1,7 +1,7 @@
-"""Direct tests of cognates.py: carrying a proto-form into a language by the table, and suggesting the entries whose consonants fit a word."""
+# Direct tests of dbt/cognates.py
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import soundcorr as sc, cognates as cg
+from dbt import soundcorr as sc, cognates as cg
 
 fails = []
 def ok(name, cond):

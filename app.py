@@ -1,9 +1,4 @@
-"""
-Digital Boasian Trilogy: a comparative dictionary, grammar and text corpus for a language or a group of languages.
-Everything specific to one project (its languages, titles and files) is read from project/project.json.
-Flask backend: auth · XML upload · grammar rendering · shortcode resolution
-Run: python app.py   (then open http://localhost:5000)
-"""
+# The DBT server: routes, data files, grammar rendering, LaTeX export
 
 import os
 import copy
@@ -20,30 +15,40 @@ from flask import Flask, request, jsonify, session, send_from_directory, send_fi
 from lxml import etree
 import markdown as md_lib
 
-import security
-import references as refs_lib
-import concordance as conc
-import phonotable as phono
-import minpairs as mp
-import soundcorr as sc_lib
-import cognates as cog_lib
-import captions as captions_lib
-import xmlimport as xmlimport_lib
-import glossary as glossary_lib
-import backup as backup_lib
-import fnsplit
+from dbt import security
+from dbt import references as refs_lib
+from dbt import concordance as conc
+from dbt import phonotable as phono
+from dbt import minpairs as mp
+from dbt import soundcorr as sc_lib
+from dbt import cognates as cog_lib
+from dbt import captions as captions_lib
+from dbt import xmlimport as xmlimport_lib
+from dbt import glossary as glossary_lib
+from dbt import backup as backup_lib
+from dbt import fnsplit
 import datetime
 import tempfile
 import threading
 
-# python app.py --set-password : store the author's password (hashed, in instance/) and stop
+# data/ holds what the server writes (uploads, backups, the author's password). Older installs kept uploads/ and instance/ at the root.
+for _old, _new in (('uploads', 'data/uploads'), ('instance', 'data/instance')):
+    if os.path.isdir(_old):
+        os.makedirs(_new, exist_ok=True)
+        for _n in os.listdir(_old):
+            if not os.path.exists(os.path.join(_new, _n)):
+                shutil.move(os.path.join(_old, _n), os.path.join(_new, _n))
+        try: os.rmdir(_old)
+        except OSError: pass
+
+# python app.py --set-password : store the author's password (hashed, in data/instance/) and stop
 if __name__ == '__main__' and '--set-password' in sys.argv:
     security.cli_set_password()
     sys.exit(0)
 
 # ── App setup ──────────────────────────────────────────────────
 app = Flask(__name__, static_folder=None)      # static files are served by static_files() below, which restricts them
-app.secret_key = security.secret_key()          # random, kept in instance/ (never in the code)
+app.secret_key = security.secret_key()          # random, kept in data/instance/ (never in the code)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax')
 
 # ── The project: everything specific to one language or group of languages ────
@@ -92,7 +97,6 @@ def _load_project():
     p['captions'] = captions_lib.labels(p.get('captions'))          # the words of "Table 3 –" and "Figure 2 –"
     p['redirects'] = p.get('redirects') or {}
     p['legacyFiles'] = p.get('legacyFiles') or {}
-    p['grammaticalDomains'] = [str(x) for x in (p.get('grammaticalDomains') or ['Grammar'])]
     p['headwordLanguage'] = p.get('headwordLanguage') if p.get('headwordLanguage') in seen else langs[0]['code']
     files = {'dictionary': 'project/dictionary.xml', 'fieldnotes': 'project/fieldnotes.xml',
              'grammarDir': 'project/grammar', 'recordingsDir': 'project/texts', 'imagesDir': 'project/images',
@@ -105,13 +109,12 @@ def _load_project():
 
 PROJECT = _load_project()
 
-UPLOAD_FOLDER  = 'uploads'
+UPLOAD_FOLDER  = 'data/uploads'
 GRAMMAR_FOLDER = PROJECT['files']['grammarDir']
 GLOSSARY_FOLDER = PROJECT['files']['glossaryDir']
 
 DICT_FILE             = PROJECT['files']['dictionary']
 REFERENCES_FILE       = PROJECT['files']['references']
-GRAMMATICAL_DOMAINS   = {d.strip().lower() for d in PROJECT['grammaticalDomains']}
 FIELDNOTES_FILE       = PROJECT['files']['fieldnotes']
 IMAGES_FOLDER         = PROJECT['files']['imagesDir']
 AUDIO_FOLDER          = PROJECT['files']['audioDir']             # the recordings of the sounds of the phonological charts
@@ -120,15 +123,8 @@ GLOSSES_FOLDER        = os.path.join(TRANSCRIPTIONS_FOLDER, 'glosses')
 TRANSCRIPTIONS_INDEX  = os.path.join(TRANSCRIPTIONS_FOLDER, 'index.json')
 
 # ── Moving a project's data into the project folder (once) ──────────────────────
-# Before the data lived in the site's root (dbt_dictionary.xml, grammar_content/, transcribed_narratives/ ...).
-# project.json lists those old locations in "legacyFiles", next to the "files" they became. The first time the
-# server starts and finds one of them, it moves the data into the project folder:
-#   1. a full copy of every old location goes to uploads/backups/legacy-layout-<date>/
-#   2. the old data is copied into the project folder; the LIVE (old) version wins over a shipped copy
-#   3. every file is checked (size) in its new place
-#   4. only then are the old locations removed
-# If anything fails, the server stops with a message and nothing has been deleted. It happens once, recorded in
-# uploads/layout-migrated.json, so an old file that reappears later (e.g. through git) can never overwrite live data.
+# Older installs kept the data in the site's root (see "legacyFiles" in project.json): on the first start it is moved
+# into project/, after a full backup, and only removed once every file is checked.
 def _migrate_legacy_layout():
     import shutil, time
     legacy = PROJECT.get('legacyFiles') or {}
@@ -198,8 +194,8 @@ _FN_LANGS   = [(l['code'], l['abbr'], l['name']) for l in _LANGS]
 # language whose form seeds the id of a new dictionary entry (then the others, in the project's order)
 _ID_ORDER   = [PROJECT['headwordLanguage']] + [c for c in LANG_CODES if c != PROJECT['headwordLanguage']]
 
+# LANG_COLORS[name] -> the colour the author chose in the Settings for that language (read at each use)
 class _LiveColors(dict):
-    """LANG_COLORS[name] -> the colour the author chose in the Settings for that language (read at each use)."""
     def _cur(self):
         return {_COLOR_NAMES[k]: v for k, v in _colors_current().items()}
     def __getitem__(self, k): return self._cur()[k]
@@ -212,8 +208,8 @@ LANG_COLORS = _LiveColors()
 #  XML HELPERS
 # ══════════════════════════════════════════════════════════════
 
+# Load XML from the data/uploads/ folder, falling back to project root
 def _load_xml(upload_name, fallback):
-    """Load XML from uploads/ folder, falling back to project root."""
     primary = os.path.join(UPLOAD_FOLDER, upload_name)
     path = primary if os.path.exists(primary) else fallback
     if not os.path.exists(path):
@@ -233,8 +229,9 @@ def get_fieldnotes_xml():
 
 # ── Citation builders ─────────────────────────────────────────
 
+# The tokens of a recording's saved alignment: {code: [...]} (shared with fieldwork texts) or the older plain
+# list
 def _stored_tokens(g, code):
-    """The tokens of a recording's saved alignment: {code: [...]} (shared with fieldwork texts) or the older plain list."""
     t = g.get('tokens') if isinstance(g, dict) else None
     if isinstance(t, list):
         return t
@@ -242,10 +239,8 @@ def _stored_tokens(g, code):
         return t[code] if code in t else next(iter(t.values()), [])
     return []
 
+# Python mirror of the JS tokenizeForm() in transcription.html
 def _tokenize_form(form):
-    """Python mirror of the JS tokenizeForm() in transcription.html.
-    Splits on whitespace then on morpheme boundaries (- and =),
-    keeping the marker with the left fragment and stripping trailing punctuation."""
     if not form or form == '—':
         return []
     tokens = []
@@ -293,22 +288,22 @@ def _load_stored_glosses(key):
         return {}
 
 _GLOSS_SPLIT = re.compile(r'([.\-=~:;,()<>/\s]+)')
+# A segment of a gloss written in capitals (3SG, PFV, NEG): a grammatical label, as the Leipzig Glossing Rules
+# write them
 def _gloss_caps(seg):
-    """A segment of a gloss written in capitals (3SG, PFV, NEG): a grammatical label, as the Leipzig Glossing Rules write them."""
     return bool(re.fullmatch(r'[A-Z0-9\u2080-\u2089]+', seg)) and bool(re.search(r'[A-Z]', seg))
 
+# A gloss as HTML (escaped), the Leipzig conventions in small caps (<span class="sc">)
 def _gloss_html(text):
-    """A gloss as HTML (escaped), the Leipzig conventions in small caps (<span class="sc">)."""
     return ''.join(f'<span class="sc">{_esc(seg)}</span>' if _gloss_caps(seg) else _esc(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
 
+# A gloss for LaTeX, the Leipzig conventions in small caps: \textsc{3sg}
 def _gloss_latex(text):
-    """A gloss for LaTeX, the Leipzig conventions in small caps: \\textsc{3sg}."""
     return ''.join(f'\\textsc{{{seg.lower()}}}' if _gloss_caps(seg) else _le(seg) for seg in _GLOSS_SPLIT.split(str(text or '')))
 
+# 'fieldnotes#0#d01.Road:23 | words=2-4 | translation=Their own words' -> (key, options). words = the columns
+# kept (numbered from 1, as in the aligned example): a portion cut from a longer utterance. translation =
 def _parse_cite_spec(spec):
-    """'fieldnotes#0#d01.Road:23 | words=2-4 | translation=Their own words' -> (key, options).
-    words = the columns kept (numbered from 1, as in the aligned example): a portion cut from a longer utterance.
-    translation = the translation shown instead of the sentence's own; it is the last option, and may hold any text."""
     parts = _html.unescape(spec).split('|')
     key, opts = parts[0].strip(), {}
     for i, part in enumerate(parts[1:], 1):
@@ -326,8 +321,8 @@ def _parse_cite_spec(spec):
 def _crop_list(items, crop):
     return list(items)[crop[0] - 1:crop[1]] if crop else list(items)
 
+# The columns of an aligned example that a {{cite: … | words=a-b | translation=…}} keeps, and its translation
 def _crop_example(tokens, col_glosses, n_cols, transl, opts):
-    """The columns of an aligned example that a {{cite: … | words=a-b | translation=…}} keeps, and its translation."""
     opts = opts or {}
     if opts.get('crop'):
         tokens = {c: _crop_list(t, opts['crop']) for c, t in tokens.items()}
@@ -337,20 +332,19 @@ def _crop_example(tokens, col_glosses, n_cols, transl, opts):
 
 _PARTIAL_TIP = 'This example is part of a longer utterance, see the full text for the bigger picture'
 
+# The "!" at the right of the reference of an example that is a portion of a longer utterance
 def _partial_mark(opts, n_all):
-    """The "!" at the right of the reference of an example that is a portion of a longer utterance."""
     crop = (opts or {}).get('crop')
     if crop and (crop[0] > 1 or crop[1] < n_all):
         return f' <span class="cite-partial" title="{_esc(_PARTIAL_TIP)}">!</span>'
     return ''
 
+# The reference of a cited example; a link to that sentence in the corpus when it has one
 def _cite_ref_html(ref, link=None):
-    """The reference of a cited example; a link to that sentence in the corpus when it has one."""
     return f'<a class="cite-ref-link" href="{_esc(link)}">{_esc(ref)}</a>' if link else _esc(ref)
 
+# Word-aligned interlinear table from _parse_tx words + stored gloss
 def _cite_ilg_table(words, stored_gloss, lang_code='', form=''):
-    """Word-aligned interlinear table from _parse_tx words + stored gloss. `form` is the whole sentence, shown
-    when the sentence has no word-by-word glosses (yet)."""
     if words and any(w.get('gloss') for w in words):
         fc = ''.join(f'<td class="cite-form-cell" data-lang="{lang_code}" data-form="{w["form"]}">{w["form"]}</td>' for w in words)
         gc = ''.join(f'<td class="cite-gloss-cell">{_gloss_html(w["gloss"])}</td>' for w in words)
@@ -456,8 +450,8 @@ def build_fieldnotes_citation(group_index, sent_id, n, opts=None):
 # but with its own gloss store (glosses/papers_0.json) so fieldnotes glosses are never touched.
 PAPERS_TITLE = 'Examples from papers'
 
+# Root element name, read without parsing the whole file (or fetching its DTD)
 def _root_tag(path):
-    """Root element name, read without parsing the whole file (or fetching its DTD)."""
     try:
         for _ev, el in etree.iterparse(path, events=('start',), load_dtd=False,
                                        no_network=True, resolve_entities=False):
@@ -468,8 +462,8 @@ def _root_tag(path):
 def _is_examples_file(path):
     return _root_tag(path) == 'Examples'
 
+# Every <Example> of the files in transcribed_narratives/ whose root is <Examples>
 def _paper_examples():
-    """Every <Example> of the files in transcribed_narratives/ whose root is <Examples>."""
     out, seen = [], set()
     for fn in sorted(os.listdir(TRANSCRIPTIONS_FOLDER)):
         path = os.path.join(TRANSCRIPTIONS_FOLDER, fn)
@@ -488,8 +482,8 @@ def _paper_examples():
 def _paper_example(example_id):
     return next((e for e in _paper_examples() if e.get('id') == example_id), None)
 
+# {lang code: [token, ...]} from an <Example>'s tiers ('—' = no word in that language)
 def _paper_tokens(ex):
-    """{lang code: [token, ...]} from an <Example>'s tiers ('—' = no word in that language)."""
     out = {}
     for code, _abbr, _name in _FN_LANGS:
         tier = ex.find(f'Tier[@lang="{code}"]')
@@ -497,8 +491,8 @@ def _paper_tokens(ex):
         out[code] = ['' if t == '\u2014' else t for t in toks]
     return out
 
+# Alignment + glosses exactly as published; used until the author edits them
 def _paper_defaults(ex):
-    """Alignment + glosses exactly as published; used until the author edits them."""
     tokens  = _paper_tokens(ex)
     glosses = (ex.findtext('Glosses') or '').split()
     n = max([len(glosses)] + [len(v) for v in tokens.values()])
@@ -506,9 +500,8 @@ def _paper_defaults(ex):
         tokens[c] += [''] * (n - len(tokens[c]))
     return {'tokens': tokens, 'glosses': glosses + [''] * (n - len(glosses))}
 
+# (lang code, cleaned form) -> dictionary entry id, from the example's <TokenLinks>
 def _paper_link_map(ex):
-    """(lang code, cleaned form) -> dictionary entry id, from the example's <TokenLinks>.
-    Keyed by form rather than column, so the links survive a re-alignment by the author."""
     toks, links = _paper_tokens(ex), {}
     for tk in ex.findall('TokenLinks/Token'):
         idx, did = tk.get('index', ''), tk.get('dictId', '')
@@ -519,8 +512,8 @@ def _paper_link_map(ex):
                     links[(code, _clean_form(t))] = did
     return links
 
+# (tokens, column glosses, n columns, translation) to display for an example
 def _paper_state(ex):
-    """(tokens, column glosses, n columns, translation) to display for an example."""
     stored = _load_stored_glosses('papers_0').get(ex.get('id'))
     d = _paper_defaults(ex)
     if isinstance(stored, dict) and isinstance(stored.get('tokens'), dict):
@@ -532,10 +525,8 @@ def _paper_state(ex):
               else (ex.findtext('Translation[@lang="eng"]') or '').strip())
     return tokens, glosses, n_cols, transl
 
+# Numbered example: the forms in each language, gloss line, translation, reference
 def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None, langs=None, show_abbr=None, ref_link=None, opts=None):
-    """Numbered example: the forms in each language, gloss line, translation, reference.
-    Each form carries data-lang / data-form / data-gloss so the page can link it to the
-    dictionary (only where the gloss agrees); words with a known entry also carry data-dict-id."""
     dict_links = dict_links or {}
     opts = opts or {}
     mark = _partial_mark(opts, n_cols)                    # a portion cut from the sentence: the columns kept, and perhaps its own translation
@@ -573,8 +564,8 @@ def _cite_fn_table(tokens, col_glosses, n_cols, transl, ref, n, dict_links=None,
             f'<div class="cite-ref">[{_cite_ref_html(ref, ref_link)}]{mark}</div>'
             f'</div></div>')
 
+# {{cite: papers#ID}} - an example from the "Examples from papers" text
 def build_papers_citation(example_id, n, opts=None):
-    """{{cite: papers#ID}} - an example from the "Examples from papers" text."""
     ex = _paper_example(example_id)
     if ex is None:
         return f'<span class="shortcode-error">Example not found in "{PAPERS_TITLE}": {_esc(example_id)}</span>'
@@ -584,8 +575,8 @@ def build_papers_citation(example_id, n, opts=None):
     return _cite_fn_table(tokens, glosses, n_cols, transl, ref, n, _paper_link_map(ex),
                           ref_link=f'transcription.html?papers=1&index=0&title={_urlq(PAPERS_TITLE)}#{_urlq(example_id)}', opts=opts)
 
+# Dispatch {{cite: key | words=a-b | translation=…}} — all exceptions become inline error spans, never HTML
 def build_citation(spec, n):
-    """Dispatch {{cite: key | words=a-b | translation=…}} — all exceptions become inline error spans, never HTML."""
     try:
         spec, opts = _parse_cite_spec(spec)
         if spec.startswith('papers#'):
@@ -613,16 +604,9 @@ def build_citation(spec, n):
 #  SHORTCODE RESOLVERS
 # ══════════════════════════════════════════════════════════════
 
+# Resolve {{example: ID}} — builds a numbered interlinear example from the corpus XML: "(n) <source label>",
+# the aligned forms, the gloss line and the translation
 def build_example_table(ex_id, n=None):
-    """
-    Resolve {{example: ID}} — builds a numbered interlinear example
-    from the corpus XML: "(n)  <source label>", the aligned forms, the gloss line
-    and the translation. Each language row carries data-lang="…" so the client-side
-    language-toggle pills can show/hide rows without a round-trip.
-    Words that have no explicit <TokenLinks> entry still carry data-lang / data-form /
-    data-gloss, so the page can link them to the dictionary - but only where the
-    gloss agrees with the dictionary entry (so a homophone is not linked wrongly).
-    """
     ex = _paper_example(ex_id)
     if ex is None:
         return f'<p class="shortcode-error">Example not found in "Examples from papers": <code>{_esc(ex_id)}</code></p>'
@@ -702,16 +686,30 @@ def build_example_table(ex_id, n=None):
 </div>'''
 
 
-def _entry_is_grammatical(el):
-    """Grammatical material (markers, pronouns, TAMP forms …) is marked by its semantic domain, set in the project's
-    `grammaticalDomains` (default: Grammar). Everything else is lexical."""
-    return (el.findtext('DomaineSémantique') or '').strip().lower() in GRAMMATICAL_DOMAINS
+_POS_KINDS = {'key': None, 'kinds': {}}
 
+def _pos_key(v):
+    return re.sub(r'[\s.]+', '', str(v or '')).lower()
+
+# {part of speech (lower case, no dots): 'lexeme' | 'grammeme'} from the author's list (Settings > Parts of
+# speech); read again when the settings change
+def _pos_kinds():
+    try:
+        key = (os.stat(_SETTINGS_PATH).st_mtime_ns, )
+    except OSError:
+        key = (None, )
+    if _POS_KINDS['key'] != key:
+        _POS_KINDS['kinds'] = {_pos_key(x['abbr']): x['kind'] for x in _display_current()['posList']}
+        _POS_KINDS['key'] = key
+    return _POS_KINDS['kinds']
+
+# Grammatical material (markers, TAMP forms …) is what the author's list of parts of speech calls a class of
+# grammemes; everything else is lexical
+def _entry_is_grammatical(el):
+    return _pos_kinds().get(_pos_key(el.findtext('ClasseGrammaticale'))) == 'grammeme'
+
+# The forms of an entry a grammar chip shows, {language code: form}
 def _chip_forms(el):
-    """The forms of an entry a grammar chip shows, {language code: form}.
-    Grammatical material: every form. Lexical material: only the cognates, i.e. the languages of the entry's etymons (an etymon
-    that names no languages covers all of them). An entry that names no cognates shows its form in the project's headword
-    language (or, lacking it, the first form), since the words that merely mean the same are not its parallels."""
     forms = {}
     for node in el.findall('Lemme/ReprésentationDeForme'):
         code, text = node.get('langue', ''), _lc_first(node.text)
@@ -734,12 +732,9 @@ def _chip_forms(el):
     first = own if own in forms else next((c for c in LANG_CODES if c in forms), None)
     return {first: forms[first]} if first else {}
 
+# Resolve {{entry: ID}} — builds a compact inline citation chip showing the forms in every language and the
+# gloss, hyperlinked to the full dictionary entry
 def build_entry_chip(entry_id):
-    """
-    Resolve {{entry: ID}} — builds a compact inline citation chip
-    showing the forms in every language and the gloss, hyperlinked to
-    the full dictionary entry.
-    """
     d = get_dict_xml()
     if d is None:
         return f'<span class="shortcode-error">Dictionary XML not found</span>'
@@ -865,8 +860,8 @@ def _lines_recordings():
                         'link': f"transcription.html?key={_urlq(fn)}&title={_urlq(data['title'])}&lang={_urlq(tx_lang)}#{_urlq(s['id'])}"})
     return out
 
+# The corpus as lines
 def _corpus_lines():
-    """The corpus as lines. Built again only when a text, a gloss file or the questionnaire has changed."""
     sig = _corpus_signature()
     if _CORPUS['sig'] != sig:
         _CORPUS['lines'] = [conc.prepare_line(l) for l in _lines_fieldnotes() + _lines_papers() + _lines_recordings()]
@@ -876,8 +871,9 @@ def _corpus_lines():
 
 _SOURCE_LABELS = {'fieldnotes': 'Fieldnotes', 'papers': PAPERS_TITLE, 'recording': 'Recordings'}
 
+# annotate(line, token) -> {entry, pos}: the dictionary entry whose form in that language is the word (when
+# only one is)
 def _form_annotator():
-    """annotate(line, token) -> {entry, pos}: the dictionary entry whose form in that language is the word (when only one is)."""
     d = get_dict_xml()
     index = {}
     if d is not None:
@@ -894,9 +890,9 @@ def _flag(name, default):
     v = request.args.get(name)
     return default if v is None else v not in ('0', 'false', '')
 
+# What can be searched: the languages and the sources of the corpus, with their sizes
 @app.route('/api/concordance/info')
 def concordance_info():
-    """What can be searched: the languages and the sources of the corpus, with their sizes."""
     lines = _corpus_lines()
     by_lang, by_src, words = {}, {}, 0
     for l in lines:
@@ -910,10 +906,10 @@ def concordance_info():
                                    'lines': by_lang[c]} for c in order],
                     'sources': [{'id': s, 'label': _SOURCE_LABELS[s], 'lines': by_src[s]} for s in ('fieldnotes', 'recording', 'papers') if s in by_src]})
 
+# The n-grams that contain the query:
+# /api/ngrams?q=…&n=3&unit=word|morpheme&scope=forms|glosses|translation&case=1&diac=0
 @app.route('/api/ngrams')
 def concordance_ngrams():
-    """The n-grams that contain the query: /api/ngrams?q=…&n=3&unit=word|morpheme&scope=forms|glosses|translation&case=1&diac=0
-    &lang=code&source=…&min=1&limit=200"""
     try:
         n, mn, limit = int(request.args.get('n', 3)), int(request.args.get('min', 1)), int(request.args.get('limit', 200))
     except ValueError:
@@ -929,8 +925,8 @@ def concordance_ngrams():
         return jsonify({'error': str(e)}), 400
     return jsonify(res)
 
+# Every chart of the grammar that can be shown, cleaned: [spec]
 def _grammar_specs():
-    """Every chart of the grammar that can be shown, cleaned: [spec]."""
     out, codes = [], {l['code'] for l in PROJECT['languages']}
     try:
         names = sorted(os.listdir(GRAMMAR_FOLDER))
@@ -951,8 +947,8 @@ def _grammar_specs():
                 out.append(spec)
     return out
 
+# {language code: set of sounds}: what the consonant and vowel charts of the grammar say each language has
 def _phoneme_inventory():
-    """{language code: set of sounds}: what the consonant and vowel charts of the grammar say each language has."""
     inv = {}
     for spec in _grammar_specs():
         if spec['kind'] not in ('consonants', 'vowels'):
@@ -963,16 +959,18 @@ def _phoneme_inventory():
                     inv.setdefault(code, set()).update(phono.phonemes(cell))
     return inv
 
+# {proto-language, in lower case: its table of correspondences} (the tables of one proto-language put
+# together)
 def _correspondence_tables():
-    """{proto-language, in lower case: its table of correspondences} (the tables of one proto-language put together)."""
     by = {}
     for spec in _grammar_specs():
         if spec['kind'] == 'correspondences':
             by.setdefault(spec['proto'].strip().lower(), []).append(spec)
     return {k: sc_lib.merge_specs(v) for k, v in by.items()}
 
+# [{'form', 'glosses', 'count', 'link', 'label'}]: the words of the texts in language `code`, glossed or not:
+# one for each form, with the glosses it has
 def _text_words(code):
-    """[{'form', 'glosses', 'count', 'link', 'label'}]: the words of the texts in language `code`, glossed or not: one for each form, with the glosses it has. The IPA is the entry's phonetic form when the dictionary has the word, otherwise what the orthography table gives."""
     d = get_dict_xml()
     ipa_of = {}
     for el in (d.findall('.//EntréeLexicale') if d is not None else []):
@@ -994,9 +992,10 @@ def _text_words(code):
                 w['glosses'].append(gloss)
     return list(words.values()), ipa_of
 
+# Minimal pairs among the words of the texts in one language: /api/minimal-
+# pairs?lang=code&stress=0&tone=0&indels=1&bound=0&same=0
 @app.route('/api/minimal-pairs')
 def minimal_pairs():
-    """Minimal pairs among the words of the texts in one language: /api/minimal-pairs?lang=code&stress=0&tone=0&indels=1&bound=0&same=0"""
     code = request.args.get('lang', '')
     if code not in LANG_CODES:
         return jsonify({'error': 'Unknown language.'}), 400
@@ -1014,8 +1013,8 @@ def minimal_pairs():
     res['inventory'] = len(inv)
     return jsonify(res)
 
+# {orthographic form: IPA} of the entries of the dictionary, in language `code`
 def _glossed_ipa_map(code):
-    """{orthographic form: IPA} of the entries of the dictionary, in language `code`."""
     d, out = get_dict_xml(), {}
     for el in (d.findall('.//EntréeLexicale') if d is not None else []):
         phon = {n.get('langue', ''): _text_of(n) for n in el.findall('Lemme/FormePhonétique') if _text_of(n)}
@@ -1024,8 +1023,9 @@ def _glossed_ipa_map(code):
                 out.setdefault(f, _ipa_norm(phon[c]))
     return out
 
+# [{'id', 'gloss', 'forms': {code: form}, 'ipa': {code: IPA}}] for every entry of the dictionary that has a
+# form (variants are left out)
 def _entries_with_ipa():
-    """[{'id', 'gloss', 'forms': {code: form}, 'ipa': {code: IPA}}] for every entry of the dictionary that has a form (variants are left out)."""
     d, out = get_dict_xml(), []
     _index, glosses = _dictionary_index()
     for el in (d.findall('.//EntréeLexicale') if d is not None else []):
@@ -1042,9 +1042,9 @@ def _entries_with_ipa():
 
 _TEXT_POOL = {'sig': None, 'by': {}}
 
+# The glossed words of the texts in the OTHER languages, as entries for cog_lib.via: [{'id', 'gloss', 'forms':
+# {lang: form}, 'ipa': {lang: IPA}}], one for each form and gloss (the first two glosses of a form)
 def _text_pool(code):
-    """The glossed words of the texts in the OTHER languages, as entries for cog_lib.via: [{'id', 'gloss', 'forms': {lang: form}, 'ipa': {lang: IPA}}],
-    one for each form and gloss (the first two glosses of a form). What the author has glossed in one language is what can be suggested in another."""
     _corpus_lines()
     if _TEXT_POOL['sig'] != _CORPUS['sig']:
         _TEXT_POOL.update(sig=_CORPUS['sig'], by={})
@@ -1069,11 +1069,10 @@ def _word_ipa(code, form, ipa_of=None):
     c = _clean_form(form)
     return (ipa_of or {}).get(c) or _orth_to_ipa(c)
 
+# The entries that could be these words, by the regular sound changes of the grammar's tables of
+# correspondences, for the author who is glossing or reviewing proposals:
 @app.route('/api/cognate-suggestions')
 def cognate_suggestions():
-    """The entries that could be these words, by the regular sound changes of the grammar's tables of correspondences, for the author who is glossing
-    or reviewing proposals: /api/cognate-suggestions?f=lkn:gēj&f=drg:gēn  ->  {'suggestions': [{id, gloss, proto, protoform, forms, matches: [{lang, form,
-    steps}], complete}]}. An entry that has a form of its own in the language of a word is not suggested for it."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     asked = []
@@ -1127,9 +1126,10 @@ def cognate_suggestions():
     out = sorted(found.values(), key=lambda x: (not x['complete'], -len(x['matches'])))
     return jsonify({'suggestions': out[:cog_lib.MAX_SUGGESTIONS], 'texts': ranked[:8]})
 
+# Tokens, types, TTR and Root TTR of each text, of each collection (fieldnotes, recordings, papers) and by
+# language
 @app.route('/api/texts/stats')
 def texts_stats():
-    """Tokens, types, TTR and Root TTR of each text, of each collection (fieldnotes, recordings, papers) and by language."""
     unit = request.args.get('unit', 'word')
     lines = _corpus_lines()
     if unit not in conc.UNITS:
@@ -1138,10 +1138,10 @@ def texts_stats():
         _CORPUS['stats'][unit] = conc.corpus_stats(lines, unit=unit)
     return jsonify(_CORPUS['stats'][unit])
 
+# Search the texts for a string:
+# /api/concordance?q=…&scope=forms|glosses|translation&match=anywhere|word|morpheme
 @app.route('/api/concordance')
 def concordance_search():
-    """Search the texts for a string: /api/concordance?q=…&scope=forms|glosses|translation&match=anywhere|word|morpheme
-    &case=1&diac=0&lang=code&source=fieldnotes,recording,papers&width=6&limit=1000"""
     q = request.args.get('q', '')
     try:
         width, limit = int(request.args.get('width', 6)), int(request.args.get('limit', 1000))
@@ -1160,8 +1160,8 @@ def concordance_search():
 
 _SUGGEST_PER_LANG = 40
 
+# The {{cite: …}} key of a corpus line: fieldnotes#group#sentence, papers#sentence, or file.xml#sentence
 def _cite_key(line):
-    """The {{cite: …}} key of a corpus line: fieldnotes#group#sentence, papers#sentence, or file.xml#sentence."""
     kind, _, ref = (line.get('tkey') or '').partition(':')
     sid = line.get('sid', '')
     if kind == 'fieldnotes' and ref.isdigit():
@@ -1172,10 +1172,10 @@ def _cite_key(line):
         return f'{ref}#{sid}'
     return ''
 
+# The sentences of the corpus that can be cited in the grammar, for the editor's picker: /api/cite/search?q=…
+# finds the text in a sentence (any language) or in its translation, or a key written
 @app.route('/api/cite/search')
 def cite_search():
-    """The sentences of the corpus that can be cited in the grammar, for the editor's picker: /api/cite/search?q=… finds the text in a sentence (any
-    language) or in its translation, or a key written out (fieldnotes#0#d01.Road:23). One result for each citable sentence."""
     q = (request.args.get('q') or '').strip()[:200]
     if len(q) < 2:
         return jsonify({'results': []})
@@ -1197,19 +1197,19 @@ def cite_search():
         r['texts'].append({'lang': line.get('lang', ''), 'text': conc.nfc(line.get('text', ''))})
     return jsonify({'results': out})
 
+# A sentence as {{cite: key}} shows it, for the picker where the author chooses the columns to keep: {html,
+# translation}
 @app.route('/api/cite/preview')
 def cite_preview():
-    """A sentence as {{cite: key}} shows it, for the picker where the author chooses the columns to keep: {html, translation}."""
     key = (request.args.get('key') or '').strip()
     html = build_citation(key, 1)
     m = re.search(r'<div class="cite-transl">\u2018(.*?)\u2019</div>', html, re.S)
     return jsonify({'html': html, 'translation': _html.unescape(re.sub(r'<[^>]+>', '', m.group(1))) if m else '', 'error': 'shortcode-error' in html})
 
+# For the entry being edited: the sentences of the corpus where its word (its form in each language) appears,
+# one suggestion for each sentence that can be cited. Body: {forms: {code: form}}
 @app.route('/api/dictionary/example-suggestions', methods=['POST'])
 def dictionary_example_suggestions():
-    """For the entry being edited: the sentences of the corpus where its word (its form in each language) appears, one suggestion for each
-    sentence that can be cited. Body: {forms: {code: form}}. A sentence found in several languages is one suggestion with all of them.
-    The suggestions say how the word is glossed there, so that the editor can offer each to the sense it fits."""
     data = request.get_json(silent=True) or {}
     forms = data.get('forms') if isinstance(data.get('forms'), dict) else {}
     lines = _corpus_lines()
@@ -1280,8 +1280,9 @@ def _refs_save(refs):
 _NOTE_RE = re.compile(r'\{\{\s*note\s*:((?:[^{}]|\{\{[^{}]*\}\})*)\}\}', re.S)          # {{note: text}}, the text may hold other shortcodes
 _SOURCE_RE = re.compile(r'\{\{\s*source\s*:\s*([^\}]+)\}\}')
 
+# {reference key: [grammar section ids that cite it]} (a citation by author and year counts for the reference
+# it finds)
 def _grammar_citations():
-    """{reference key: [grammar section ids that cite it]} (a citation by author and year counts for the reference it finds)"""
     found = {}
     refs = _refs_load()
     ctx = refs_lib.Context(refs)
@@ -1303,9 +1304,9 @@ def _grammar_citations():
                     found[rid].append(fn[:-3])
     return found
 
+# Parse a {{source: …}} spec against the stored references: each item is a key, or the author(s) and year as
+# one writes them in the text (Smith 2020b)
 def _resolve_sources(spec):
-    """Parse a {{source: …}} spec against the stored references: each item is a key, or the author(s) and year as one writes
-    them in the text (Smith 2020b). Returns (items, narrative, ctx, problems); a problem is a ready-made message."""
     refs = _refs_load()
     ctx = refs_lib.Context(refs)
     items, problems, narrative = [], [], False
@@ -1320,8 +1321,9 @@ def _resolve_sources(spec):
             problems.append(f'Reference not found: {what}')
     return items, narrative, ctx, problems
 
+# {{source: smith2020, p. 12}} -> (Smith, 2020, p. 12), a link to the reference with the full APA entry on
+# hover
 def build_source_cite(spec):
-    """{{source: smith2020, p. 12}} -> (Smith, 2020, p. 12), a link to the reference with the full APA entry on hover."""
     items, narrative, ctx, missing = _resolve_sources(spec)
     if missing and not items:
         return f'<span class="shortcode-error">{_esc("; ".join(missing))}</span>'
@@ -1346,8 +1348,8 @@ def _source_latex(spec, cited):
     cited.update(r['id'] for r, _ in items)
     return _le(text)
 
+# {reference id: where the grammar first cites it} (the sections in their order, the citations in theirs)
 def _cited_positions(refs):
-    """{reference id: where the grammar first cites it} (the sections in their order, the citations in theirs)."""
     pos, n = {}, 0
     ctx, keys = refs_lib.Context(refs), {r['id'] for r in refs}
     try:
@@ -1367,8 +1369,8 @@ def _cited_positions(refs):
                 n += 1
     return pos
 
+# What the author's window needs to know about the references that share their authors and year
 def _describe_groups(groups, before):
-    """What the author's window needs to know about the references that share their authors and year."""
     old_ids, cited_pos, cited_in = {r['id'] for r in before}, _cited_positions(before), _grammar_citations()
     out = []
     for key, members in groups:
@@ -1382,9 +1384,9 @@ def _describe_groups(groups, before):
                                  'citedIn': cited_in.get(m['id'], []), 'cited': m['id'] in cited_pos} for m in members]})
     return out
 
+# Where a save may put a reference in a group with the same authors and year: returns (references to keep,
+# groups, error)
 def _letters_step(before, after, touched, letters):
-    """Where a save may put a reference in a group with the same authors and year: returns (references to keep, groups, error).
-    The references are None while the author has still to choose (groups says what); the error is why the choice was refused."""
     groups = refs_lib.groups_needing_choice(before, after, touched)
     if not groups:
         return after, [], None
@@ -1396,8 +1398,8 @@ def _letters_step(before, after, touched, letters):
 def _needs_letters_response(groups, before):
     return jsonify({'ok': False, 'error': 'These references share their authors and year: choose their letters.', 'needsLetters': _describe_groups(groups, before)}), 409
 
+# The citations by author and year in the grammar follow the letters
 def _rewrite_letters_in_grammar(old_refs, new_refs):
-    """The citations by author and year in the grammar follow the letters. Returns [(section, [(old, new) ...])]."""
     changed = []
     for fn in sorted(os.listdir(GRAMMAR_FOLDER)):
         if not fn.endswith('.md'):
@@ -1431,9 +1433,9 @@ def references_list():
     return jsonify({'references': [_ref_view(r, ctx, cited) for r in ctx.sorted()],
                     'types': [{'id': i, 'label': l} for i, l in refs_lib.TYPES]})
 
+# How a reference that is being typed will look (the author's form calls this as they type)
 @app.route('/api/references/preview', methods=['POST'])
 def references_preview():
-    """How a reference that is being typed will look (the author's form calls this as they type)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
@@ -1475,8 +1477,8 @@ def references_create():
         updated = _rewrite_letters_in_grammar(refs, final) if groups else []
     return jsonify({'ok': True, 'id': ref['id'], 'lettered': bool(groups), 'updatedCitations': [{'section': s, 'changes': c} for s, c in updated]})
 
+# Rewrite {{source: old …}} as {{source: new …}} in every grammar section
 def _rename_in_grammar(old, new):
-    """Rewrite {{source: old …}} as {{source: new …}} in every grammar section. Returns the sections changed."""
     changed = []
     for fn in sorted(os.listdir(GRAMMAR_FOLDER)):
         if not fn.endswith('.md'):
@@ -1566,10 +1568,10 @@ def references_export_one(ref_id, fmt):
 
 _FORMAT_NAMES = {'bibtex': 'BibTeX', 'endnote': 'EndNote', 'ris': 'RIS'}
 
+# Read lists of references in BibTeX, EndNote (tagged format) or RIS: {files: [{name, text}], text: 'pasted',
+# commit: false}
 @app.route('/api/references/import', methods=['POST'])
 def references_import():
-    """Read lists of references in BibTeX, EndNote (tagged format) or RIS: {files: [{name, text}], text: 'pasted', commit: false}.
-    Without commit nothing is saved: the answer says what would happen to each reference (new, renamed, duplicate, rejected)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     if (request.content_length or 0) > 3 * refs_lib.MAX_IMPORT_CHARS:
@@ -1624,20 +1626,20 @@ _MD = md_lib.Markdown(extensions=['extra', 'tables', 'attr_list', 'toc'])
 
 _SECTION_ITEMS = {}                                            # (file, mtime, size, languages) -> what a section can be referred to by
 
+# (tables, figures) of a section: what the page numbers (see _section_items)
 def _count_captions(source):
-    """(tables, figures) of a section: what the page numbers (see _section_items)."""
     found = _section_items(source)
     return len(found['tables']), len(found['figures'])
 
+# What a section holds that has a number: its tables (the charts that can be shown) and its figures (the
+# images alone in their paragraph), each as (label, caption), in the order of the text
 def _section_items(source):
-    """What a section holds that has a number: its tables (the charts that can be shown) and its figures (the images alone in their paragraph),
-    each as (label, caption), in the order of the text."""
     md_text, blocks = phono.extract(source)
     html = md_lib.Markdown(extensions=['extra', 'tables', 'attr_list', 'toc']).convert(md_text)
     return {'tables': phono.list_charts(blocks, PROJECT['languages']), 'figures': captions_lib.list_figures(html)}
 
+# [(section id, items)] for all the sections, in the order of the grammar (the file names)
 def _all_section_items():
-    """[(section id, items)] for all the sections, in the order of the grammar (the file names). A file is read again only when it changed."""
     out = []
     try:
         names = sorted(n for n in os.listdir(GRAMMAR_FOLDER) if n.endswith('.md'))
@@ -1657,12 +1659,14 @@ def _all_section_items():
             continue
     return out
 
+# (items, by_label, duplicates): every numbered table and figure of the grammar, and what {{ref: label}} can
+# refer to
 def _caption_index():
-    """(items, by_label, duplicates): every numbered table and figure of the grammar, and what {{ref: label}} can refer to."""
     return captions_lib.build_index(_all_section_items())
 
+# (tables, figures) in the sections before this one, in the order of the grammar: the numbers of its own begin
+# after these
 def _caption_offsets(section_id):
-    """(tables, figures) in the sections before this one, in the order of the grammar: the numbers of its own begin after these."""
     here = re.sub(r'[^a-zA-Z0-9_]', '', section_id)
     t = f = 0
     for sid, found in _all_section_items():
@@ -1671,8 +1675,8 @@ def _caption_offsets(section_id):
         t, f = t + len(found['tables']), f + len(found['figures'])
     return t, f
 
+# A section as HTML
 def render_grammar(md_text, offsets=(0, 0), glossary_base='glossary.html', ref_base=''):
-    """A section as HTML. `offsets` = the tables and figures of the sections before it, so that its captions are numbered on from them."""
     md_text, phono_blocks = phono.extract(md_text)            # the phonological charts are lifted out before Markdown can touch them
     _MD.reset()
     html = _MD.convert(md_text)
@@ -1752,9 +1756,9 @@ def auth_login():
     _LOGIN_LIMITER.fail(key)
     return jsonify({'ok': False, 'error': 'Wrong password'}), 401
 
+# Change the author's password (author only, and the current password must be given again)
 @app.route('/api/auth/password', methods=['POST'])
 def auth_change_password():
-    """Change the author's password (author only, and the current password must be given again)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
@@ -1821,8 +1825,8 @@ def _import_forget_old():
     for t in [t for t, v in _IMPORT_CACHE.items() if now - v[0] > _IMPORT_TTL]:
         _IMPORT_CACHE.pop(t, None)
 
+# (root, filename) of an uploaded file, or None if the token is not one of ours or has expired
 def _import_load(token):
-    """(root, filename) of an uploaded file, or None if the token is not one of ours or has expired."""
     if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
         return None
     hit = _IMPORT_CACHE.get(token)
@@ -1842,8 +1846,9 @@ def _import_load(token):
     _IMPORT_CACHE[token] = (time.time(), root, name)
     return root, name
 
+# (root, filename, body) for a request of the wizard, or (None, None, response) if it is not allowed or the
+# file is gone
 def _import_guard():
-    """(root, filename, body) for a request of the wizard, or (None, None, response) if it is not allowed or the file is gone."""
     if not session.get('author'):
         return None, None, (jsonify({'error': 'Unauthorized'}), 401)
     body = request.get_json(silent=True) or {}
@@ -1927,8 +1932,9 @@ def import_preview():
     return jsonify({'ok': True, 'report': rep, 'coverage': xmlimport_lib.output_coverage(els, cfg), 'examplesSample': sample,
                     'xml': [etree.tostring(e, encoding='unicode', pretty_print=True)[:2500] for e in els[:5]]})
 
+# How many sentences the text of imported examples in this language already has (the numbering goes on from
+# there when entries are added)
 def _example_text_start(code):
-    """How many sentences the text of imported examples in this language already has (the numbering goes on from there when entries are added)."""
     path = os.path.join(TRANSCRIPTIONS_FOLDER, xmlimport_lib.examples_filename(code))
     try:
         ids = [s.get('id', '') for s in etree.parse(path, _XML_PARSER).getroot().findall('S')]
@@ -1936,10 +1942,9 @@ def _example_text_start(code):
         return 0
     return max([int(i[2:]) for i in ids if re.fullmatch(r'ex\d+', i)] or [0])
 
+# The examples of an imported dictionary become a text of the Texts page: Examples from pre-existent
+# dictionary (one text for each language: a text has one language, so with several the language is added
 def _write_example_texts(texts, mode, text_lang):
-    """The examples of an imported dictionary become a text of the Texts page: Examples from pre-existent dictionary (one text for each language: a
-    text has one language, so with several the language is added to the title). Adding goes on in the text that is there; replacing starts
-    again, after a backup of the old text and of the glosses that were made on it (they belong to its sentences)."""
     written = []
     for code, items in texts.items():
         fn = xmlimport_lib.examples_filename(code)
@@ -1968,8 +1973,9 @@ def _write_example_texts(texts, mode, text_lang):
         written.append({'file': fn, 'title': title, 'language': code, 'count': len(items)})
     return written
 
+# The <InformationsGlobales> of a dictionary made by an import: that of the current dictionary if there is
+# one, else a new one
 def _import_header(filename):
-    """The <InformationsGlobales> of a dictionary made by an import: that of the current dictionary if there is one, else a new one."""
     try:
         old = _read_dict().getroot().find('InformationsGlobales')
         if old is not None:
@@ -2079,9 +2085,8 @@ def papers_tx(index):
 
 _GLOSS_LOCK = _threading.Lock()
 
+# Keep the glosses of one sentence
 def _store_gloss(key, sent_id, gloss):
-    """Keep the glosses of one sentence. The file is read, changed and written under a lock, and written through a temporary file of its
-    own, so that saves arriving together (the author tabbing quickly from one box to the next) all take effect and none fails."""
     with _GLOSS_LOCK:
         p = _gloss_path(key)
         stored = _load_stored_glosses(key)                  # robust: handles corrupted files
@@ -2109,14 +2114,14 @@ def save_papers_gloss(index):
     _store_gloss('papers_0', sent_id, data.get('gloss', ''))
     return jsonify({'ok': True})
 
+# Dedicated gloss GET for fieldnotes — avoids routing ambiguity
 @app.route('/api/fieldnotes/tx/<int:index>/glosses', methods=['GET'])
 def get_fieldnotes_glosses(index):
-    """Dedicated gloss GET for fieldnotes — avoids routing ambiguity."""
     return jsonify(_load_stored_glosses(f'fieldnotes_{index}'))
 
+# Dedicated gloss POST for fieldnotes — avoids routing ambiguity
 @app.route('/api/fieldnotes/tx/<int:index>/glosses', methods=['POST'])
 def save_fieldnotes_gloss(index):
-    """Dedicated gloss POST for fieldnotes — avoids routing ambiguity."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data    = request.get_json(silent=True) or {}
@@ -2131,8 +2136,9 @@ def _fieldnotes_path():
     primary = os.path.join(UPLOAD_FOLDER, 'fieldnotes.xml')
     return primary if os.path.exists(primary) else FIELDNOTES_FILE
 
+# Files of the project that cite a fieldnotes sentence ({{cite: fieldnotes#index#sid}}), e.g. in the grammar
+# or in the dictionary's examples
 def _cites_of_sentence(index, sid):
-    """Files of the project that cite a fieldnotes sentence ({{cite: fieldnotes#index#sid}}), e.g. in the grammar or in the dictionary's examples."""
     pat = re.compile(re.escape(f'fieldnotes#{index}#{sid}') + r'(?![\w.:-])')
     found = []
     for folder in (GRAMMAR_FOLDER, PROJECT['files'].get('glossaryDir', ''), PROJECT['files'].get('pagesDir', '')):
@@ -2155,10 +2161,10 @@ def _cites_of_sentence(index, sid):
             break
     return found
 
+# Split one parallel sentence into several, one per group of languages: {sentence_id, groups: [[code, …], …]}.
+# d01.Road:10 becomes d01.Road:10a, d01.Road:10b …; each keeps the prompt, its own languages, and a share
 @app.route('/api/fieldnotes/tx/<int:index>/split', methods=['POST'])
 def split_fieldnotes_sentence(index):
-    """Split one parallel sentence into several, one per group of languages: {sentence_id, groups: [[code, …], …]}.
-    d01.Road:10 becomes d01.Road:10a, d01.Road:10b …; each keeps the prompt, its own languages, and a share of the old alignment and glosses."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
@@ -2203,9 +2209,9 @@ def BACKUP_DIR_FN():
     os.makedirs(d, exist_ok=True)
     return d
 
+# Return a fieldnotes tiGroup in transcription-viewer format
 @app.route('/api/fieldnotes/tx/<int:index>')
 def fieldnotes_tx(index):
-    """Return a fieldnotes tiGroup in transcription-viewer format."""
     try:
         xml = get_fieldnotes_xml()
         if xml is None:
@@ -2295,9 +2301,9 @@ def fieldnotes_group(index):
             items.append({'rf': rf, 'prompt': prompt, 'forms': forms})
     return jsonify({'title': ti, 'index': index, 'items': items})
 
+# Tell the client which XMLs are currently loaded
 @app.route('/api/upload/status')
 def upload_status():
-    """Tell the client which XMLs are currently loaded."""
     return jsonify({
         'dictionary': os.path.exists(os.path.join(UPLOAD_FOLDER, 'dictionary.xml'))
                       or os.path.exists(DICT_FILE),
@@ -2326,8 +2332,8 @@ def _glossary_path(entry_id):
     safe = glossary_lib.clean_id(entry_id)
     return os.path.join(GLOSSARY_FOLDER, safe + '.md') if safe else None
 
+# An entry as HTML: the renderer of the grammar
 def _glossary_render(source):
-    """An entry as HTML: the renderer of the grammar. Its links to other entries stay on the page; its references to the grammar's tables go to the Grammar page."""
     try:
         return render_grammar(source, (0, 0), glossary_base='', ref_base='grammar.html')
     except Exception as e:
@@ -2381,9 +2387,9 @@ def glossary_delete(entry_id):
         os.remove(path)
     return jsonify({'ok': True})
 
+# A new entry, from its term: the id is made from the term (and made unique)
 @app.route('/api/glossary', methods=['POST'])
 def glossary_create():
-    """A new entry, from its term: the id is made from the term (and made unique)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     term = str((request.get_json(silent=True) or {}).get('term', '')).strip()[:120]
@@ -2400,14 +2406,14 @@ def glossary_create():
 
 # ── Backups: what the author edits lives only on the server ─────────────────────────────────────────
 # The author downloads an archive of everything (the backup that survives the loss of the server), and once a day, when the site is used and something
-# changed, the server keeps a snapshot of the same kind in uploads/backups/snapshots (the safety net against mistakes). Snapshots are never removed by
+# changed, the server keeps a snapshot of the same kind in data/uploads/backups/snapshots (the safety net against mistakes). Snapshots are never removed by
 # themselves: the author can dispose of those that are a month old (see backup.py).
 _BACKUP_LOCK = threading.Lock()
 _SNAP = {'checked': -1e9, 'running': False}
 
+# Everything the author edits: the files of the project (as configured), the project settings, and the data
+# under data/uploads (not the backups, not the files of an import in progress, not the state of the backups)
 def _backup_files():
-    """Everything the author edits: the files of the project (as configured), the project settings, and the data under uploads (not the backups, not
-    the files of an import in progress, not the state of the backups)."""
     f = PROJECT['files']
     paths = [f.get(k) for k in ('dictionary', 'fieldnotes', 'grammarDir', 'glossaryDir', 'recordingsDir', 'imagesDir', 'orthography', 'seedPhonetic', 'pagesDir', 'references', 'audioDir')]
     paths.append(PROJECT_PATH)
@@ -2437,9 +2443,10 @@ def _snapshot_if_due():
     finally:
         _SNAP['running'] = False
 
+# When the site is used, look (at most every ten minutes) whether the daily snapshot is due; it is made in the
+# background
 @app.before_request
 def _daily_snapshot_hook():
-    """When the site is used, look (at most every ten minutes) whether the daily snapshot is due; it is made in the background."""
     if SETUP_MODE or os.environ.get('DBT_SNAPSHOT_DISABLE') == '1' or not request.path.startswith('/api/') or _SNAP['running']:
         return None
     try:
@@ -2495,9 +2502,9 @@ def backup_snapshot_download(name):
         return jsonify({'error': 'No such snapshot.'}), 404
     return send_from_directory(backup_lib.snapshot_dir(UPLOAD_FOLDER), name, as_attachment=True)
 
+# Dispose of snapshots: those named, or, with {"eligible": true}, all that are a month old
 @app.route('/api/backup/snapshots/dispose', methods=['POST'])
 def backup_dispose():
-    """Dispose of snapshots: those named, or, with {"eligible": true}, all that are a month old. The age is judged here (backup.dispose)."""
     denied = _backup_author()
     if denied: return denied
     body, now = request.get_json(silent=True) or {}, datetime.datetime.now()
@@ -2508,9 +2515,10 @@ def backup_dispose():
         removed, refused = backup_lib.dispose(UPLOAD_FOLDER, names[:500], now)
     return jsonify({'ok': True, 'removed': removed, 'refused': refused, 'freed': sum(r['bytes'] for r in removed)})
 
+# The tables and figures of the grammar with their numbers and labels: what {{ref: label}} can refer to (the
+# dictionary and the editor use it)
 @app.route('/api/captions')
 def captions_list():
-    """The tables and figures of the grammar with their numbers and labels: what {{ref: label}} can refer to (the dictionary and the editor use it)."""
     items, _by, dup = _caption_index()
     lab = PROJECT['captions']
     return jsonify({'items': [dict(i, url='grammar.html#' + i['anchor'] if i['anchor'] else '', name=f"{lab[i['kind']]} {i['number']}") for i in items],
@@ -2587,9 +2595,9 @@ def delete_grammar(section_id):
     return jsonify({'ok': True})
 
 
+# Create a new grammar section with an auto-generated ID
 @app.route('/api/grammar', methods=['POST'])
 def create_grammar_section():
-    """Create a new grammar section with an auto-generated ID."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data    = request.get_json(silent=True) or {}
@@ -2630,9 +2638,10 @@ def serve_image(filename):
 
 _AUDIO_TYPES = {'.mp3', '.ogg', '.oga', '.opus', '.wav', '.m4a', '.aac', '.flac', '.webm'}
 
+# A recording of a sound of a phonological chart: only audio files, from the audio folder of the project (no
+# hidden part, no ..)
 @app.route('/audio/<path:name>')
 def serve_audio(name):
-    """A recording of a sound of a phonological chart: only audio files, from the audio folder of the project (no hidden part, no ..)."""
     parts = name.split('/')
     if any(not x or x.startswith('.') or x == '..' for x in parts) or os.path.splitext(parts[-1])[1].lower() not in _AUDIO_TYPES:
         abort(404)
@@ -2687,8 +2696,8 @@ def _save_proposed_entries(data):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp, _PROPOSED_ENTRIES_PATH)
 
+# Return a set of lowercase forms already in the dictionary
 def _existing_dict_forms():
-    """Return a set of lowercase forms already in the dictionary."""
     d = get_dict_xml()
     if d is None:
         return set()
@@ -2699,17 +2708,17 @@ def _existing_dict_forms():
                 forms.add(node.text.strip().lower())
     return forms
 
+# The words that confirmed texts propose to the dictionary: for the author only (a visitor sees the
+# dictionary, not its worklist)
 @app.route('/api/dictionary/proposed')
 def get_proposed_entries():
-    """The words that confirmed texts propose to the dictionary: for the author only (a visitor sees the dictionary, not its worklist)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     return jsonify(_load_proposed_entries())
 
+# Receive {colKey: {gloss, examples}} from confirmed sentences
 @app.route('/api/dictionary/proposed', methods=['POST'])
 def save_proposed_entries():
-    """Receive {colKey: {gloss, examples}} from confirmed sentences.
-    Skip any entry whose forms are already in the dictionary."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data       = request.get_json(silent=True) or {}
@@ -2744,9 +2753,9 @@ def save_proposed_entries():
     _save_proposed_entries(stored)
     return jsonify({'ok': True})
 
+# Add a proposed entry to the dictionary XML and remove it from proposed
 @app.route('/api/dictionary/proposed/add', methods=['POST'])
 def add_proposed_to_dictionary():
-    """Add a proposed entry to the dictionary XML and remove it from proposed."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data    = request.get_json(silent=True) or {}
@@ -2829,8 +2838,8 @@ def _save_dismissed_tables(keys):
         json.dump(sorted(keys), f, ensure_ascii=False, indent=1)
     os.replace(tmp, _DISMISSED_TABLES_PATH)
 
+# ({(language, cleaned form): [(id, element)]}, {id: gloss}) of the dictionary as it is now
 def _dictionary_index():
-    """({(language, cleaned form): [(id, element)]}, {id: gloss}) of the dictionary as it is now."""
     d, index, glosses = get_dict_xml(), {}, {}
     if d is not None:
         for el in d.findall('.//EntréeLexicale'):
@@ -2840,16 +2849,17 @@ def _dictionary_index():
                 index.setdefault((code, form), []).append((eid, el))
     return index, glosses
 
+# The entries of `found` whose part of speech is `pos` (pro. is pro, pron, pronoun…: it is the beginning that
+# counts); all of them if no pos is asked
 def _with_pos(found, pos):
-    """The entries of `found` whose part of speech is `pos` (pro. is pro, pron, pronoun…: it is the beginning that counts); all of them if no pos is asked."""
     pos = (pos or '').strip().lower().rstrip('.')
     if not pos:
         return found
     return [x for x in found if (x[1].findtext('ClasseGrammaticale') or '').strip().lower().rstrip('.').startswith(pos)]
 
+# [(proto-language, proto-form)] of the entry that apply to the language `code` (an etymon without a list of
+# languages applies to all of them), in the order of descent of the Settings (oldest proto-language first)
 def _etymons_for(el, code, order=()):
-    """[(proto-language, proto-form)] of the entry that apply to the language `code` (an etymon without a list of languages applies to all of them),
-    in the order of descent of the Settings (oldest proto-language first)."""
     out = []
     for et in el.findall('Étymologie/Étymon'):
         langs = _langs_attr(et)
@@ -2858,10 +2868,9 @@ def _etymons_for(el, code, order=()):
             out.append((proto, form))
     return sorted(out, key=lambda x: order.index(x[0]) if x[0] in order else len(order))
 
+# resolver(language, word, id) -> (entry id, gloss, etymologies) or None, for the links of a comparative
+# table: the entry that has the word as its form in that language (when only one has it; of several, the
 def _entry_resolver():
-    """resolver(language, word, id) -> (entry id, gloss, etymologies) or None, for the links of a comparative table: the entry that has the word as its form in
-    that language (when only one has it; of several, the one that is grammatical material if only one is), or the entry named by `word@ID`.
-    The etymologies are [(proto-language, form)] that apply to that language."""
     index, glosses = _dictionary_index()
     d = get_dict_xml()
     els = {el.get('identifiant', ''): el for el in d.findall('.//EntréeLexicale')} if d is not None else {}
@@ -2876,9 +2885,9 @@ def _entry_resolver():
         return (found[0][0], glosses.get(found[0][0], ''), _etymons_for(found[0][1], code, order)) if len(found) == 1 else None
     return resolve
 
+# examples_for(proto) -> [{'id', 'form', 'gloss', 'forms'}]: the entries of the dictionary that have an etymon
+# in the proto-language `proto`, with that proto-form, their gloss and their form in each language the
 def _corr_examples_fn():
-    """examples_for(proto) -> [{'id', 'form', 'gloss', 'forms'}]: the entries of the dictionary that have an etymon in the proto-language `proto`, with that
-    proto-form, their gloss and their form in each language the etymon applies to (what the table of sound correspondences shows as examples of a rule)."""
     d = get_dict_xml()
     _index, glosses = _dictionary_index()
     cache = {}
@@ -2909,11 +2918,9 @@ def _corr_examples_fn():
 def _slug_key(s, n=24):
     return re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', s.lower()).encode('ascii', 'ignore').decode()).strip('_')[:n] or 'x'
 
+# The words of the comparative tables of a section that the dictionary does not have are proposed to the
+# author, as the words of confirmed texts are (dictionary page, “Proposed entries”): one proposal for
 def _propose_from_tables(source):
-    """The words of the comparative tables of a section that the dictionary does not have are proposed to the author, as the words of confirmed texts are
-    (dictionary page, “Proposed entries”): one proposal for each cell of a table (a row and a column: 1 exclusive, dual), with the missing words of the languages
-    that have them, and the cell as its gloss. A word is in the dictionary when an entry has it as its form in that language (or `word@ID` names an entry that exists).
-    What the author dismissed is not proposed again; a proposal whose words have been added to the dictionary since goes away. Never raises."""
     try:
         _md, blocks = phono.extract(source)
         specs = phono.lexical_specs(blocks, PROJECT['languages'])
@@ -2960,9 +2967,9 @@ def _propose_from_all_tables():
 def get_confirmed_glosses():
     return jsonify(_load_confirmed_glosses())
 
+# Receive {colKey: [gloss, ...]} pairs from confirmed sentences
 @app.route('/api/confirmed_glosses', methods=['POST'])
 def save_confirmed_glosses():
-    """Receive {colKey: [gloss, ...]} pairs from confirmed sentences."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data   = request.get_json(silent=True) or {}
@@ -3007,8 +3014,8 @@ def save_abbrev_link():
         json.dump(links, f, ensure_ascii=False, indent=2)
     return jsonify({'ok': True})
 
+# Return path of the currently active dictionary XML
 def _dict_path():
-    """Return path of the currently active dictionary XML."""
     p = os.path.join(UPLOAD_FOLDER, 'dictionary.xml')
     return p if os.path.exists(p) else DICT_FILE
 
@@ -3023,23 +3030,15 @@ def _write_dict(tree):
 
 # ── Entry editing: multiple senses, homonym numbers, edits made in place ─────────────────
 #
-# Model (LEXICA-style entries):
-#   <EntréeLexicale>  one per homonym; homonyms share a lemma form and carry <NuméroDHomonyme>
-#     <Lemme> … <NuméroDHomonyme> <ClasseGrammaticale> <DomaineSémantique> <Étymologie> …
-#     <Sens identifiant="…ⓢN">  one per sense, numbered by <NuméroDeSens>
-#       <Glose langue="eng">definition</Glose>  <gloss>short gloss</gloss>  <Notes>…</Notes>
-#
-# An existing entry is edited IN PLACE, so whatever else it contains (examples, semantic
-# relations, images … in a LEXICA-style entry) is left alone; a field is only rewritten when
-# the author actually changed it.
+# An existing entry is edited in place: only the fields the author changed are rewritten, the rest of the entry is left alone.
 
 _ENTRY_ORDER = ['Lemme', 'NuméroDHomonyme', 'ClasseGrammaticale', 'DomaineSémantique',
                 'Étymologie', 'Sens']
 def _text_of(el):
     return ''.join(el.itertext()).strip() if el is not None else ''
 
+# Set an element's text, but leave it (and any markup inside) alone if it already reads so
 def _set_text(el, text):
-    """Set an element's text, but leave it (and any markup inside) alone if it already reads so."""
     text = (text or '').strip()
     if _text_of(el) == text:
         return
@@ -3047,8 +3046,8 @@ def _set_text(el, text):
         el.remove(ch)
     el.text = text
 
+# The entry's child <tag>; create it (in the conventional place) if asked and missing
 def _entry_child(el, tag, create=False):
-    """The entry's child <tag>; create it (in the conventional place) if asked and missing."""
     c = el.find(tag)
     if c is None and create:
         c = etree.Element(tag)
@@ -3062,14 +3061,13 @@ def _entry_child(el, tag, create=False):
 # ── Languages: what a sense or an etymology applies to ──────────────────────────────────
 # <Sens langues="aa cc"> and <Étymon langues="aa cc"> name the languages (codes, space separated) whose form of the
 # entry the sense, or the etymology, belongs to. No attribute = all the languages, so older dictionaries are unchanged.
+# The language codes an element is restricted to, or None for 'all of them'
 def _langs_attr(el):
-    """The language codes an element is restricted to, or None for 'all of them'."""
     codes = [c for c in (el.get('langues') or '').split() if c in LANG_CODES]
     return codes or None
 
+# Write the languages an element applies to
 def _set_langs_attr(el, codes, keep_all=False):
-    """Write the languages an element applies to. For a sense, all of them (or none given) means no restriction: no
-    attribute. For an etymon, ticking every language is a statement (cognates in all the languages): keep_all writes it."""
     chosen = [c for c in LANG_CODES if c in {str(x) for x in (codes or [])}]
     if not chosen or (len(chosen) == len(LANG_CODES) and not keep_all):
         el.attrib.pop('langues', None)
@@ -3082,8 +3080,8 @@ def _set_langs_attr(el, codes, keep_all=False):
 _CITE_RE = re.compile(r'\{\{\s*cite\s*:\s*([^}]*?)\s*\}\}')
 _CITE_KEY_RE = re.compile(r'(?:fieldnotes#\d+#\S+|papers#\S+|[^#\s]+\.xml#\S+)')
 
+# The valid citation keys of a text, in order and without repeats
 def _example_keys(text):
-    """The valid citation keys of a text, in order and without repeats."""
     keys = []
     for m in _CITE_RE.finditer(str(text or '')):
         k = m.group(1).strip()
@@ -3094,8 +3092,8 @@ def _example_keys(text):
 def _examples_text(text):
     return '\n'.join('{{cite: %s}}' % k for k in _example_keys(text))
 
+# The values the editor shows for an existing <Sens> (kept in step with the page's parser)
 def _sense_current(s):
-    """The values the editor shows for an existing <Sens> (kept in step with the page's parser)."""
     gl = s.find('Glose[@langue="eng"]')
     df = s.find('Définition/ReprésentationDeTexte[@langue="eng"]')
     definition = _text_of(df) or _text_of(gl)
@@ -3170,17 +3168,15 @@ def _fill_sense(node, sd, existing):
         _set_relations(node, sd['relations'])
 
 # ── Semantic relations: synonymy and antonymy, from a sense to another sense ──────────────────────────────
-# <Sens> … <RelationSémantique><Type>synonym</Type><Cible cible="idⓢ2">nir</Cible></RelationSémantique> … </Sens>
-# `cible` is the identifier of the target SENSE (the identifiant of a <Sens>); the text is only the target's headword, for people reading the XML.
-# A relation is written once, on the sense where the author entered it; the page also shows it on the other sense (both types are symmetric).
-# Relations of other types (an older dictionary's own) are left exactly as they are: never shown, never rewritten.
+# A relation is written once, on the sense where the author entered it, and shown on both senses. Other relation types are left as they are.
 _REL_ALIASES = {'synonym': 'synonym', 'synonyme': 'synonym', 'synonymie': 'synonym', 'synonymy': 'synonym', 'synonyms': 'synonym', 'syn': 'synonym',
                 'antonym': 'antonym', 'antonyme': 'antonym', 'antonymie': 'antonym', 'antonymy': 'antonym', 'antonyms': 'antonym', 'ant': 'antonym'}
 _REL_TYPES = ('synonym', 'antonym')
 _REL_MAX = 50
 
+# 'synonym' or 'antonym' for what a dictionary may call them (Synonyms, synonymie, syn …); None for any other
+# relation
 def _rel_type(text):
-    """'synonym' or 'antonym' for what a dictionary may call them (Synonyms, synonymie, syn …); None for any other relation."""
     return _REL_ALIASES.get(re.sub(r'[\s.]+', '', (text or '').strip().lower()))
 
 def _sense_relations(sn):
@@ -3191,17 +3187,17 @@ def _sense_relations(sn):
             out.append({'type': t, 'target': c.get('cible')})
     return out
 
+# {sense identifiant: (entry element, sense element)} for the whole dictionary
 def _sense_index(root):
-    """{sense identifiant: (entry element, sense element)} for the whole dictionary."""
     return {s.get('identifiant'): (e, s) for e in root.iter('EntréeLexicale') for s in e.findall('Sens') if s.get('identifiant')}
 
 def _entry_label(e):
     forms = {n.get('langue', ''): (n.text or '').strip() for n in e.findall('Lemme/ReprésentationDeForme')}
     return next((forms[c] for c in _ID_ORDER if forms.get(c)), e.get('identifiant', ''))
 
+# Check the relations the editor sends before they are written: a known type, an existing target sense (not
+# the sense itself), no repeats
 def _prepare_relations(root, data, entry_el=None):
-    """Check the relations the editor sends before they are written: a known type, an existing target sense (not the sense itself), no repeats.
-    Senses that send no `relations` keep theirs as they are."""
     if not isinstance(data.get('senses'), list):
         return
     ids = _sense_index(root)
@@ -3221,8 +3217,9 @@ def _prepare_relations(root, data, entry_el=None):
                 seen.add((t, c)); clean.append({'type': t, 'target': c, 'label': _entry_label(ids[c][0])})
         sd['relations'] = clean
 
+# Make the sense's relations of the two known types exactly `rels`; relations of any other type are not
+# touched
 def _set_relations(node, rels):
-    """Make the sense's relations of the two known types exactly `rels`; relations of any other type are not touched."""
     want = [(r['type'], r['target'], r.get('label') or r['target']) for r in rels]
     keep = {(t, c) for t, c, _ in want}
     have = set()
@@ -3238,8 +3235,8 @@ def _set_relations(node, rels):
             etree.SubElement(r, 'Type').text = t
             etree.SubElement(r, 'Cible', cible=c).text = label
 
+# When senses (or an entry) disappear, the relations that point to them go too
 def _drop_relations_to(root, gone):
-    """When senses (or an entry) disappear, the relations that point to them go too."""
     if not gone:
         return 0
     n = 0
@@ -3275,8 +3272,8 @@ def _apply_senses(el, eid, payload):
         el.insert(insert_at + i, node)
         node.find('NuméroDeSens').text = str(i + 1)
 
+# The senses sent by the editor; older callers send one flat sense
 def _senses_payload(data):
-    """The senses sent by the editor; older callers send one flat sense."""
     if isinstance(data.get('senses'), list):
         return data['senses']
     if any(data.get(k) for k in ('gloss', 'shortGloss', 'notes')):
@@ -3310,9 +3307,9 @@ def _fill_etymon(ety, ed):
     if isinstance(ed.get('langs'), list):
         _set_langs_attr(ety, ed['langs'], keep_all=True)
 
+# Make the entry's etymons the ones listed. An existing etymon is edited in place (its `ref` is its position),
+# so anything else it holds is kept
 def _apply_etymons(el, payload):
-    """Make the entry's etymons the ones listed. An existing etymon is edited in place (its `ref` is its position), so
-    anything else it holds is kept. A language belongs to one etymon only: the first one listing it keeps it."""
     ety_el = _entry_child(el, 'Étymologie')
     existing = ety_el.findall('Étymon') if ety_el is not None else []
     used, ordered, taken, chains = set(), [], set(), {}
@@ -3347,8 +3344,8 @@ def _apply_etymons(el, payload):
     for n in ordered:
         ety_el.append(n)
 
+# The variants typed for one language: separated by ; or ~, no repeat, never the headword itself
 def _split_variants(value, own_form=''):
-    """The variants typed for one language: separated by ; or ~, no repeat, never the headword itself."""
     if isinstance(value, list):
         value = ';'.join(str(v) for v in value)
     out, own = [], _clean_form(own_form)
@@ -3358,8 +3355,8 @@ def _split_variants(value, own_form=''):
             out.append(v)
     return out
 
+# (language code, id of the main entry) when this entry is the automatic 'see …' entry of a variant, else None
 def _redirect_of(el):
-    """(language code, id of the main entry) when this entry is the automatic 'see …' entry of a variant, else None."""
     vd = el.find('VarianteDe')
     return (vd.get('langue', ''), (vd.text or '').strip()) if vd is not None else None
 
@@ -3413,14 +3410,14 @@ def _apply_entry_data(el, eid, data):
     hom = str(data.get('homonym') or '').strip()
     h = _entry_child(el, 'NuméroDHomonyme')
     if redirect:
-        pass                                       # a 'see …' entry has no homonym number, part of speech, domain or senses of its own
+        pass                                       # a 'see …' entry has no homonym number, part of speech or senses of its own
     elif hom.isdigit():
         h = _entry_child(el, 'NuméroDHomonyme', create=True)
         _set_text(h, hom)
     elif h is not None:
         el.remove(h)
 
-    for tag, key in ((() if redirect else (('ClasseGrammaticale', 'pos'), ('DomaineSémantique', 'domain')))):
+    for tag, key in ((() if redirect else (('ClasseGrammaticale', 'pos'),))):
         val = (data.get(key) or '').strip()
         c = _entry_child(el, tag)
         if val:
@@ -3446,8 +3443,8 @@ def _apply_entry_data(el, eid, data):
         _apply_senses(el, eid, _senses_payload(data))
     _ensure_ipa(el)                              # whatever is still missing is derived
 
+# A new <EntréeLexicale> built from the editor's data
 def _build_entry_el(data, existing_ids=None, force_id=None):
-    """A new <EntréeLexicale> built from the editor's data. Returns (element, id)."""
     forms = data.get('forms') or {}
     if force_id:
         eid = force_id
@@ -3461,8 +3458,8 @@ def _build_entry_el(data, existing_ids=None, force_id=None):
     _apply_entry_data(el, eid, data)
     return el, eid
 
+# ASCII id from a form: diacritics dropped (mōrōs -> moros), anything else -> _
 def _slug_id(s):
-    """ASCII id from a form: diacritics dropped (mōrōs -> moros), anything else -> _."""
     s = unicodedata.normalize('NFKD', s or '')
     s = ''.join(c for c in s if not unicodedata.combining(c))
     return re.sub(r'[^a-zA-Z0-9]+', '_', s).strip('_').lower()[:20]
@@ -3475,9 +3472,9 @@ def _entry_form_set(e):
             out.add((code, c))
     return out
 
+# When an entry carries a homonym number, give the other entries that share one of its forms (and have no
+# number yet) the smallest free numbers, so the whole group is numbered
 def _number_homonyms(root, el):
-    """When an entry carries a homonym number, give the other entries that share one of its
-    forms (and have no number yet) the smallest free numbers, so the whole group is numbered."""
     h = (el.findtext('NuméroDHomonyme') or '').strip()
     if not h.isdigit():
         return
@@ -3494,19 +3491,15 @@ def _number_homonyms(root, el):
         _set_text(_entry_child(e, 'NuméroDHomonyme', create=True), str(n))
 
 # ── Orthography <-> IPA correspondences ─────────────────────────────────────────────────
-# One table drives every conversion: the IPA suggested for a form, the reading of forms typed in
-# IPA, and the start-up clean-up. It is edited in the dictionary's Settings (⚙) and kept in
-# uploads/dictionary_settings.json; without that file the project's default table (project/orthography.json) applies.
-# Several rows may share an orthographic letter (for a language where one letter stands for two sounds); the row ticked "default" is the
-# one suggested when going from orthography to IPA, while EVERY row is understood when reading IPA.
+# One table (Settings, data/uploads/dictionary_settings.json, else project/orthography.json) drives the orthography ↔ IPA conversions.
+# Several rows may share a letter; the row ticked "default" is the one suggested from orthography to IPA.
 _SETTINGS_PATH = os.path.join(UPLOAD_FOLDER, 'dictionary_settings.json')
 
 def _row(orth, ipa, typ='consonant', default=True):
     return {'orth': unicodedata.normalize('NFC', orth), 'ipa': ipa, 'type': typ, 'default': default}
 
+# The project's default orthography <-> IPA table (project/orthography.json)
 def _load_orthography():
-    """The project's default orthography <-> IPA table (project/orthography.json). Without that file the table
-    is empty: nothing is converted until the author fills in the Settings."""
     try:
         with open(PROJECT['files']['orthography'], encoding='utf-8') as f:
             data = json.load(f)
@@ -3529,8 +3522,8 @@ _AFFRICATES = {'ʧ': 't͡ʃ', 'ʤ': 'd͡ʒ', 'ʦ': 't͡s', 'ʣ': 'd͡z'}   # the
 def _ipa_norm(s):
     return (s or '').replace('\u2011', '-')
 
+# Validate a correspondence table from the Settings dialog
 def _clean_corr(cfg):
-    """Validate a correspondence table from the Settings dialog. Returns (clean table, error)."""
     if not isinstance(cfg, dict) or not isinstance(cfg.get('rows'), list):
         return None, 'The table is missing.'
     rows, seen = [], set()
@@ -3597,8 +3590,8 @@ def _compile_corr(cfg):
 
 _corr_cache = {'mtime': None, 'cfg': None, 'compiled': None}
 
+# The author's table (from Settings) or, if none was saved, the default one
 def _cfg_current():
-    """The author's table (from Settings) or, if none was saved, the default one."""
     try:
         with open(_SETTINGS_PATH, encoding='utf-8') as f:
             cfg, err = _clean_corr((json.load(f) or {}).get('correspondences'))
@@ -3613,8 +3606,8 @@ def _cfg_current():
 
 _HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 
+# {code: '#rrggbb'} with defaults for anything missing
 def _clean_colors(c):
-    """{code: '#rrggbb'} with defaults for anything missing. Returns (colours, error)."""
     out = dict(_DEFAULT_COLORS)
     if isinstance(c, dict):
         for k in _DEFAULT_COLORS:
@@ -3635,8 +3628,8 @@ def _colors_current():
         pass
     return dict(_DEFAULT_COLORS)
 
+# The compiled table (cached until the settings file changes)
 def _corr(cfg=None):
-    """The compiled table (cached until the settings file changes)."""
     if cfg is not None:
         return _compile_corr(cfg)
     try:
@@ -3661,17 +3654,14 @@ def _ipa_to_orth(s, corr=None):
             i += 1
     return unicodedata.normalize('NFC', ''.join(out))
 
+# True only when the form shows IPA-only signs
 def _looks_ipa(s, strict=False, corr=None):
-    """True only when the form shows IPA-only signs. A form made of plain letters is left alone:
-    it is either identical in both notations, or already orthographic (where j is /t͡ʃ/, not [j]).
-    strict=True looks for unmistakable IPA symbols only (no 'mb'/'nd' guess): that is what runs
-    on its own, because there is nobody to review the preview."""
     c = corr or _corr()
     t = _ipa_norm(s)
     return any(ch in c['ipa_only'] for ch in t) or (not strict and any(q in t for q in c['ambiguous']))
 
+# Orthography -> IPA by the default row of each letter (a doubled vowel is long)
 def _orth_to_ipa(s, corr=None):
-    """Orthography -> IPA by the default row of each letter (a doubled vowel is long)."""
     c = corr or _corr()
     s = unicodedata.normalize('NFC', (s or '').replace('\u2011', '-')).lower()
     out, i, prev = [], 0, None
@@ -3687,12 +3677,8 @@ def _orth_to_ipa(s, corr=None):
     return ''.join(out)
 
 # ── Phonetic forms: <Lemme><FormePhonétique langue="…"> (as in LEXICA) ─────────
-# Every form of an entry carries its IPA, shown in [ ] next to the headword. A transcription that
-# was DERIVED from the orthography is stored with statut="auto" until the author confirms it:
-# the derivation follows the correspondence table of the Settings (⚙).
+# project/seed-phonetic-forms.json: {entry id: {language code: IPA}} for entries written before phonetic forms existed.
 def _load_seed_phonetic():
-    """project/seed-phonetic-forms.json: {entry id: {language code: IPA}} the author gave for entries that were
-    written before phonetic forms existed. Used (as confirmed) only while the entry still has that form."""
     try:
         with open(PROJECT['files']['seedPhonetic'], encoding='utf-8') as f:
             return json.load(f)
@@ -3701,8 +3687,8 @@ def _load_seed_phonetic():
 
 _SEED_IPA = _load_seed_phonetic()
 
+# Give every form of the entry its phonetic form (none is overwritten)
 def _ensure_ipa(el):
-    """Give every form of the entry its phonetic form (none is overwritten). Returns how many were added."""
     lemme = el.find('Lemme')
     if lemme is None or not _corr()['orth_syms']:          # no orthography <-> IPA table: nothing to derive from
         return 0
@@ -3734,9 +3720,8 @@ def _ensure_ipa(el):
         added += 1
     return added
 
+# Re-derive the phonetic forms still marked statut="auto" from the CURRENT table
 def _rederive_auto(tree):
-    """Re-derive the phonetic forms still marked statut="auto" from the CURRENT table. A form the
-    author wrote or confirmed is never touched. Returns how many changed."""
     n = 0
     for el in tree.getroot().findall('.//EntréeLexicale'):
         lemme = el.find('Lemme')
@@ -3761,9 +3746,9 @@ def _backup_dictionary(tag=''):
     shutil.copyfile(_dict_path(), path)
     return path
 
+# On start-up (and after a dictionary upload): every entry gets its IPA, and the provisional ones are kept in
+# line with the correspondence table
 def _auto_ipa():
-    """On start-up (and after a dictionary upload): every entry gets its IPA, and the provisional
-    ones are kept in line with the correspondence table. Backed up first."""
     try:
         if not os.path.exists(_dict_path()):
             return
@@ -3778,18 +3763,18 @@ def _auto_ipa():
     except Exception as e:
         print(f"[dictionary] automatic IPA step skipped: {e}")
 
+# IPA suggested for orthographic forms: {code: 'ron̄', …} -> {code: 'rɔŋ', …}
 @app.route('/api/dictionary/ipa-suggest', methods=['POST'])
 def ipa_suggest():
-    """IPA suggested for orthographic forms: {code: 'ron̄', …} -> {code: 'rɔŋ', …}."""
     forms = (request.get_json(silent=True) or {}).get('forms') or {}
     if not _corr()['orth_syms']:
         return jsonify({})
     return jsonify({c: _orth_to_ipa(f) for c, f in forms.items()
                     if c in LANG_CODES and (f or '').strip() not in ('', '\u2014')})
 
+# Confirm (or un-confirm) the derived phonetic form of one language of an entry
 @app.route('/api/dictionary/entry/<entry_id>/ipa', methods=['POST'])
 def ipa_confirm(entry_id):
-    """Confirm (or un-confirm) the derived phonetic form of one language of an entry."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
@@ -3808,9 +3793,9 @@ def ipa_confirm(entry_id):
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# The language colours, as a script every page loads first: JS maps + CSS variables (--c-<language code> …)
 @app.route('/colors.js')
 def colors_js():
-    """The language colours, as a script every page loads first: JS maps + CSS variables (--c-<language code> …)."""
     from flask import Response
     c = _colors_current()
     by_name = {_COLOR_NAMES[k]: v for k, v in c.items()}
@@ -3821,8 +3806,8 @@ def colors_js():
 
 _DISPLAY_DEFAULT = {'relations': True}
 
+# The proto-languages in the order of descent the author gave (oldest first): a list of short, distinct names
 def _clean_protos(v):
-    """The proto-languages in the order of descent the author gave (oldest first): a list of short, distinct names."""
     out = []
     for x in (v if isinstance(v, list) else [])[:30]:
         x = re.sub(r'\s+', ' ', str(x or '')).strip()[:30]
@@ -3830,8 +3815,9 @@ def _clean_protos(v):
             out.append(x)
     return out
 
+# The abbreviations of the Leipzig Glossing Rules the author does not need (unticked in the settings):
+# distinct short codes
 def _clean_gloss_off(v):
-    """The abbreviations of the Leipzig Glossing Rules the author does not need (unticked in the settings): distinct short codes."""
     out = []
     for x in (v if isinstance(v, list) else [])[:300]:
         x = str(x or '').strip()[:12]
@@ -3839,8 +3825,9 @@ def _clean_gloss_off(v):
             out.append(x)
     return out
 
+# The author's own glossing abbreviations (e.g. REDUP, reduplication): [{abbr, name}], abbreviation in
+# capitals, distinct
 def _clean_gloss_custom(v):
-    """The author's own glossing abbreviations (e.g. REDUP, reduplication): [{abbr, name}], abbreviation in capitals, distinct."""
     out, seen = [], set()
     for x in (v if isinstance(v, list) else [])[:200]:
         if not isinstance(x, dict):
@@ -3859,8 +3846,8 @@ _GENERIC_POS = [(a, n, k) for a, n, k in (
     ('PRO', 'pronoun', 'grammeme'), ('DET', 'determiner', 'grammeme'), ('ADP', 'adposition', 'grammeme'), ('CONJ', 'conjunction', 'grammeme'),
     ('PART', 'particle', 'grammeme'), ('INTJ', 'interjection', 'grammeme'))]
 
+# The parts of speech: [{abbr, name, kind}], abbreviation distinct; kind is 'lexeme' or 'grammeme'
 def _clean_pos(v):
-    """The parts of speech: [{abbr, name, kind}], abbreviation distinct; kind is 'lexeme' or 'grammeme'."""
     out, seen = [], set()
     for x in (v if isinstance(v, list) else [])[:200]:
         if not isinstance(x, dict):
@@ -3873,8 +3860,9 @@ def _clean_pos(v):
             out.append({'abbr': a, 'name': n, 'kind': k})
     return out
 
+# The starting list of the parts of speech: the project's own (project/parts-of-speech.json: [{abbr, name,
+# kind}]), else a short general one
 def _default_pos():
-    """The starting list of the parts of speech: the project's own (project/parts-of-speech.json: [{abbr, name, kind}]), else a short general one."""
     try:
         with open(os.path.join(os.path.dirname(PROJECT_PATH), 'parts-of-speech.json'), encoding='utf-8') as f:
             own = _clean_pos(json.load(f))
@@ -3882,9 +3870,9 @@ def _default_pos():
         own = []
     return own or [{'abbr': a, 'name': n, 'kind': k} for a, n, k in _GENERIC_POS]
 
+# The wording this project gives to abbreviations of its own, beyond the standard ones:
+# project/abbreviations.json, {"ABBR": {"full": "…", "desc": "…"}}
 def _gloss_legend():
-    """The wording this project gives to abbreviations of its own, beyond the standard ones: project/abbreviations.json,
-    {"ABBR": {"full": "…", "desc": "…"}}. The code knows no language: what belongs to one project is in its folder."""
     try:
         with open(os.path.join(os.path.dirname(PROJECT_PATH), 'abbreviations.json'), encoding='utf-8') as f:
             raw = json.load(f)
@@ -3893,9 +3881,9 @@ def _gloss_legend():
     return {str(a)[:40]: {'full': str(v.get('full') or a)[:120], 'desc': str(v.get('desc') or '')[:300]}
             for a, v in (raw.items() if isinstance(raw, dict) else []) if isinstance(v, dict)}
 
+# How the dictionary is shown (the author's choices, read by everyone): whether the semantic relations appear
+# under the senses, and the order of descent of the proto-languages (protoOrder: the order in which
 def _display_current():
-    """How the dictionary is shown (the author's choices, read by everyone): whether the semantic relations appear under the senses, and the order of
-    descent of the proto-languages (protoOrder: the order in which the etymons of an entry are read)."""
     try:
         with open(_SETTINGS_PATH, encoding='utf-8') as f:
             d = json.load(f).get('display')
@@ -3916,8 +3904,8 @@ def _merge_display(new):
             'glossCustom': _clean_gloss_custom(new['glossCustom']) if 'glossCustom' in new else cur['glossCustom'],
             'posList': _clean_pos(new['posList']) if 'posList' in new else cur['posList']}
 
+# The proto-languages in the author's order, then the others in the order they first appear in the dictionary
 def _proto_order():
-    """The proto-languages in the author's order, then the others in the order they first appear in the dictionary."""
     seen = _display_current()['protoOrder'][:]
     d = get_dict_xml()
     if d is not None:
@@ -3931,8 +3919,9 @@ def _proto_order():
 def dictionary_display():
     return jsonify(dict(_display_current(), glossLegend=_gloss_legend()))
 
+# The parts of speech written in the dictionary that are not in the author's list: [{value, count}], most
+# frequent first
 def _pos_unlisted():
-    """The parts of speech written in the dictionary that are not in the author's list: [{value, count}], most frequent first."""
     listed = {x['abbr'] for x in _display_current()['posList']}
     d, counts = get_dict_xml(), {}
     if d is not None:
@@ -3942,9 +3931,9 @@ def _pos_unlisted():
                 counts[v] = counts.get(v, 0) + 1
     return [{'value': v, 'count': c} for v, c in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
+# The orthography <-> IPA correspondence table of the dictionary (author only)
 @app.route('/api/dictionary/settings', methods=['GET', 'POST'])
 def dictionary_settings():
-    """The orthography <-> IPA correspondence table of the dictionary (author only)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     if request.method == 'GET':
@@ -3979,9 +3968,9 @@ def dictionary_settings():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# Try a (not yet saved) table on a word: {correspondences, orth, ipa} -> {ipa, orth}
 @app.route('/api/dictionary/settings/test', methods=['POST'])
 def dictionary_settings_test():
-    """Try a (not yet saved) table on a word: {correspondences, orth, ipa} -> {ipa, orth}."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json(silent=True) or {}
@@ -3995,10 +3984,10 @@ def dictionary_settings_test():
     c = _compile_corr(cfg)
     return jsonify({'ipa': _orth_to_ipa(data.get('orth', ''), c), 'orth': _ipa_to_orth(data.get('ipa', ''), c)})
 
+# The site-wide Orthography / IPA switch: {texts: [orthographic text, …]} -> {ipa: [the same texts in IPA,
+# …]}, by the table of the Settings
 @app.route('/api/ipa/convert', methods=['POST'])
 def ipa_convert():
-    """The site-wide Orthography / IPA switch: {texts: [orthographic text, …]} -> {ipa: [the same texts in IPA, …]}, by the table of the Settings.
-    Open to every visitor (it only converts what the visitor sends, and keeps nothing)."""
     data = request.get_json(silent=True) or {}
     texts = data.get('texts')
     if not isinstance(texts, list) or len(texts) > 3000 or any(not isinstance(t, str) or len(t) > 2000 for t in texts):
@@ -4006,8 +3995,8 @@ def ipa_convert():
     c = _corr()
     return jsonify({'ipa': [_orth_to_ipa(t, c) for t in texts]})
 
+# The Lemme forms of the dictionary that are written in IPA: (changes, already-fine, entries)
 def _ortho_collect(tree, strict=False):
-    """The Lemme forms of the dictionary that are written in IPA: (changes, already-fine, entries)."""
     changes, kept, total = [], 0, 0
     for el in tree.getroot().findall('.//EntréeLexicale'):
         total += 1
@@ -4022,8 +4011,8 @@ def _ortho_collect(tree, strict=False):
                 kept += 1
     return changes, kept, total
 
+# Back the dictionary file up, then write the converted forms
 def _ortho_apply(tree, changes):
-    """Back the dictionary file up, then write the converted forms. Returns the backup's path."""
     import shutil, datetime
     bdir = os.path.join(UPLOAD_FOLDER, 'backups')
     os.makedirs(bdir, exist_ok=True)
@@ -4034,10 +4023,9 @@ def _ortho_apply(tree, changes):
     _write_dict(tree)
     return backup
 
+# GET: preview which forms of the ACTIVE dictionary would be converted from IPA to orthography
 @app.route('/api/dictionary/orthography', methods=['GET', 'POST'])
 def dictionary_orthography():
-    """GET: preview which forms of the ACTIVE dictionary would be converted from IPA to
-    orthography. POST: do it (the file is backed up first)."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     try:
@@ -4052,10 +4040,9 @@ def dictionary_orthography():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# On start-up, write any form that is plainly IPA in the orthography, so the dictionary is orthographic
+# without anyone having to remember a button
 def _auto_orthography():
-    """On start-up, write any form that is plainly IPA in the orthography, so the dictionary is
-    orthographic without anyone having to remember a button. The file is backed up first, and
-    only forms with unmistakable IPA symbols are touched (the button previews the rest)."""
     lock = os.path.join(UPLOAD_FOLDER, '.ortho.lock')
     try:
         if not os.path.exists(_dict_path()):
@@ -4080,11 +4067,10 @@ def _auto_orthography():
 
 # ── Dictionary CRUD ───────────────────────────────────────────
 
+# Serve the ACTIVE dictionary XML - the very file the add/edit/delete routes write to (an uploaded dictionary
+# if there is one, otherwise dbt_dictionary.xml)
 @app.route('/api/dictionary/xml')
 def dictionary_xml():
-    """Serve the ACTIVE dictionary XML - the very file the add/edit/delete routes write to
-    (an uploaded dictionary if there is one, otherwise dbt_dictionary.xml). The pages load
-    the dictionary from here instead of guessing which file is current."""
     from flask import Response
     p = _dict_path()
     if not os.path.exists(p):
@@ -4094,15 +4080,15 @@ def dictionary_xml():
     return Response(data, mimetype='application/xml',
                     headers={'Cache-Control': 'no-store'})
 
+# A 'see …' entry the author has worked on: a cognate in another language, or an etymology
 def _has_own_data(r):
-    """A 'see …' entry the author has worked on: a cognate in another language, or an etymology."""
     vd = _redirect_of(r)
     others = [n for n in r.findall('Lemme/ReprésentationDeForme') if n.get('langue') != (vd[0] if vd else '') and _text_of(n) not in ('', '\u2014')]
     return bool(others or r.findall('Étymologie/Étymon'))
 
+# Each variant written for an entry has an entry of its own that only says 'see …': made here, renamed when
+# the variant is rewritten, removed when the variant is (kept as an ordinary entry if the author has given
 def _sync_variants(root, el):
-    """Each variant written for an entry has an entry of its own that only says 'see …': made here, renamed when the variant is rewritten,
-    removed when the variant is (kept as an ordinary entry if the author has given it cognates or an etymology)."""
     eid = el.get('identifiant', '')
     lemme = el.find('Lemme')
     dictionnaire = root.find('Dictionnaire')
@@ -4229,18 +4215,17 @@ def delete_dict_entry(entry_id):
 # a number typed at the start of a heading ("§1 Pronouns", "2.1 Person"): the sections are numbered by the page and by LaTeX
 _TYPED_NUMBER = re.compile(r'^(?:§\s*\d+(?:\.\d+)*\.?|\d+(?:\.\d+)+\.?|\d+\.)\s+')
 
+# Headwords of the dictionary begin with a lower-case letter (a name, a word that began a sentence in the
+# text: all alike)
 def _lc_first(s):
-    """Headwords of the dictionary begin with a lower-case letter (a name, a word that began a sentence in the text: all alike).
-    Only the first letter changes, and a boundary mark before it (-ra, =ra, *) is skipped."""
     s = unicodedata.normalize('NFC', (s or '').strip())
     if s.upper() == s and sum(c.isalpha() for c in s) > 1:       # an all-capital label (LOC, PRF-) is not a word with a capital
         return s
     m = re.match(r'^([^\w]*)(\w)(.*)$', s, re.S)
     return (m.group(1) + m.group(2).lower() + m.group(3)) if m else s
 
+# Lower-case a form and strip the punctuation after it
 def _clean_form(s):
-    """Lower-case a form and strip the punctuation after it. The morpheme-boundary marks (- and =) stay: a suffix -kma, a prefix
-    kma- and a clitic =kma are bound morphemes, never the same entry as the free word kma."""
     s = unicodedata.normalize('NFC', (s or '').strip())     # ō typed as o + macron == ō
     return re.sub(r'[.,;!?]+$', '', s).lower()
 
@@ -4252,9 +4237,9 @@ def _entry_forms_clean(el):
             forms[code] = c
     return forms
 
+# {{cite: key}} -> the example object the dictionary page draws (as in /api/dictionary/examples), or None if
+# it does not exist
 def _cited_example(key, ef):
-    """{{cite: key}} -> the example object the dictionary page draws (as in /api/dictionary/examples), or None if it does not exist.
-    `ef` = the entry's cleaned forms {code: form}: the columns that hold the entry's word are marked."""
     def parallel(typ, idx, title, sid, tokens, glosses, transl):
         n_cols = max((len(tokens.get(c, [])) for c in LANG_CODES), default=0)
         cols = []
@@ -4320,9 +4305,10 @@ def _cited_example(key, ef):
                 'tokens': toks, 'glosses': glosses, 'translation': transl, 'match_cols': cols}
     return None
 
+# The examples the author chose for senses: {"entry id|sense position": {examples: [...], missing: [keys that
+# do not exist]}}
 @app.route('/api/dictionary/cited-examples')
 def dictionary_cited_examples():
-    """The examples the author chose for senses: {"entry id|sense position": {examples: [...], missing: [keys that do not exist]}}."""
     d = get_dict_xml()
     out = {}
     if d is None:
@@ -4365,9 +4351,9 @@ def dictionary_examples():
                 _clean_form(_text_of(sn.find('gloss')) or _text_of(sn.find('Glose[@langue="eng"]')))
                 for sn in el.findall('Sens')} - {''}
 
+        # Several entries match one word: keep those that have a sense glossed like the word was glossed in
+        # the text
         def narrow(cands, gloss):
-            """Several entries match one word: keep those that have a sense glossed like the word
-            was glossed in the text. If none does (or it is unglossed) the word stays ambiguous."""
             g = _clean_form(gloss)
             if len(cands) > 1 and g:
                 keep = [c for c in cands if g in entry_glosses.get(c, set())]
@@ -4475,10 +4461,9 @@ def dictionary_examples():
         import traceback
         return jsonify({'error': str(e), 'traceback': traceback.format_exc()}), 500
 
+# Return all entries with their 5-language forms and the glosses of ALL their senses
 @app.route('/api/dictionary/entries')
 def dictionary_entries():
-    """Return all entries with their 5-language forms and the glosses of ALL their senses.
-    Used by the viewer and the grammar page to suggest glosses, show previews and link words."""
     d = get_dict_xml()
     if d is None:
         return jsonify({'entries': []})
@@ -4524,8 +4509,8 @@ _LATEX_ESC = str.maketrans({
     '\\': r'\textbackslash{}',
 })
 
+# Escape a plain-text string for LaTeX
 def _le(s):
-    """Escape a plain-text string for LaTeX."""
     return str(s).translate(_LATEX_ESC)
 
 # ── Shortcode → LaTeX ─────────────────────────────────────────
@@ -4692,9 +4677,8 @@ def _cite_papers_latex(example_id, n, opts=None):
     return (f'\\begin{{exe}}\n\\ex\\label{{ex:{n}}}\n{label_tex}{tabular}\\\\\n'
             f'\\trans `{_le(transl)}\'\n\\end{{exe}}')
 
+# Convert grammar Markdown (with shortcodes) to a LaTeX body string
 def _md_to_latex_body(source, cited=None):
-    """Convert grammar Markdown (with shortcodes) to a LaTeX body string. `cited` collects the keys of the
-    references cited with {{source: …}} (they make the References section)."""
     cited = cited if cited is not None else set()
     counter = [0]
     source, phono_blocks = phono.extract(source)
@@ -4805,8 +4789,8 @@ def _md_to_latex_body(source, cited=None):
     result = re.sub(r'\n{3,}', '\n\n', result)
     return phono.put_back(result, phono_blocks, PROJECT['languages'], 'latex', render_text=lambda t: captions_lib.latex_text(t, by_label, _le))
 
+# Apply inline Markdown formatting and escape for LaTeX
 def _apply_inline(text):
-    """Apply inline Markdown formatting and escape for LaTeX. A {{note: …}} is a footnote."""
     notes, out, i = [], '', 0
     for m in re.finditer(r'\{\{\s*note\s*:', text):
         if m.start() < i:
@@ -4875,8 +4859,9 @@ def _font_name(v):
     v = str(v or '').strip()
     return v if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}", v) else ''             # a font name, nothing that could carry LaTeX
 
+# The preamble lines that set the fonts of the roles: main text, headings, captions and IPA (\ipafont, also
+# used in the charts)
 def _latex_fonts(settings):
-    """The preamble lines that set the fonts of the roles: main text, headings, captions and IPA (\\ipafont, also used in the charts)."""
     f = (settings or {}).get('fonts') if isinstance(settings, dict) else None
     f = f if isinstance(f, dict) else {}
     pick = {role: _font_name(f.get(role)) or default for role, default in _LATEX_FONT_ROLES.items()}
@@ -4898,21 +4883,21 @@ def _latex_fonts(settings):
         lines += [ex(pick['captions'], '\\newfontfamily\\dbtcaptionfont{%s}')]
     return '\n'.join(lines)
 
+# Once the caption package is loaded: the captions in their font, if the project chose one
 def _latex_caption_font(settings):
-    """Once the caption package is loaded: the captions in their font, if the project chose one."""
     f = (settings or {}).get('fonts') if isinstance(settings, dict) else None
     return '\\DeclareCaptionFont{dbtcap}{\\dbtcaptionfont}\\captionsetup{font={small,dbtcap}}' if isinstance(f, dict) and _font_name(f.get('captions')) else ''
 
 _IPA_CHARS = re.compile('[\u0250-\u02FF\u1D00-\u1DBF\u207F\u00E6\u00F0\u00F8\u0153\u014B\u03B2\u03B8\u03C7]')
 
+# For each IPA letter that occurs in the document, a line that sets it in the IPA font wherever it appears
+# (the same letters as on the site; the combining marks and the ordinary letters are left to the text font)
 def _latex_ipa_chars(text):
-    """For each IPA letter that occurs in the document, a line that sets it in the IPA font wherever it appears (the same letters as on the site;
-    the combining marks and the ordinary letters are left to the text font)."""
     return '\n'.join('\\newunicodechar{%s}{{\\ipafont\\char"%04X }}' % (ch, ord(ch)) for ch in sorted(set(_IPA_CHARS.findall(text))))
 
+# Render all grammar sections as a single downloadable .tex file
 @app.route('/api/grammar/export/latex')
 def export_grammar_latex():
-    """Render all grammar sections as a single downloadable .tex file."""
     sections_latex, cited = [], set()
     for fname in sorted(os.listdir(GRAMMAR_FOLDER)):
         if not fname.endswith('.md'):
@@ -4986,8 +4971,8 @@ def _gloss_path(text_key):
 
 _TRANSL_PREFS = ('en', 'fr', 'it', 'de', 'es', 'nl')
 
+# Return (text, lang_code) of the most preferred translation on an element
 def _best_transl(el):
-    """Return (text, lang_code) of the most preferred translation on an element."""
     found = {}
     for t in el.findall('TRANSL'):
         lv  = t.get(_XMLLANG, '') or t.get('xml:lang', '')
@@ -5002,12 +4987,8 @@ def _best_transl(el):
         return txt, lv
     return '', ''
 
+# Extract word-aligned gloss from <W><M> elements
 def _extract_words(s_el):
-    """
-    Extract word-aligned gloss from <W><M> elements.
-    Returns a list of {'form': str, 'gloss': str} — one entry per <W>.
-    Returns [] if no W elements or none have M children with content.
-    """
     words = []
     for w in s_el.findall('W'):
         morphs_form  = []
@@ -5068,9 +5049,9 @@ def _parse_tx(path):
 
 # ── Transcription API routes ──────────────────────────────────
 
+# Return metadata for every XML in transcribed_narratives/ — drives the recordings tab
 @app.route('/api/transcriptions/list')
 def tx_list():
-    """Return metadata for every XML in transcribed_narratives/ — drives the recordings tab."""
     items = []
     for fn in sorted(os.listdir(TRANSCRIPTIONS_FOLDER)):
         if not fn.endswith('.xml'):
@@ -5129,10 +5110,9 @@ def save_gloss(text_key):
     _store_gloss(text_key, sent_id, gloss)
     return jsonify({'ok': True})
 
+# Save a transcription XML to transcribed_narratives/
 @app.route('/api/upload/transcription', methods=['POST'])
 def upload_transcription():
-    """Save a transcription XML to transcribed_narratives/.
-    The title and language are read from the XML itself — no manual linking needed."""
     if not session.get('author'):
         return jsonify({'error': 'Unauthorized'}), 401
     f = request.files.get('file')
@@ -5254,9 +5234,9 @@ def _block_about_toc():
             out.extend(f'      <li class="sub"><a href="#{_anchor(l)}">{_esc(l["name"])}</a></li>\n' for l in _LANGS)
     return ''.join(out)
 
+# The second part of the home page: the whole about page (contents on the left, the text with a section for
+# each language on the right)
 def _block_about_shell():
-    """The second part of the home page: the whole about page (contents on the left, the text with a section for each language on the right).
-    A project without an about page shows its map section instead (if it has one)."""
     if not ABOUT:
         return _block_home_map()
     ab = ABOUT
@@ -5267,8 +5247,8 @@ def _block_about_shell():
             f'    <div class="page-title">{ab.get("title", "")}</div>\n    <div class="page-subtitle">{ab.get("subtitle", "")}</div>\n\n'
             f'{_block_about_sections()}  </main>\n</div>')
 
+# {{block:name}} in a page: HTML generated from the project's languages and page content
 def _page_blocks():
-    """{{block:name}} in a page: HTML generated from the project's languages and page content."""
     h, ab = HOME or {}, ABOUT or {}
     cards = dict(_DEFAULT_CARDS, **(h.get('cards') or {}))
     intro = h.get('intro') or ['The {languages.count} languages documented here: {languages.list}.']
@@ -5286,8 +5266,8 @@ def _page_blocks():
     }
 
 # ── The project's wording, and what the pages are told about it ──────────────
+# {{project.name}} and the like, filled in when an HTML page is served
 def _page_tokens():
-    """{{project.name}} and the like, filled in when an HTML page is served."""
     n = len(PROJECT['languages'])
     t = {'project.name': PROJECT['name'], 'project.titleSuffix': PROJECT['titleSuffix'],
          'project.homeTitle': PROJECT['homeTitle'], 'project.orthographyName': _DEFAULT_CORR['name']}
@@ -5310,10 +5290,10 @@ def _serve_page(filename):
         text = text.replace('{{project.about.' + k + '}}', (ABOUT or {}).get(k, ''))
     return Response(text, mimetype='text/html')
 
+# What every page needs to know about the project: its name and its languages (with the colours currently in
+# force)
 @app.route('/project.js')
 def project_js():
-    """What every page needs to know about the project: its name and its languages (with the colours currently in
-    force). Loaded first, like /colors.js. The pages build their language lists from it."""
     colors = _colors_current()
     pub = {'id': PROJECT.get('id', ''), 'name': PROJECT['name'], 'headwordLanguage': PROJECT['headwordLanguage'],
            'recordings': PROJECT['recordings'], 'orthographyName': _DEFAULT_CORR['name'],
@@ -5330,7 +5310,8 @@ def project_js():
     return Response(js, mimetype='application/javascript', headers={'Cache-Control': 'no-cache'})
 
 # ── Static files: only the site's own pages and images, never code or data ────
-_SITE_DIRS = ('pages', 'logos')                         # where the pages (with their CSS and JS) and the images live, served flat
+_SITE_DIRS = ('web/pages', 'web/css', 'web/js', 'web/logos')   # the pages, their stylesheets and scripts, and the images, served flat (by file name alone)
+_FONTS_DIR = 'web/fonts'
 _PUBLIC_EXT = {'.html', '.css', '.js', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.woff', '.woff2', '.ttf'}
 _FONT_FILE = re.compile(r'fonts/(?:[A-Za-z0-9][A-Za-z0-9._-]*\.woff2|OFL\.txt|DEJAVU-LICENSE\.txt)')   # no sub-folder, no other type
 
@@ -5353,10 +5334,9 @@ def static_files(filename):
     if filename.startswith('fonts/'):                    # the one folder that is served: the web fonts, and their license
         if not _FONT_FILE.fullmatch(filename):
             abort(404)
-        return send_from_directory('fonts', filename[len('fonts/'):])
-    # The site's own files: the pages with their stylesheets and scripts (pages/) and the images (logos/), asked for by their name alone,
-    # as they have always been (/grammar.html, /style.css, /etymograph_icon.png). Only a public extension, and only from those two
-    # folders: never source code (.py), data (.xml, .json, .md), the data folders (uploads, project, ...), hidden files.
+        return send_from_directory(_FONTS_DIR, filename[len('fonts/'):])
+    # The site's own files (web/), asked for by their name alone, as they have always been (/grammar.html, /style.css, /etymograph_icon.png).
+    # Only a public extension, and only from those folders: never source code (.py), data (.xml, .json, .md), the data folders (data, project, ...), hidden files.
     if '/' in filename or filename.startswith('.') or os.path.splitext(filename)[1].lower() not in _PUBLIC_EXT:
         abort(404)
     folder = next((d for d in _SITE_DIRS if os.path.isfile(os.path.join(d, filename))), None)
@@ -5397,10 +5377,10 @@ def _setup_gate():
 def setup_page():
     if not SETUP_MODE:
         abort(404)
-    return send_from_directory('.', 'setup.html')
+    return send_from_directory('web/pages', 'setup.html')
 
+# Validate what the setup page sent
 def _clean_setup(data):
-    """Validate what the setup page sent. Returns (name, languages, mode, error)."""
     name = str(data.get('name') or '').strip()
     if not name or len(name) > 80:
         return None, None, None, 'Give the project a name (up to 80 characters).'
@@ -5431,9 +5411,8 @@ def _clean_setup(data):
         return None, None, None, problem
     return name, langs, mode, None
 
+# Restart the server so that it starts with the new project
 def _restart_soon():
-    """Restart the server so that it starts with the new project. Returns 'auto', or 'manual' when this
-    server was not started with `python app.py` (a WSGI server: the owner restarts it)."""
     if __name__ != '__main__':
         return 'manual'
     import threading, time
@@ -5512,7 +5491,7 @@ _propose_from_all_tables()                                  # the words of the c
 
 if not SETUP_MODE and not security.password_configured():
     print("\n  !! No author password is set, so nobody can log in as the author.\n"
-          "     Set one (it is stored hashed in instance/, never in the code):   python app.py --set-password\n")
+          "     Set one (it is stored hashed in data/instance/, never in the code):   python app.py --set-password\n")
 elif security.password_source() == 'environment':
     print("  Author password: read from the AUTHOR_PASSWORD environment variable.")
 

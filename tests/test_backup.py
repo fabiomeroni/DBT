@@ -1,7 +1,4 @@
-"""
-Direct tests of backup.py (no server): which files are kept, the fingerprint of their state, the archive (manifest, readme), the reminder, when a snapshot
-is due, and the disposal of snapshots that are a month old.   Run alone with:  python tests/test_backup.py
-"""
+# Direct tests of dbt/backup.py (no server)
 import datetime as dt
 import hashlib
 import io
@@ -12,7 +9,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import backup as B
+from dbt import backup as B
 
 ok = bad = 0
 def check(name, got, want):

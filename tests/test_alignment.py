@@ -1,7 +1,4 @@
-"""
-Direct tests of alignment.js, the rules for editing the alignment of a sentence (insert a column anywhere, delete one, move one word of one language
-to another place and shift the words that follow). The code is run by node: no page.   Run alone with:  python tests/test_alignment.py
-"""
+# Direct tests of web/js/alignment.js (run by node)
 import json
 import subprocess
 import sys
@@ -15,17 +12,17 @@ def check(name, got, want):
     else:
         bad += 1; print(f"✗ {name}\n    got : {got!r}\n    want: {want!r}")
 
+# calls: [(function, state, args...)] -> the results and the states, from node
 def run(calls):
-    """calls: [(function, state, args...)] -> the results and the states, from node."""
-    script = "const A = require(%s); const out = []; for (const [fn, st, ...args] of JSON.parse(process.argv[1])) { const r = A[fn](st, ...args); out.push({r, st}); } console.log(JSON.stringify(out));" % json.dumps(str(ROOT / "alignment.js"))
+    script = "const A = require(%s); const out = []; for (const [fn, st, ...args] of JSON.parse(process.argv[1])) { const r = A[fn](st, ...args); out.push({r, st}); } console.log(JSON.stringify(out));" % json.dumps(str(ROOT / "web" / "js" / "alignment.js"))
     p = subprocess.run(["node", "-e", script, json.dumps(calls)], capture_output=True, text=True, timeout=60)
     if p.returncode != 0:
         print(p.stderr[:400]); sys.exit(2)
     return json.loads(p.stdout)
 
+# The same state goes through all the calls, one after the other: (the results, the final state)
 def chain(state, calls):
-    """The same state goes through all the calls, one after the other: (the results, the final state)."""
-    script = "const A = require(%s); const st = JSON.parse(process.argv[1]); const r = []; for (const [fn, ...args] of JSON.parse(process.argv[2])) r.push(A[fn](st, ...args)); console.log(JSON.stringify({r, st}));" % json.dumps(str(ROOT / "alignment.js"))
+    script = "const A = require(%s); const st = JSON.parse(process.argv[1]); const r = []; for (const [fn, ...args] of JSON.parse(process.argv[2])) r.push(A[fn](st, ...args)); console.log(JSON.stringify({r, st}));" % json.dumps(str(ROOT / "web" / "js" / "alignment.js"))
     p = subprocess.run(["node", "-e", script, json.dumps(state), json.dumps(calls)], capture_output=True, text=True, timeout=60)
     if p.returncode != 0:
         print(p.stderr[:400]); sys.exit(2)

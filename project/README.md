@@ -102,7 +102,7 @@ chosen: only the entries that have a form in that language are listed, with that
   attribute (older data) applies to every language. An entry that names no cognates shows none.
 - **Etymologies as a chain, in the order of descent.** An entry's etymons that apply to the same languages are stages of one chain, shown as
   *POc \*x > PTB \*y 'gloss'* with one **Cognates** line. The author sets the order of the proto-languages (oldest first) in **⚙ Settings → Etymology**
-  (saved as `display.protoOrder` in `uploads/dictionary_settings.json`); the same order is used in the etymologies of the comparative tables. In the entry
+  (saved as `display.protoOrder` in `data/uploads/dictionary_settings.json`); the same order is used in the etymologies of the comparative tables. In the entry
   editor each stage is a card with its own proto-language, form, meaning, **TLOPO** link and **Etymograph** link; **＋ Add an etymon** adds a stage.
 - **Etymology belongs to forms.** The etymon that applies to the headword's language is shown, followed by its **cognates**.
   An entry may have several etymons for different groups of languages; a language belongs to one of them only.
@@ -133,7 +133,7 @@ chosen: only the entries that have a form in that language are listed, with that
   that they can be glossed independently. A part can be split again (`10ba`, `10bb`). A part is marked `part="1"` on its `<rfGroup>` in
   `fieldnotes.xml` and shows only the languages it holds. The old sentence is gone: if a grammar section or a dictionary example cites it with
   `{{cite: fieldnotes#0#d01.Road:10}}`, the author is told where, and must point the citation to `10a` or `10b`. A copy of the questionnaire made
-  just before is kept in `uploads/backups/fieldnotes/`.
+  just before is kept in `data/uploads/backups/fieldnotes/`.
 - **An example** begins with its source, as the sentence is cited (for example *Fieldnotes · D01 ~ Trigeta i mit long rot · d01.Road:02*),
   which is also the link to the sentence in its text.
 - **Proposed entries** (words that confirmed texts suggest adding to the dictionary) are the author's worklist: they are shown, and
@@ -181,13 +181,13 @@ that of **LExport** (https://lexport-anonymous.streamlit.app/), the tool that co
 8. **Etymology.** Optional: the node, the form, the language (a child, or an attribute of the node itself, as LIFT's `source`) and a gloss.
 9. **Review.** How many entries will be imported (and with how many senses), which are skipped and why (for instance no headword in a language of the project),
    a **coverage report** (how many entries lack the part of speech, the IPA …, with examples), and the first entries as the DBT will hold them. Choose to
-   **replace** the dictionary (the current one is backed up first, in `uploads/backups`) or to **add** to it (identifiers already in use are not reused).
+   **replace** the dictionary (the current one is backed up first, in `data/uploads/backups`) or to **add** to it (identifiers already in use are not reused).
    Nothing is written until you press *Import*.
 
 An imported dictionary is saved as the uploaded dictionary: the file shipped with the project (`project/dictionary.xml`) is never overwritten.
 
 **Replacing and adding.** *Add* goes on in the text of examples that is already there (the new sentences are numbered after the old ones, so the glosses you made
-stay valid). *Replace* starts the text again: the old text and the glosses made on it are first backed up (in `uploads/backups`) and the glosses removed, since they
+stay valid). *Replace* starts the text again: the old text and the glosses made on it are first backed up (in `data/uploads/backups`) and the glosses removed, since they
 belonged to the old sentences.
 
 **Safety.** Only the author can use the wizard. The file is read without expanding entities or fetching anything (an external entity cannot read a file of the
@@ -226,11 +226,11 @@ Everything you edit in the browser (the dictionary, the grammar, the glossary, t
 
 - **The 💾 Backup button**, in the top bar of every page where you are logged in as author (beside *Logout*), downloads **one zip** with everything: the folder `project` (the dictionary,
   the grammar and the glossary sections, the references, the texts and their glosses, the images, the pages, `project.json`, whatever folders your `project.json` configures) and the data
-  under `uploads` (the dictionary you uploaded or imported, its settings). Inside, `BACKUP-README.txt` says what it is and **how to restore** (copy the `project` and `uploads` folders of the
+  under `data/uploads` (the dictionary you uploaded or imported, its settings). Inside, `BACKUP-README.txt` says what it is and **how to restore** (copy the `project` and `data/uploads` folders of the
   archive over the server's, then restart; or copy back just one file), and `manifest.json` lists each file with its SHA-256. **Keep these zips on your own computer**: it is what protects you if the server is lost.
 - **The reminder beside the button** says *last backup: 3 days ago*, counting from the last time you pressed it. It stays quiet while nothing has been edited since; with edits since it turns **amber
   after a week** and **red after a month** (the button gets a dot too, so the warning is visible on a narrow screen where the words give way). *no backup yet* is red.
-- **Daily snapshots**, kept by the server in `uploads/backups/snapshots/` (`daily-2026-11-13.zip`, the same kind of archive). Once a day, **when the site is used and something has changed since the last
+- **Daily snapshots**, kept by the server in `data/uploads/backups/snapshots/` (`daily-2026-11-13.zip`, the same kind of archive). Once a day, **when the site is used and something has changed since the last
   snapshot**, the server makes one by itself (in the background; a day with no edit is skipped). A snapshot brings back what a **mistake** destroyed (an entry deleted, a bad import); it does **not**
   survive the loss of the server, which only your downloaded zip does.
 - **Disposing of snapshots.** Snapshots are **never removed by themselves**. Click the reminder to open the panel: it lists them (day, age, size, a download link) and offers the 🗑 for each snapshot
@@ -309,8 +309,8 @@ The tables of a chart share its number and are lettered: *Table 1a*, *1b*, *1c*�
 
 ## Fonts: the IPA is in Charis SIL
 
-All the IPA of the site is shown in **Charis SIL** (SIL Global, SIL Open Font License; the license is in `fonts/OFL.txt`). The font files are in
-the `fonts/` folder and are served by the site itself: visitors need nothing installed, and nothing is asked of Google for it (the other fonts
+All the IPA of the site is shown in **Charis SIL** (SIL Global, SIL Open Font License; the license is in `web/fonts/OFL.txt`). The font files are in
+the `web/fonts/` folder and are served by the site itself: visitors need nothing installed, and nothing is asked of Google for it (the other fonts
 of the site still come from Google Fonts, as before). Charis SIL has all the IPA, including the tie bars (k͡pʷ, ŋ͡mʷ, ɛ͡a), the superscripts (ᵐb, ⁿd, kʷ)
 and the length mark.
 
@@ -322,7 +322,7 @@ and the length mark.
   Ordinary letters and the combining marks (the macron of ō and n̄) are deliberately **not** in this list, so that the orthography is never split
   between two fonts. (A sound written only with ordinary letters, such as /pata/, stays in the text font: use the IPA parts of the site, or the
   `ipa` class in HTML, for those.)
-- **A newer Charis SIL:** replace the four `.woff2` files in `fonts/` by those of the new release (`fonts/README.txt`). The LaTeX export is not
+- **A newer Charis SIL:** replace the four `.woff2` files in `web/fonts/` by those of the new release (`web/fonts/README.txt`). The LaTeX export is not
   concerned (its font is chosen in LaTeX).
 
 ## Phonological charts (grammar)
@@ -334,7 +334,7 @@ the **vowels** (each is a chart of its own; a section can have both) without any
   Postalveolar, Retroflex, Palatal, Velar, Uvular, Pharyngeal, Glottal and the rows Plosive, Nasal, Trill, Tap or flap, Fricative, Lateral
   fricative, Approximant, Lateral approximant; for the vowels the columns Front, Central, Back and the rows Close, Near-close, Close-mid,
   Mid, Open-mid, Near-open, Open. Rename, move (↑ ↓), remove (✕) or add rows and columns of your own, with any names (the names are free text: nothing
-  is suggested but the standard lists above); *Suggested columns and rows* puts the lists back. The suggested lists are in `phonotable.py` (`DEFAULT_AXES`).
+  is suggested but the standard lists above); *Suggested columns and rows* puts the lists back. The suggested lists are in `dbt/phonotable.py` (`DEFAULT_AXES`).
 - **Inventories.** The author types the sounds of each language of the project in the cells (separated by spaces: `p b`); a project with
   one language has one grid. A sound is one to sixteen characters (`t͡ʃ`, `kʷ`, `ᵐb` ...).
 - **The chart.** One chart for all the languages. Each sound is followed by a small **coloured tag** with the abbreviation of the language(s)
@@ -420,7 +420,7 @@ from papers, in every language, also those the project does not list) for a stri
 - The hits can be narrowed to a language and to some sources, shown with 1 to 25 words of context, sorted by the word before or after,
   and downloaded as a CSV file. The address holds the whole search, so a link can be shared.
 - For a word that is glossed, the hit also gives its gloss and, when its form is in the dictionary, the entry and the part of speech.
-  The server keeps the corpus as a list of sentences whose words carry such annotations (`concordance.py`): a search on the part of
+  The server keeps the corpus as a list of sentences whose words carry such annotations (`dbt/concordance.py`): a search on the part of
   speech or on a gloss is the next step, and a tagger or NLTK / spaCy can feed the same list.
 - **N-grams.** The *N-grams* tab of the same page lists the runs of 2 to 6 tokens (inside one sentence) that **contain the word, or the
   words, typed**, most frequent first, with their count, the number of sentences and the count by language; the word is highlighted in each,
@@ -493,6 +493,6 @@ The author edits dictionary, grammar and glosses through the site, so these file
 ### Moving an older installation into this layout
 
 If the project's data used to sit in the site's root, list the old names in `legacyFiles`. The first start then
-(1) copies the old locations to `uploads/backups/legacy-layout-<date>/`, (2) copies them into the project folder, the
+(1) copies the old locations to `data/uploads/backups/legacy-layout-<date>/`, (2) copies them into the project folder, the
 live version winning over a shipped copy, (3) checks every file, and only then (4) removes the old locations. If anything
-fails, the server stops with a message and nothing is deleted. It happens once (`uploads/layout-migrated.json`).
+fails, the server stops with a message and nothing is deleted. It happens once (`data/uploads/layout-migrated.json`).

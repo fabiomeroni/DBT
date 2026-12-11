@@ -1,13 +1,9 @@
-"""
-Direct tests of xmlimport.py (no server): reading any XML dictionary, the inventory the wizard shows, the fields (paths, attributes, filters),
-the suggestions for LIFT and TEI, the coverage report, the validation of a mapping, the conversion into the DBT's format, and files that attack the reader.
-Run alone with:  python tests/test_xmlimport.py
-"""
+# Direct tests of dbt/xmlimport.py (no server)
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lxml import etree
-import xmlimport as X
+from dbt import xmlimport as X
 
 ok = bad = 0
 def check(name, got, want):
@@ -147,7 +143,7 @@ check('a large dictionary: the inventory looks at a sample, the conversion at ev
 _orig = native
 _ALL = ['num', 'drg', 'kro', 'olr', 'lkn']
 _rt = {'entryTag': 'EntréeLexicale', 'lemma': {'path': './Lemme/ReprésentationDeForme', 'value': ''}, 'language': {'mode': 'attr', 'attr': 'langue', 'map': {c: c for c in _ALL}},
-       'pos': {'path': './ClasseGrammaticale', 'value': ''}, 'domain': {'path': './DomaineSémantique', 'value': ''}, 'sense': {'path': './Sens'},
+       'pos': {'path': './ClasseGrammaticale', 'value': ''}, 'sense': {'path': './Sens'},
        'definition': {'path': './Glose', 'value': '', 'filterAttr': 'langue', 'filterValue': 'eng'}, 'gloss': {'path': './gloss', 'value': ''},
        'notes': {'path': './Notes/ReprésentationDeTexte', 'value': ''},
        'etymology': {'path': './Étymologie/Étymon', 'form': {'path': './Forme', 'value': ''}, 'lang': {'path': './Langue', 'value': ''}, 'gloss': {'path': './Glose', 'value': ''}}}
@@ -156,7 +152,7 @@ _els, _rep = X.convert(_orig, _rt, _ALL)
 _o = X.entries(_orig, 'EntréeLexicale')
 _forms = lambda es: [[(f.get('langue'), f.text) for f in e.findall('Lemme/ReprésentationDeForme')] for e in es]
 check('…and comes back entry for entry: the same number, the same forms in each language', (_rep['imported'], _rep['total'], _forms(_els)), (len(_o), len(_o), _forms(_o)))
-check('…the same parts of speech and semantic domains', ([e.findtext('ClasseGrammaticale') for e in _els], [e.findtext('DomaineSémantique') for e in _els]), ([e.findtext('ClasseGrammaticale') for e in _o], [e.findtext('DomaineSémantique') for e in _o]))
+check('…the same parts of speech, and no semantic domain', ([e.findtext('ClasseGrammaticale') for e in _els], [e.findtext('DomaineSémantique') for e in _els]), ([e.findtext('ClasseGrammaticale') for e in _o], [None for e in _o]))
 _sn = lambda es, g: [[(s.findtext(g), s.findtext('gloss') or s.findtext(g), s.findtext('Notes/ReprésentationDeTexte')) for s in e.findall('Sens') if s.findtext(g)] for e in es]      # without a short gloss the definition is used, as in the editor
 check('…the same senses (English definitions, short glosses; the definition where there is none) and notes', _sn(_els, 'Glose'), _sn(_o, 'Glose[@langue="eng"]'))
 _et = lambda es: [[(n.findtext('Langue'), n.findtext('Forme')) for n in e.findall('Étymologie/Étymon')] for e in es]

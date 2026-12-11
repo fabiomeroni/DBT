@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""
-DBT regression harness
-
-It starts the site on a PRIVATE COPY of the repository with clean data (your real uploads, edits
-and settings are never touched), then checks three things:
-
-  visual      a screenshot of every page, at two screen widths, as a visitor and as the author,
-              compared pixel by pixel with the recorded baseline
-  api         what the server returns (dictionary, texts, grammar, LaTeX ...), compared with the baseline
-  functional  the features themselves, used like a person would use them: editing and saving entries,
-              glossing and confirming texts, citing in the grammar, exporting, changing the settings
-
-    python tests/run_tests.py                      run everything against the baseline
-    python tests/run_tests.py --update-baseline    record the current behaviour as the baseline
-    python tests/run_tests.py --only functional    run one suite (visual | api | functional)
-
-Needs:  pip install -r tests/requirements-test.txt  &&  playwright install chromium
-Screenshots depend on the fonts of the machine, so a baseline belongs to the machine that recorded it.
-"""
+# Regression tests: starts the site on a private copy of the repository and checks pages, API and features
 import argparse, hashlib, html as html_lib, json, urllib.parse, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 from lxml import etree
@@ -46,10 +28,10 @@ class Site:
                  setup_mode=False, env_unset=(), extra_env=None, prepare=None, expect_failure=False, real_dictionary=False):
         self.work = Path(tempfile.mkdtemp(prefix="dbt-test-"))
         self.dir = self.work / "site"
-        plain = shutil.ignore_patterns("uploads", "instance", "tests", ".git", "__pycache__", "*.pyc", "venv", ".venv", "node_modules")
+        plain = shutil.ignore_patterns("data", "uploads", "instance", "tests", ".git", "__pycache__", "*.pyc", "venv", ".venv", "node_modules")
         fixed = {"s1.md", "s1_phonology.md"}                      # the sections of the grammar that the tests are written for: a section the author adds since is not theirs
         shutil.copytree(ROOT, self.dir, ignore=lambda d, names: set(plain(d, names)) | ({n for n in names if n.endswith(".md")} - fixed if Path(d).name == "grammar" and Path(d).parent.name == "project" else set()))
-        (self.dir / "uploads").mkdir(exist_ok=True)
+        (self.dir / "data" / "uploads").mkdir(parents=True, exist_ok=True)
         if not real_dictionary:                          # the checks are written for the eight entries the dictionary began with: the pronouns the author added since (and the etymology of 3pl) are left out
             from lxml import etree as _et
             f = self.dir / "project" / "dictionary.xml"; t = _et.parse(str(f))
@@ -81,8 +63,8 @@ class Site:
         SITE_URLS.append(self.url)
         self.started = self._launch(expect_failure)
 
+    # Start the server and wait for it
     def _launch(self, expect_failure=False):
-        """Start the server and wait for it. With expect_failure, return False when it stops by itself."""
         self.log = open(self.work / "server.log", "a")
         self.proc = subprocess.Popen([sys.executable, "app.py"], cwd=self.dir, env=self.env, stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(100):
@@ -98,8 +80,8 @@ class Site:
     def log_text(self):
         return (self.work / "server.log").read_text(encoding="utf-8")
 
+    # Stop the server and start it again on the same folder
     def restart(self):
-        """Stop the server and start it again on the same folder."""
         self.proc.terminate()
         try: self.proc.wait(5)
         except Exception: self.proc.kill()
@@ -111,8 +93,8 @@ class Site:
         m = re.search(r"Setup code \(asked there\):\s+(\S+)", (self.work / "server.log").read_text(encoding="utf-8"))
         return m.group(1) if m else ""
 
+    # After the setup the server restarts itself: wait until the new one answers
     def wait_restart(self, timeout=40):
-        """After the setup the server restarts itself: wait until the new one answers."""
         t0 = time.time()
         while time.time() - t0 < timeout:
             time.sleep(0.7)
@@ -194,9 +176,9 @@ AUTHOR_PAGES = [
     ("author-references",        "references.html",                 ".ref-entry"),
 ]
 
+# Wait until the page is truly quiet: no network activity, and neither its content nor its height changes for
+# quiet_ms (pages fill themselves in step by step: sections, dictionary links, wrapping)
 def settle(page, quiet_ms=900, timeout_ms=15000):
-    """Wait until the page is truly quiet: no network activity, and neither its content nor its height
-    changes for quiet_ms (pages fill themselves in step by step: sections, dictionary links, wrapping)."""
     try: page.wait_for_load_state("networkidle", timeout=timeout_ms)
     except Exception: pass
     last, still, waited = None, 0, 0
@@ -538,11 +520,11 @@ def suite_functional(browser, site, args):
 
 
 # ───────────────────────── 4. generality suite: the code knows no language ─────────────────────────
-CODE_FILES = sorted(str(f.relative_to(ROOT)) for pat in ("*.py", "pages/*.js", "pages/*.css", "pages/*.html", "setup.html") for f in ROOT.glob(pat))      # all the code: nothing in it belongs to a language
+CODE_FILES = sorted(str(f.relative_to(ROOT)) for pat in ("*.py", "dbt/*.py", "web/js/*.js", "web/css/*.css", "web/pages/*.html") for f in ROOT.glob(pat))      # all the code: nothing in it belongs to a language
 PROJECT_WORDS = re.compile(r"\b(Nume|Dorig|Koro|Olrat|Lakon|Gaua|Vanuatu|Banks Islands|Meroni|Fran[cç]ois|PTB|POc|PEOc|PNCV|Oceanic|Proto-Oceanic|Austronesian|Melanesian|Mwotlap|Bislama|NONDUM)\b")
 NOT_SERVED = ["app.py", "pages/index.html", "pages/style.css", "logos/etymograph_icon.png", "pages/", "logos/", "pages%2Findex.html", "references.py", "concordance.py", "phonotable.py", "project/references.json", "starter/references.json", "dbt_dictionary.xml", "AlexFrancois_Questionnaire_Gaua-languages.xml", "project/project.json",
               "project/orthography.json", "project/dictionary.xml", "project/fieldnotes.xml", "project/grammar/s1.md",
-              "project/texts/crdo-WWO_FARFADETS.xml", "uploads/dictionary_settings.json", "tests/run_tests.py", "grammar_content/s1.md",
+              "project/texts/crdo-WWO_FARFADETS.xml", "uploads/dictionary_settings.json", "data/uploads/dictionary_settings.json", "data/instance/author.json", "web/pages/index.html", "web/", "dbt/security.py", "tests/run_tests.py", "grammar_content/s1.md",
               ".gitignore", "requirements.txt", "transcribed_narratives/crdo-WWO_FARFADETS.xml", "%2e%2e/app.py", "../app.py"]
 ALT_LANGS = [("num", "Alpha", "Al", "#112233"), ("drg", "Beta", "Be", "#445566"), ("kro", "Gamma", "Ga", "#778899"),
              ("olr", "Delta", "De", "#aa00aa"), ("lkn", "Epsilon", "Ep", "#00aa66")]
@@ -864,17 +846,17 @@ def suite_security(browser, site, args):
     hits = {}
     for f in ROOT.rglob("*"):
         rel = f.relative_to(ROOT)
-        if not f.is_file() or any(p in ("tests", ".git", "instance", "uploads", "__pycache__", "venv", ".venv") for p in rel.parts): continue
+        if not f.is_file() or any(p in ("tests", ".git", "data", "instance", "uploads", "__pycache__", "venv", ".venv") for p in rel.parts): continue
         try: txt = f.read_text(encoding="utf-8")
         except Exception: continue
         found = [n for n in needles if n in txt]
         if found: hits[str(rel)] = found
     check(S, "no password and no signing key is written in any file of the project", not hits, str(hits))
     gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
-    check(S, ".gitignore keeps instance/ (the secrets) and uploads/ out of git", "instance/" in gi and "uploads/" in gi)
+    check(S, ".gitignore keeps data/ (the secrets and what the server writes) out of git", "data/" in gi)
 
     anon = new_context(browser, site, author=False); api = anon.request
-    bad = [p for p in ("security.py", "setup.html", "setup", "instance/author.json", "starter/project.json", "starter/dictionary.xml") if api.get(site.url + p).status != 404]
+    bad = [p for p in ("security.py", "dbt/security.py", "setup.html", "web/pages/setup.html", "setup", "instance/author.json", "data/instance/author.json", "starter/project.json", "starter/dictionary.xml") if api.get(site.url + p).status != 404]
     check(S, "the secrets, the security code, the starter files and the setup page are not served once the DBT is set up", not bad, str(bad))
     check(S, "login: a wrong password is refused", _login(api, site, "not the password").status == 401)
     check(S, "login: the password that was once published is refused", _login(api, site, "gaua" + "2026").status == 401)
@@ -902,10 +884,10 @@ def suite_security(browser, site, args):
         check(S, "password change: refused when the new one is too short", chg(PASSWORD, "short").status == 400)
         check(S, "password change: refused for the password that was once published", chg(PASSWORD, "gaua" + "2026").status == 400)
         check(S, "password change: accepted with the current password", chg(PASSWORD, "Brand-new-pass-77").status == 200)
-        raw = (s3.dir / "instance" / "author.json").read_text(encoding="utf-8")
+        raw = (s3.dir / "data" / "instance" / "author.json").read_text(encoding="utf-8")
         data = json.loads(raw)
         check(S, "the password is stored only as a hash (never in clear)", data.get("passwordHash", "").startswith(("scrypt:", "pbkdf2:")) and "Brand-new-pass-77" not in raw and PASSWORD not in raw)
-        check(S, "the signing key is random, long, and kept in instance/", len(data.get("secretKey", "")) >= 64)
+        check(S, "the signing key is random, long, and kept in data/instance/", len(data.get("secretKey", "")) >= 64)
         c2 = new_context(browser, s3, author=False)
         check(S, "after the change the new password works and the old one does not", _login(c2.request, s3, "Brand-new-pass-77").status == 200 and _login(c2.request, s3, PASSWORD).status == 401)
         # a login cookie forged with the key that used to be written in the code
@@ -927,10 +909,10 @@ def suite_security(browser, site, args):
         r = _login(a, s4, "anything")
         check(S, "no password set: nobody can log in, and the message says what to do", r.status == 403 and "--set-password" in r.json().get("error", ""), f"{r.status} {r.json()}")
         cli = lambda text: subprocess.run([sys.executable, "app.py", "--set-password"], cwd=s4.dir, input=text, capture_output=True, text=True, timeout=60)
-        check(S, "--set-password: two different passwords change nothing", (lambda r: r.returncode == 1 and not ((s4.dir / "instance" / "author.json").exists() and "passwordHash" in (s4.dir / "instance" / "author.json").read_text(encoding="utf-8")))(cli("Valid-pass-123\nOther-pass-456\n")))
+        check(S, "--set-password: two different passwords change nothing", (lambda r: r.returncode == 1 and not ((s4.dir / "data" / "instance" / "author.json").exists() and "passwordHash" in (s4.dir / "data" / "instance" / "author.json").read_text(encoding="utf-8")))(cli("Valid-pass-123\nOther-pass-456\n")))
         check(S, "--set-password: the published password is refused", cli("gaua" + "2026\n" + "gaua" + "2026\n").returncode == 1)
         ok = cli("Valid-pass-123\nValid-pass-123\n")
-        data = json.loads((s4.dir / "instance" / "author.json").read_text(encoding="utf-8"))
+        data = json.loads((s4.dir / "data" / "instance" / "author.json").read_text(encoding="utf-8"))
         check(S, "--set-password: stores the hash of a good password", ok.returncode == 0 and "Valid-pass-123" not in json.dumps(data) and data.get("passwordHash"), ok.stdout + ok.stderr)
         check(S, "--set-password: the running server accepts it at once, without a restart", _login(a, s4, "Valid-pass-123").status == 200)
         c.close()
@@ -979,7 +961,7 @@ def suite_setup(browser, args):
         check(S, "setup: a project needs a name", post(dict(good, name=" ")).status == 400)
         check(S, "setup: a language code must be lower case letters and digits", post(dict(good, languages=[dict(good["languages"][0], code="1Bad")])).status == 400)
         check(S, "setup: two languages cannot share a code", post(dict(good, languages=[good["languages"][0], dict(good["languages"][0], name="B")])).status == 400)
-        af = site.dir / "instance" / "author.json"          # (the signing key is created at start-up; the password must not be)
+        af = site.dir / "data" / "instance" / "author.json"          # (the signing key is created at start-up; the password must not be)
         check(S, "setup: nothing is written when the request is refused", not (site.dir / "project" / "project.json").exists() and not (af.exists() and "passwordHash" in af.read_text(encoding="utf-8")))
 
         # the page itself, and a project with the author's own languages
@@ -1007,7 +989,7 @@ def suite_setup(browser, args):
         page.wait_for_timeout(1500)
         proj = json.loads((site.dir / "project" / "project.json").read_text(encoding="utf-8"))
         check(S, "the project file holds the name and the languages that were typed", proj["name"] == "Mini DBT" and [l["code"] for l in proj["languages"]] == ["mwo", "lot"] and [l["name"] for l in proj["languages"]] == ["Mwotlap", "Lo-Toga"], str(proj["languages"]))
-        check(S, "the password is stored hashed, not in the project", "a-good-password-1" not in json.dumps(proj) and (site.dir / "instance" / "author.json").exists())
+        check(S, "the password is stored hashed, not in the project", "a-good-password-1" not in json.dumps(proj) and (site.dir / "data" / "instance" / "author.json").exists())
         check(S, "the site now carries the project's name", "◬ Mini DBT" in api.get(site.url + "index.html").text() and api.get(site.url + "setup").status == 404)
         # the author logs in and adds a first entry to the empty dictionary
         a2 = new_context(browser, site, 1280); r = _login(a2.request, site, "a-good-password-1")
@@ -1070,9 +1052,9 @@ _LIVE_ENTRY = ('<EntréeLexicale identifiant="zzlive"><Lemme><ReprésentationDeF
                '<ClasseGrammaticale>n.</ClasseGrammaticale><Sens identifiant="zzliveⓢ1"><NuméroDeSens>1</NuméroDeSens>'
                '<Glose langue="eng">a live entry</Glose><gloss>live</gloss></Sens></EntréeLexicale>')
 
+# The folder as it is when the new code lands on a LIVE installation: the data edited in the browser is at the
+# OLD places, while the shipped copies are at the NEW ones (as after a git pull)
 def _live_state(d):
-    """The folder as it is when the new code lands on a LIVE installation: the data edited in the browser is at the
-    OLD places, while the shipped copies are at the NEW ones (as after a git pull)."""
     proj = d / "project"
     xml = (proj / "dictionary.xml").read_text(encoding="utf-8")
     (d / "dbt_dictionary.xml").write_text(xml.replace("</Dictionnaire>", _LIVE_ENTRY + "</Dictionnaire>"), encoding="utf-8")
@@ -1089,15 +1071,15 @@ def _live_state(d):
     (tn / "glosses" / "fieldnotes_0.json").write_text(json.dumps(g), encoding="utf-8")
     (d / "images").mkdir(); (d / "images" / "live.png").write_bytes(b"\x89PNG live")
 
+# Only the old places hold data (the new code was pulled, but not the data folders)
 def _only_legacy(d):
-    """Only the old places hold data (the new code was pulled, but not the data folders)."""
     _live_state(d)
     proj = d / "project"
     for rel in ("dictionary.xml", "fieldnotes.xml"): (proj / rel).unlink()
     for rel in ("grammar", "texts", "images"): shutil.rmtree(proj / rel)
 
+# A move that cannot be completed: the new place of the dictionary is a folder
 def _blocked(d):
-    """A move that cannot be completed: the new place of the dictionary is a folder."""
     _live_state(d)
     (d / "project" / "dictionary.xml").unlink(); (d / "project" / "dictionary.xml").mkdir()
 
@@ -1116,11 +1098,11 @@ def suite_migration(browser, args):
               "LIVE EDIT" in (d / "grammar" / "s1.md").read_text(encoding="utf-8") and (d / "grammar" / "live-only.md").exists()
               and (d / "texts" / "Live_only.xml").exists() and "LIVEMORNING" in (d / "texts" / "glosses" / "fieldnotes_0.json").read_text(encoding="utf-8")
               and (d / "images" / "live.png").exists() and (d / "fieldnotes.xml").exists())
-        bk = list((site.dir / "uploads" / "backups").glob("legacy-layout-*"))
+        bk = list((site.dir / "data" / "uploads" / "backups").glob("legacy-layout-*"))
         check(S, f"{label}: a full backup of the old locations was made first",
               len(bk) == 1 and "zzlive" in (bk[0] / "dbt_dictionary.xml").read_text(encoding="utf-8") and (bk[0] / "grammar_content" / "live-only.md").exists()
               and (bk[0] / "transcribed_narratives" / "Live_only.xml").exists() and (bk[0] / "images" / "live.png").exists())
-        mk = site.json("uploads/layout-migrated.json")
+        mk = site.json("data/uploads/layout-migrated.json")
         check(S, f"{label}: the move is recorded (so that it happens only once)", len(mk.get("moved", [])) == 5, str(mk)[:80])
         ctx = new_context(browser, site, 1280); page = ctx.new_page(); errs = []; watch(page, errs); api = ctx.request
         open_page(page, site, "dictionary.html?lang=Koro", "#dict-content .entry", 1500)
@@ -1159,7 +1141,7 @@ def suite_migration(browser, args):
         check(S, "…and deletes nothing: the live data is still where it was",
               "zzlive" in (site.dir / "dbt_dictionary.xml").read_text(encoding="utf-8") and (site.dir / "grammar_content" / "live-only.md").exists()
               and (site.dir / "transcribed_narratives" / "Live_only.xml").exists() and (site.dir / "images" / "live.png").exists())
-        check(S, "…and records nothing as moved, so the next start tries again", not (site.dir / "uploads" / "layout-migrated.json").exists())
+        check(S, "…and records nothing as moved, so the next start tries again", not (site.dir / "data" / "uploads" / "layout-migrated.json").exists())
     finally:
         site.stop()
 
@@ -1483,10 +1465,9 @@ def _entry_by_form(site, code, form):
             return e
     return None
 
+# speech: its etymology applies to Dorig and Lakon only; sense 1 is for Dorig, Olrat and Lakon, sense 2 for
+# Nume and Koro. multi: three senses, for Dorig / Dorig and Koro / Koro. knowtoo shares the gloss “know”
 def _dict_with_languages(d):
-    """speech: its etymology applies to Dorig and Lakon only; sense 1 is for Dorig, Olrat and Lakon, sense 2 for Nume and Koro.
-    multi: three senses, for Dorig / Dorig and Koro / Koro. knowtoo shares the gloss “know” with the entry know.
-    art already has no Olrat and no Lakon form."""
     p = d / "project" / "dictionary.xml"
     tree = etree.parse(str(p)); root = tree.getroot()
     sp = [e for e in root.iter("EntréeLexicale") if e.get("identifiant") == "speech"][0]
@@ -1507,10 +1488,9 @@ def _dict_with_languages(d):
         '<Sens identifiant="knowtooⓢ1"><NuméroDeSens>1</NuméroDeSens><Glose langue="eng">be aware</Glose><Définition><ReprésentationDeTexte langue="eng">be aware of</ReprésentationDeTexte></Définition><gloss>know</gloss></Sens></EntréeLexicale>'))
     tree.write(str(p), encoding="UTF-8", xml_declaration=True, pretty_print=True)
 
+# The user's case: qon (Qōn̄) is afternoon in Dorig, Koro and Lakon, night in Nume, Dorig and Lakon, day in
+# Nume; only the sense afternoon chose the example “Good afternoon” (fieldnotes#0#d01.Road:02). speech has
 def _dict_examples(d):
-    """The user's case: qon (Qōn̄) is afternoon in Dorig, Koro and Lakon, night in Nume, Dorig and Lakon, day in Nume; only the
-    sense afternoon chose the example “Good afternoon” (fieldnotes#0#d01.Road:02). speech has two senses, neither glossed
-    like the word in the paper example; know has a second sense."""
     _dict_with_languages(d)
     p = d / "project" / "dictionary.xml"
     tree = etree.parse(str(p)); root = tree.getroot()
@@ -1534,8 +1514,8 @@ def _dict_examples(d):
     kn.append(etree.fromstring('<Sens identifiant="knowⓢ2"><NuméroDeSens>2</NuméroDeSens><Glose langue="eng">recognise</Glose><gloss>recognise</gloss></Sens>'))
     tree.write(str(p), encoding="UTF-8", xml_declaration=True, pretty_print=True)
 
+# speech has two etymons: *qaliŋa- for Dorig and Lakon, *bbb for Nume and Koro
 def _dict_two_groups(d):
-    """speech has two etymons: *qaliŋa- for Dorig and Lakon, *bbb for Nume and Koro."""
     _dict_with_languages(d)
     p = d / "project" / "dictionary.xml"
     tree = etree.parse(str(p)); root = tree.getroot()
@@ -1543,16 +1523,14 @@ def _dict_two_groups(d):
     sp.find("Étymologie").append(etree.fromstring('<Étymon langues="num kro"><Langue>PNCV</Langue><Forme>*bbb</Forme><Glose langue="eng">other</Glose></Étymon>'))
     tree.write(str(p), encoding="UTF-8", xml_declaration=True, pretty_print=True)
 
-def _dict_domains(d):
-    """The project names its own grammatical domains (not 'Grammar'): Cognition, and 'function words' in any case or spacing."""
+# The project's own list of parts of speech: transitive verbs and adverbs are classes of grammemes (written
+# 'v.tr.' and 'adv.' in the entries); nothing else is
+def _dict_pos_kinds(d):
     _dict_two_groups(d)
-    pj = d / "project" / "project.json"
-    p = json.loads(pj.read_text(encoding="utf-8")); p["grammaticalDomains"] = ["cognition", "FUNCTION WORDS"]
-    pj.write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
-    pth = d / "project" / "dictionary.xml"
-    tree = etree.parse(str(pth)); root = tree.getroot()
-    [e for e in root.iter("EntréeLexicale") if e.get("identifiant") == "properly"][0].find("DomaineSémantique").text = "  Function Words "
-    tree.write(str(pth), encoding="UTF-8", xml_declaration=True, pretty_print=True)
+    sp = d / "data" / "uploads" / "dictionary_settings.json"
+    cur = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
+    cur.setdefault("display", {})["posList"] = [{"abbr": "V.TR", "name": "transitive verb", "kind": "grammeme"}, {"abbr": "ADV", "name": "adverb", "kind": "grammeme"}]
+    sp.parent.mkdir(exist_ok=True); sp.write_text(json.dumps(cur, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def _dict_hostile(d):
     p = d / "project" / "dictionary.xml"
@@ -1843,8 +1821,8 @@ def suite_dictionary(browser, args):
         return [re.findall(r"(\w+)\.~", g) for g in groups]
     ids = ["speech", "know", "nondum1", "art", "properly", "3pl"]
     for label, prep, expect in (
-        ("default domain", _dict_two_groups, {"speech": ["num", "drg", "kro", "lkn"], "know": ["kro"], "properly": ["kro"], "nondum1": ALLC, "art": ALLC, "3pl": ALLC}),
-        ("the project's own domains", _dict_domains, {"speech": ["num", "drg", "kro", "lkn"], "know": ALLC, "properly": ALLC, "nondum1": ["kro"], "art": ["kro"], "3pl": ["kro"]})):
+        ("the starting list of parts of speech", _dict_two_groups, {"speech": ["num", "drg", "kro", "lkn"], "know": ["kro"], "properly": ["kro"], "nondum1": ALLC, "art": ALLC, "3pl": ALLC}),
+        ("the project's own list of parts of speech", _dict_pos_kinds, {"speech": ["num", "drg", "kro", "lkn"], "know": ALLC, "properly": ALLC, "nondum1": ["kro"], "art": ["kro"], "3pl": ["kro"]})):
         site = Site(prepare=prep)
         try:
             au = new_context(browser, site, 1280, author=True); aa = au.request
@@ -2149,8 +2127,8 @@ def _plain_fold(s, ignore_diacritics=False):
     s = _ud.normalize("NFC", s).lower()
     return "".join(c for c in _ud.normalize("NFD", s) if _ud.category(c) != "Mn") if ignore_diacritics else s
 
+# The sentences of the questionnaire, read here without the server's code: [(language code, text)]
 def _fieldnote_lines(site):
-    """The sentences of the questionnaire, read here without the server's code: [(language code, text)]."""
     root = etree.parse(str(site.dir / "project" / "fieldnotes.xml")).getroot()
     out = []
     for rfg in root.iter("rfGroup"):
@@ -2346,8 +2324,8 @@ def suite_concordance(browser, args):
 # ── n-grams and lexical statistics, checked against an independent reading of the XML ──
 _PUNCT = '.,;:!?…"“”«»()[]{}'
 
+# The words of a text, without the program's code: spaces, punctuation stripped at the edges, lower case, NFC
 def _words_plain(text):
-    """The words of a text, without the program's code: spaces, punctuation stripped at the edges, lower case, NFC."""
     out = []
     for w in _ud.normalize("NFC", text).split():
         w = w.strip(_PUNCT)
@@ -2571,8 +2549,8 @@ _SAMPLE_BIB = r"""% a small bibliography exported from a reference manager
 _SAMPLE_ENW = "%0 Journal Article\n%A Tavo, Linda\n%T Vowel harmony in Mota\n%J Studies in Language\n%D 2018\n%V 42\n%P 100-130\n\n%0 Book\n%A Rule, Rex\n%T Rules of the road\n%I Open Press\n%D 2011\n"
 _SAMPLE_RIS = "TY  - JOUR\nAU  - Okafor, Ngozi\nTI  - Tone in Oceanic languages\nJO  - Oceanic Linguistics\nPY  - 2019\nVL  - 58\nSP  - 1\nEP  - 30\nER  - \n"
 
+# The group starts from one known reference, whatever the project holds (the author's own list is theirs)
 def _one_reference(d):
-    """The group starts from one known reference, whatever the project holds (the author's own list is theirs)."""
     (d / "project" / "references.json").write_text(json.dumps({"references": [{"id": "francois2026b", "type": "chapter", "authors": [{"family": "François", "given": "Alexandre"}],
         "editors": [{"family": "Miestamo", "given": "M."}, {"family": "Veselinova", "given": "L."}], "year": "2026b", "title": "Negation in Dorig",
         "container": "Negation in the world’s languages III: Papunesia, Australia, and the Americas", "pages": "73–128", "publisher": "Language Science Press", "doi": "10.5281/zenodo.18234067"}]}, ensure_ascii=False), encoding="utf-8")
@@ -3090,7 +3068,7 @@ def suite_ipafont(browser, args):
         bad = []
         for style in ("Regular", "Italic", "Bold", "BoldItalic"):
             r = va.get(site.url + f"fonts/Charis-{style}.woff2"); body = r.body()
-            if r.status != 200 or body != (ROOT / "fonts" / f"Charis-{style}.woff2").read_bytes() or body[:4] != b"wOF2" or "woff2" not in r.headers.get("content-type", ""): bad.append(style)
+            if r.status != 200 or body != (ROOT / "web" / "fonts" / f"Charis-{style}.woff2").read_bytes() or body[:4] != b"wOF2" or "woff2" not in r.headers.get("content-type", ""): bad.append(style)
         check(S, "the four styles of Charis SIL (regular, italic, bold, bold italic) are served as the files of the repository, real WOFF2 files, with the font content type", not bad, str(bad))
         lic = va.get(site.url + "fonts/OFL.txt").text()
         check(S, "the license comes with them and is served: the SIL Open Font License, with the copyright of SIL Global", "SIL OPEN FONT LICENSE" in lic and "SIL Global" in lic)
@@ -3103,7 +3081,7 @@ def suite_ipafont(browser, args):
         check(S, "nothing else is served from the folder (path tricks, other types, hidden files, the folder itself, a font at the root): all 404", all(v == 404 for v in res.values()), str({k: v for k, v in res.items() if v != 404}))
         check(S, "…and the rest of the site is as closed as before (code, data and project files)", all(raw(p) == 404 for p in ("app.py", "project/project.json", "project/grammar/s1.md", "phonotable.py", "fonts/../project/project.json")))
         # ── the stylesheet: Charis SIL for the IPA-specific characters of the site's fonts, and never for combining marks ──
-        css = (ROOT / "pages" / "style.css").read_text(encoding="utf-8")
+        css = (ROOT / "web" / "css" / "style.css").read_text(encoding="utf-8")
         ranges = set()
         for m in re.finditer(r"@font-face\s*\{[^}]*font-family:\s*'(DejaVu Serif|DejaVu Sans Mono)'[^}]*unicode-range:\s*([^;}]*)", css):
             for part in m.group(2).split(","):
@@ -3175,8 +3153,9 @@ _CAP_S5B = ("## Another section\n\n![](images/gaua_map.png)\n\n```phonotable\n{b
 _CAP_ZZC = ("## Seen from Windows\n\n![Windows picture](images/gaua_map.png)\n\n```phonotable\n"
             '{"kind":"vowels","caption":"Seen from Windows","columns":["Front"],"rows":["Close"],"inventory":{}}\n```\n').replace("\n", "\r\n")
 
+# The captions of the charts of the project's own Phonology section, read from the file: the author is free to
+# change them ({language} is the names of the languages)
 def _phono_captions(site):
-    """The captions of the charts of the project's own Phonology section, read from the file: the author is free to change them ({language} is the names of the languages)."""
     names = " and ".join([", ".join(l_["name"] for l_ in json.loads((site.dir / "project" / "project.json").read_text(encoding="utf-8"))["languages"][:-1]), json.loads((site.dir / "project" / "project.json").read_text(encoding="utf-8"))["languages"][-1]["name"]])
     out = []
     for b_ in re.findall(r"^```phonotable\n(.*?)\n```", (site.dir / "project" / "grammar" / "s1_phonology.md").read_text(encoding="utf-8"), re.S | re.M):
@@ -3187,9 +3166,9 @@ def _captions_prepare(d):
     g = d / "project" / "grammar"
     (g / "s0_a.md").write_text(_CAP_S0A, encoding="utf-8"); (g / "s5_b.md").write_text(_CAP_S5B, encoding="utf-8"); (g / "zz_c.md").write_bytes(_CAP_ZZC.encode("utf-8"))
 
+# What the numbers should be, counted here by a simple rule of its own: tables = the charts whose block is a
+# valid chart definition, figures = the images alone on a line outside a code block; the sections in the
 def _expected_captions(site, drop=()):
-    """What the numbers should be, counted here by a simple rule of its own: tables = the charts whose block is a valid chart definition,
-    figures = the images alone on a line outside a code block; the sections in the order of their file names."""
     g = site.dir / "project" / "grammar"; tn = fn = 0; out = {}
     for name in sorted(p.name for p in g.glob("*.md")):
         sid = name[:-3]
@@ -3338,8 +3317,9 @@ def _xref_prepare(d):
     g = d / "project" / "grammar"
     (g / "s0_a.md").write_text(_XR_S0A, encoding="utf-8"); (g / "s5_b.md").write_text(_XR_S5B, encoding="utf-8")
 
+# What each label should be, counted by a rule of the test's own: the first to use a label keeps it; tables =
+# valid chart blocks, figures = images alone on a line
 def _expected_labels(site):
-    """What each label should be, counted by a rule of the test's own: the first to use a label keeps it; tables = valid chart blocks, figures = images alone on a line."""
     g = site.dir / "project" / "grammar"; n = {"table": 0, "figure": 0}; items = []; by = {}
     for name in sorted(p.name for p in g.glob("*.md")):
         src = (g / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
@@ -3593,7 +3573,7 @@ def suite_xmlimport(browser, args):
         st, pv = post(aa, "preview", {"token": tok, "config": _IMP_CFG})
         cov = {c["label"]: c for c in pv.get("coverage", [])}
         check(S, "the preview says how many entries will be imported (3 of 4) and why one is skipped, with the coverage of the fields (the part of speech is missing on one entry: which one) and the first entries as the DBT will hold them", st == 200 and pv["report"]["imported"] == 3 and pv["report"]["total"] == 4 and pv["report"]["skipped"][0]["reason"] == "no headword in a language of the project" and cov["Part of speech"]["missing"] == 1 and "<EntréeLexicale" in pv["xml"][0], str(pv)[:200])
-        check(S, "…and the preview writes nothing: the dictionary is as it was", entries_n() == n0 and not (site.dir / "uploads" / "dictionary.xml").exists(), f"{entries_n()} vs {n0}")
+        check(S, "…and the preview writes nothing: the dictionary is as it was", entries_n() == n0 and not (site.dir / "data" / "uploads" / "dictionary.xml").exists(), f"{entries_n()} vs {n0}")
         xxe = b'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]><d><entry><h>&x;</h><g>a</g></entry></d>'
         sx, px = post(aa, "parse", files={"file": {"name": "x.xml", "mimeType": "text/xml", "buffer": xxe}})
         sv, pvx = post(aa, "preview", {"token": px.get("token", ""), "config": {"entryTag": "entry", "lemma": {"path": "h", "value": ""}, "language": {"mode": "fixed", "code": "num"}, "gloss": {"path": "g", "value": ""}}})
@@ -3602,12 +3582,12 @@ def suite_xmlimport(browser, args):
         st, c = post(aa, "commit", {"token": tok, "config": _IMP_CFG, "mode": "maybe"})
         check(S, "the import must say whether it replaces the dictionary or adds to it", st == 400, str(c))
         st, c = post(aa, "commit", {"token": tok, "config": _IMP_CFG, "mode": "replace"})
-        backups = sorted(p_.name for p_ in (site.dir / "uploads" / "backups").glob("dictionary-*-before-import.xml")) if (site.dir / "uploads" / "backups").exists() else []
+        backups = sorted(p_.name for p_ in (site.dir / "data" / "uploads" / "backups").glob("dictionary-*-before-import.xml")) if (site.dir / "data" / "uploads" / "backups").exists() else []
         check(S, "replacing: the dictionary has the 3 imported entries, the dictionary it replaced was backed up first, and the file shipped with the project is never overwritten", st == 200 and entries_n() == 3 and len(backups) == 1 and c["backup"] == backups[0] and hashlib.sha256((site.dir / "project" / "dictionary.xml").read_bytes()).hexdigest() == shipped, str(c)[:200])
         ents = aa.get(site.url + "api/dictionary/entries").json()["entries"]
         mor = next(e for e in ents if e["id"] == "moros")
         check(S, "the imported entry is read by the DBT: its forms by language, its part of speech from the author’s table, its senses with the English definition", mor["forms"].get("num") == "mōrōs" and mor["forms"].get("drg") == "morus" and etree.fromstring(aa.get(site.url + "api/dictionary/xml").body()).find('.//EntréeLexicale[@identifiant="moros"]/ClasseGrammaticale').text == "n." and len(mor["senses"]) == 2 and mor["senses"][0]["definition"] == "a building where people live", str(mor["forms"]) + str(mor["senses"])[:120])
-        check(S, "the token is used up, and its file is gone", post(aa, "preview", {"token": tok, "config": _IMP_CFG})[0] == 410 and not list((site.dir / "uploads" / "import").glob(tok + "*")), "")
+        check(S, "the token is used up, and its file is gone", post(aa, "preview", {"token": tok, "config": _IMP_CFG})[0] == 410 and not list((site.dir / "data" / "uploads" / "import").glob(tok + "*")), "")
         st, p2 = post(aa, "parse", files={"file": lift}); st, c2 = post(aa, "commit", {"token": p2["token"], "config": _IMP_CFG, "mode": "add"})
         ids = [e["id"] for e in aa.get(site.url + "api/dictionary/entries").json()["entries"]]
         check(S, "adding the same file again: 3 more entries, none of the identifiers already in use is reused", st == 200 and len(ids) == 6 and len(set(ids)) == 6, str(ids))
@@ -3781,8 +3761,8 @@ def suite_relations(browser, args):
 
 
 
+# The examples (into a new text of the Texts page) and the semantic relations of an imported dictionary
 def suite_import_extras(browser, args):
-    """The examples (into a new text of the Texts page) and the semantic relations of an imported dictionary."""
     from lxml import etree
     S = "xmlimport"
     section("importing examples (a new text) and semantic relations")
@@ -3829,7 +3809,7 @@ def suite_import_extras(browser, args):
         gdir = site.dir / "project" / "texts" / "glosses"; gdir.mkdir(exist_ok=True)
         gfile = gdir / "Examples_from_pre-existent_dictionary_num_xml.json"; gfile.write_text(json.dumps({"ex1": {"tokens": ["x"], "glosses": ["y"]}}), encoding="utf-8")
         tok2 = post("parse", files={"file": f2})[1]["token"]; post("commit", {"token": tok2, "config": one, "mode": "replace"})
-        bk = sorted(p.name for p in (site.dir / "uploads" / "backups").glob("Examples_from_pre-existent_dictionary_num-*"))
+        bk = sorted(p.name for p in (site.dir / "data" / "uploads" / "backups").glob("Examples_from_pre-existent_dictionary_num-*"))
         check(S, "replacing the dictionary starts the text again; the old text and the glosses made on it are backed up first, and the glosses are removed (they belong to the old sentences, which have other numbers now)", not gfile.exists() and any(b.endswith("-glosses.json") for b in bk) and any(b.endswith(".xml") for b in bk), str(bk))
         n_before = len(etree.parse(str(texts_dir / "Examples_from_pre-existent_dictionary_num.xml")).getroot().findall("S"))
         tok3 = post("parse", files={"file": f2})[1]["token"]; st, c3 = post("commit", {"token": tok3, "config": one, "mode": "add"})
@@ -4015,7 +3995,7 @@ def suite_backup(browser, args):
         vis = new_context(browser, site, 1280); va = vis.request
         au = new_context(browser, site, 1280, author=True); aa = au.request
         J = {"Content-Type": "application/json"}; U = lambda p: site.url + "api/backup/" + p
-        snapdir = site.dir / "uploads" / "backups" / "snapshots"; state = site.dir / "uploads" / "backup_state.json"
+        snapdir = site.dir / "data" / "uploads" / "backups" / "snapshots"; state = site.dir / "data" / "uploads" / "backup_state.json"
         today = dt.date.today()
         check(S, "the backup is the author’s alone: a visitor gets 401 for the status, the download, the list of snapshots, a snapshot and a disposal", [va.get(U("status")).status, va.get(U("download")).status, va.get(U("snapshots")).status, va.get(U("snapshots/daily-2026-01-01.zip")).status, va.post(U("snapshots/dispose"), headers=J, data="{}").status] == [401] * 5, "")
         st0 = aa.get(U("status")).json()
@@ -4064,7 +4044,7 @@ def suite_backup(browser, args):
         # ── a restore: the archive brings back what was lost ──
         (site.dir / "project" / "grammar" / "s1.md").unlink(); (site.dir / "project" / "glossary" / "predicate.md").write_text("## Wrecked\n", encoding="utf-8")
         for n_ in zd.namelist():
-            if n_.startswith(topd + "project/") or n_.startswith(topd + "uploads/"):
+            if n_.startswith(topd + "project/") or n_.startswith(topd + "data/uploads/"):
                 tgt = site.dir / n_[len(topd):]; tgt.parent.mkdir(parents=True, exist_ok=True); tgt.write_bytes(zd.read(n_))
         check(S, "restoring (copying the project folder of the archive over the site’s, as its readme says) brings back the section that was deleted and the entry that was wrecked", all((site.dir / k).read_bytes() == zd.read(topd + k) for k in ("project/grammar/s1.md", "project/glossary/predicate.md")) and aa.get(site.url + "api/glossary/predicate").json()["term"] == "Predicate", "")
         # ── the disposal of snapshots that are a month old ──
@@ -4121,7 +4101,7 @@ def suite_backup(browser, args):
     site = Site()
     try:
         c = new_context(browser, site, 1280, author=True); c.request.get(site.url + "api/backup/status"); c.request.get(site.url + "api/dictionary/entries"); time.sleep(1.0)
-        check(S, "with DBT_SNAPSHOT_DISABLE=1 no snapshot is ever made", not (site.dir / "uploads" / "backups" / "snapshots").exists(), "")
+        check(S, "with DBT_SNAPSHOT_DISABLE=1 no snapshot is ever made", not (site.dir / "data" / "uploads" / "backups" / "snapshots").exists(), "")
         c.close()
     finally:
         site.stop()
@@ -4129,8 +4109,9 @@ def suite_backup(browser, args):
 
 
 # ───────────────────────── 23. glossing: the gloss field without “+ New”, columns inserted anywhere, words dragged to another place ─────────────────────────
+# The rule of the drop, written again here (not taken from the page): returns (the new row, a column was
+# added)
 def _py_move(row, frm, to):
-    """The rule of the drop, written again here (not taken from the page): returns (the new row, a column was added)."""
     e = lambda v: v is None or str(v).strip() in ("", "—")
     row = list(row)
     if frm == to or e(row[frm]): return row, False

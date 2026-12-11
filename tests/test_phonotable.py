@@ -1,13 +1,10 @@
-"""
-Direct tests of phonotable.py (no server): the definition of a chart, the merging of the languages' inventories, and its HTML and LaTeX.
-Run alone with:  python tests/test_phonotable.py
-"""
+# Direct tests of dbt/phonotable.py (no server)
 import json
 import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import phonotable as PT
+from dbt import phonotable as PT
 
 ok = bad = 0
 def check(name, got, want):

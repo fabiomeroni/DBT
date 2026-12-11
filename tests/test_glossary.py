@@ -1,13 +1,10 @@
-"""
-Direct tests of glossary.py (no server): the id and the term of an entry, the tooltip made of its definition, the order, and the {{glossary: …}} shortcode
-in HTML and in LaTeX.   Run alone with:  python tests/test_glossary.py
-"""
+# Direct tests of dbt/glossary.py (no server)
 import re
 import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import glossary as G
+from dbt import glossary as G
 
 ok = bad = 0
 def check(name, got, want):

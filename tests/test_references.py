@@ -1,13 +1,8 @@
-"""
-Direct tests of references.py (no server): the APA 7 formatting, in-text citations, ordering, validation and the exports.
-
-The expected reference-list lines are those of the UTS "APA 7th referencing guide" (templates and worked examples), plus a
-chapter in an edited volume. Run it alone with:  python tests/test_references.py
-"""
+# Direct tests of dbt/references.py (no server)
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import references as R
+from dbt import references as R
 ok = bad = 0
 def check(name, got, want):
     global ok, bad

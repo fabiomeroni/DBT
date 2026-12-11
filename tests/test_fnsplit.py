@@ -1,8 +1,8 @@
-"""Direct tests of fnsplit.py (the rules of splitting a fieldnotes sentence). Run: python3 tests/test_fnsplit.py"""
+# Direct tests of dbt/fnsplit.py
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from lxml import etree
-import fnsplit
+from dbt import fnsplit
 
 CODES = ["num", "drg", "kro", "olr", "lkn"]
 XML = """<database>

@@ -1,11 +1,8 @@
-"""
-Direct tests of concordance.py (no server): the search of strings in sentences and their context.
-Run alone with:  python tests/test_concordance.py
-"""
+# Direct tests of dbt/concordance.py (no server)
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import concordance as C
+from dbt import concordance as C
 
 ok = bad = 0
 def check(name, got, want):

@@ -30,7 +30,7 @@ The server then restarts by itself, and your project is running. Nothing needs t
 Visitors can read everything; only the **author**, once logged in, can edit. The password is **never written in the
 code or in the repository**:
 
-- it is stored as a *hash*, with the key that signs login cookies, in the folder `instance/`, which git ignores and
+- it is stored as a *hash*, with the key that signs login cookies, in the folder `data/instance/`, which git ignores and
   the site never serves;
 - you set it with `python app.py --set-password` at the setup page (it's normal if you don't see anything while you type, it's hidden!), 
   or later from the dictionary's *Settings* (Author password);
@@ -60,13 +60,14 @@ language specific!
 ## What is where
 
     app.py            the server (Flask)
-    security.py       the password, the signing key, login throttling
-    *.html, style.css, auth.js   the pages
-    setup.html        the first-run setup page
+    dbt/              the engines (password, references, glossary, charts, sound correspondences, backups, import ...), with no language in them
+    web/pages/        the HTML pages, and the first-run setup page
+    web/js/, web/css/ the scripts and the stylesheets
+    web/fonts/, web/logos/   the fonts and the images
     starter/          the small example offered by the setup
     project/          everything specific to one project: its settings AND its data (the Gaua project, here)
-    instance/         secrets (created on first run; ignored by git)
-    uploads/          what the author uploads, and backups (ignored by git)
+    data/             what the server writes: secrets (data/instance), uploads and backups (data/uploads); ignored by git
+    docs/             the architecture overview
     requirements.txt  the Python packages
     tests/            the regression tests: `python tests/run_tests.py`
 
