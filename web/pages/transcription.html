@@ -182,6 +182,7 @@
   padding: 2px 20px 2px 0; vertical-align: baseline; border: none;
 }
 .fn-form-cell.missing { color: #ccc; font-size: 0.95rem; }
+.fn-punct { display: inline-block; }                                   /* the punctuation after a word stays outside its dotted link underline */
 .fn-sep td  { border-top: 1px solid var(--border); padding: 0; height: 0; border-bottom: none; }
 .fn-gloss-label-cell {
   font-family: 'DejaVu Sans Mono', monospace; font-size: 0.6rem;
@@ -563,6 +564,24 @@ function tokenizeForm(form) {
   return tokens;
 }
 
+// The punctuation that follows each token in the sentence (the tokens themselves are kept without it)
+function punctAfter(form, tokens) {
+  const out = [];
+  let pos = 0;
+  for (const t of tokens || []) {
+    if (!t) { out.push(''); continue; }
+    let at = pos;
+    while (at < form.length && /\s/.test(form[at])) at++;
+    if (!form.startsWith(t, at)) at = form.indexOf(t, pos);
+    if (at < 0) { out.push(''); continue; }
+    pos = at + t.length;
+    const m = /^[.,;!?]+/.exec(form.slice(pos));
+    out.push(m ? m[0] : '');
+    if (m) pos += m[0].length;
+  }
+  return out;
+}
+
 function buildAlignment(words, stored) {
   // Returns {tokens: {code: [...]}, colGlosses: [...], nCols: N}
   if (stored && typeof stored === 'object' && Array.isArray(stored.tokens))
@@ -669,12 +688,13 @@ function renderAlignedTable(words, tokens, colGlosses, nCols, sid, editable) {
   const emptyHeader = `<td></td>`;
   const langRows = words.map(w => {
     const col = CODE_COLORS[w.lang] || 'var(--gold)';
+    const punct = punctAfter(w.form || '', tokens[w.lang]);
     const cells = Array.from({length: nCols}, (_, i) => {
       const form = tokens[w.lang]?.[i] || '';
       return `<td class="fn-form-cell${!form ? ' missing' : ''}"
                   style="color:${col};"
                   data-lang="${w.lang}"
-                  data-form="${form || '—'}">${form || '—'}</td>`;
+                  data-form="${form || '—'}">${form || '—'}${form && punct[i] ? `<span class="fn-punct">${punct[i]}</span>` : ''}</td>`;
     }).join('');
     return `<tr>
       <td class="fn-lang-abbr" style="color:${col};">${ONE_LANG ? '' : FN_ABBRS[w.lang]}</td>
