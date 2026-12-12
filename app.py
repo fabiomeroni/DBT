@@ -1,3 +1,14 @@
+# When starting the VM:
+# sudo apt update && sudo apt upgrade -y
+# sudo apt install python3 python3-pip python3-venv git -y
+# git clone https://github.com/fabiomeroni/DBT.git
+# cd GDBT
+# python3 -m venv venv
+# source venv/bin/activate
+# pip install -r requirements.txt
+# python app.py
+
+
 # The DBT server: routes, data files, grammar rendering, LaTeX export
 
 import os
