@@ -142,7 +142,7 @@ window.DBT_ABBR_LEGEND = {
   'SG':   {full:'Singular',                 desc:'Denotes a single entity.'},
   'PL':   {full:'Plural',                   desc:'Denotes more than one entity.'},
   'DU':   {full:'Dual',                     desc:'Denotes exactly two entities.'},
-  'TRI':  {full:'Trial',                    desc:'Denotes exactly three entities (rare).'},
+  'TRI':  {full:'Trial',                    desc:'Denotes exactly three entities.'},
   // Tense/Aspect/Mood
   'IPFV': {full:'Imperfective',             desc:'Ongoing, repeated, or incomplete event.'},
   'PFV':  {full:'Perfective',               desc:'Completed, bounded event.'},
@@ -211,7 +211,7 @@ window.dbtAbbrExplain = function (gloss, extra) {
   for (const seg of String(gloss || '').split(/[.\-=~:;,()<>\/\s]+/)) {
     if (!/^[A-Z0-9\u2080-\u2089]+$/.test(seg) || !/[A-Z0-9]/.test(seg) || seen.has(seg)) continue;
     seen.add(seg);
-    const base = seg.replace(/[\u2080-\u2089]+$/, '');                 // NEG₁, NEG₂: the label is NEG
+    const base = seg.replace(/[0-9\u2080-\u2089]+$/, '');                 // NEG₁, NEG₂, NEG2: the label is NEG
     let info = (extra && (extra(seg) || extra(base))) || window.dbtLeipzigInfo(seg) || window.dbtLeipzigInfo(base);
     if (!info) {
       const m = /^([123])([A-Z]+)$/.exec(seg), rest = m && window.dbtLeipzigInfo(m[2]);
