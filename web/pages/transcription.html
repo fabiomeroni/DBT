@@ -1510,6 +1510,15 @@ async function toggleConfirmation(sid) {
   } catch(e) { console.error(e); }
 }
 
+// A digit typed after a capital becomes a subscript (NEG2 gives NEG₂); a leading digit stays (1SG)
+function subscriptDigits(input) {
+  const pos = input.selectionStart;
+  const text = input.value.replace(/(?<=[A-Z][0-9\u2080-\u2089]*)[0-9]/g, d => String.fromCharCode(0x2080 + +d));
+  if (text === input.value) return;
+  input.value = text;
+  input.setSelectionRange(pos, pos);
+}
+
 async function saveColGloss(sid, colIdx, value, statusEl) {
   const s = sentences.find(x => x.id === sid);
   if (!s) return;
@@ -1653,6 +1662,7 @@ function bindColGlossFull() {
       choose(o.dataset.value, o.dataset.caret != null ? +o.dataset.caret : null);
     });
     inp.addEventListener('input', () => {
+      subscriptDigits(inp);
       clearTimeout(saveTimers[`${sid}_c${col}`]);
       saveTimers[`${sid}_c${col}`] = setTimeout(() => saveColGloss(sid, col, inp.value, status), 600);
       open(inp.value);
@@ -1807,6 +1817,7 @@ function render(data) {
       const sid = input.dataset.sid;
       const statusEl = document.getElementById('status-' + sid);
       input.addEventListener('input', () => {
+        subscriptDigits(input);
         clearTimeout(saveTimers[sid]);
         saveTimers[sid] = setTimeout(() => saveGloss(sid, input.value, statusEl), 600);
       });
