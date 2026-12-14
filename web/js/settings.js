@@ -112,7 +112,7 @@ function ensureDialog() {
   document.querySelectorAll('input[name="st-script"]').forEach(r => r.addEventListener('change', () => { if (r.checked && window.dbtDisplay) window.dbtDisplay.setMode(r.value); }));
 }
 
-// ── Settings: the orthography ↔ IPA correspondence table ──
+// Orthography-IPA correspondence table 
 let _stRows = [], _stDefaults = null, _stTryTimer = null;
 let _stColors = {}, _stColorsLoaded = {}, _stDefaultColors = {}, _stColorNames = {};
 
@@ -242,6 +242,12 @@ function bindGloss() {
     if (i >= 0) _stGlCustom[i] = c; else _stGlCustom.push(c);
     ab.value = ''; nm.value = ''; renderGloss(); ab.focus();
   };
+  // a leading digit stays, as in 1SG
+  document.getElementById('st-gl-new-abbr').addEventListener('input', e => {
+    const el = e.target, pos = el.selectionStart;
+    el.value = el.value.replace(/(?<=[A-Za-z][0-9\u2080-\u2089]*)[0-9]/g, d => String.fromCharCode(0x2080 + +d));
+    el.setSelectionRange(pos, pos);
+  });
   document.getElementById('st-gl-add').addEventListener('click', add);
   ['st-gl-new-abbr', 'st-gl-new-name'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
 }
@@ -395,7 +401,7 @@ function renderSettingsRowsKeepFocus(tr, input) {
 }
 
 const _openSettings = openSettings;
-// Everyone can open the Settings (the Display choice is the reader's own); the rest of the dialog is the author's
+// Everyone can open the settings but the rest of the dialog is the author's
 window.openSettings = function () {
   ensureDialog();
   const m = document.getElementById('settings-modal');
