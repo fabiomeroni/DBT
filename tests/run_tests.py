@@ -4863,8 +4863,15 @@ def suite_entrypick(browser, args):
         other = next((f for c, f in entry["forms"].items() if f != form), None)
         html = lambda src: json.loads(aa.post(site.url + "api/grammar/preview", data=json.dumps({"source": src}), headers=J).text())["html"]
         whole, one = html("{{entry: %s}}" % entry["id"]), html("{{entry: %s | lang=%s}}" % (entry["id"], code))
-        check(S, "{{entry: id}} is as before; with | lang=code only the form in that language is shown", f">{form}<" in one and one.count('class="chip-form"') == 1 and whole.count('class="chip-form"') >= 1 and f'dictionary.html#{entry["id"]}' in one, one[:300])
+        check(S, "{{entry: id}} is as before; with | lang=code only the form in that language is shown", f">{form}<" in one and one.count('class="chip-form"') == 1 and whole.count('class="chip-form"') >= 1 and f'#{entry["id"]}"' in one, one[:300])
         check(S, "the language is not taken from another entry's form", f">{other}<" not in one)
+        pg = au.new_page(); open_page(pg, site, "grammar.html", ".section-edit.visible", 300)
+        name = pg.evaluate("c => DBT.nameByCode[c]", code)
+        check(S, "the link of a chip with a language opens the dictionary with that headword language; without one it is as before",
+              f'href="dictionary.html?lang={name}#{entry["id"]}"' in one and f'href="dictionary.html#{entry["id"]}"' in whole, one[:200])
+        open_page(pg, site, f'dictionary.html?lang={name}#{entry["id"]}', ".hw-lang-pill.active", 900)
+        check(S, "…and the dictionary is then in that headword language", pg.inner_text(".hw-lang-pill.active").strip() == name, pg.inner_text(".hw-lang-pill.active"))
+        pg.close()
         bad = html("{{entry: %s | lang=zzz}} {{entry: nonexistent_id | lang=%s}}" % (entry["id"], code))
         check(S, "an unknown language, or an entry that does not exist, is reported where it stands", "Unknown language" in bad and "Dictionary entry not found" in bad, bad[:300])
         errs = []; pa = au.new_page(); watch(pa, errs)
