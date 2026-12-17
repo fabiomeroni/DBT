@@ -4851,11 +4851,54 @@ def suite_glossview(browser, args):
     finally:
         site.stop()
 
+def suite_entrypick(browser, args):
+    S = "entrypick"
+    section("grammar: {{entry: id}} and {{entry: id | lang=code}}, found from a list that follows the typing")
+    J = {"Content-Type": "application/json"}
+    site = Site()
+    try:
+        au = new_context(browser, site, 1280, author=True); aa = au.request
+        entry = next(e for e in json.loads(aa.get(site.url + "api/dictionary/entries").text())["entries"] if len(set(e["forms"].values())) > 1)
+        code, form = next(iter(entry["forms"].items()))
+        other = next((f for c, f in entry["forms"].items() if f != form), None)
+        html = lambda src: json.loads(aa.post(site.url + "api/grammar/preview", data=json.dumps({"source": src}), headers=J).text())["html"]
+        whole, one = html("{{entry: %s}}" % entry["id"]), html("{{entry: %s | lang=%s}}" % (entry["id"], code))
+        check(S, "{{entry: id}} is as before; with | lang=code only the form in that language is shown", f">{form}<" in one and one.count('class="chip-form"') == 1 and whole.count('class="chip-form"') >= 1 and f'dictionary.html#{entry["id"]}' in one, one[:300])
+        check(S, "the language is not taken from another entry's form", f">{other}<" not in one)
+        bad = html("{{entry: %s | lang=zzz}} {{entry: nonexistent_id | lang=%s}}" % (entry["id"], code))
+        check(S, "an unknown language, or an entry that does not exist, is reported where it stands", "Unknown language" in bad and "Dictionary entry not found" in bad, bad[:300])
+        errs = []; pa = au.new_page(); watch(pa, errs)
+        open_page(pa, site, "grammar.html", ".section-edit.visible", 900)
+        pa.locator(".section-edit.visible").first.click(); pa.wait_for_selector(".md-editor-wrap.visible")
+        ta = pa.locator('textarea[id^="textarea-"]:visible').first
+        ta.fill("Text. "); ta.press("End")
+        pa.evaluate("[...document.querySelectorAll('.editor-toolbar-btn')].find(b => b.textContent.includes('{{entry}}')).click()")
+        pa.wait_for_selector(".ent-row")
+        total = pa.locator(".ent-row").count()
+        pa.fill(".cite-dlg-q", entry["id"]); pa.wait_for_timeout(250)
+        check(S, "the {{entry}} button opens a window that lists the entries of the dictionary and narrows as you type", total > 1 and pa.locator(".ent-row").count() < total and pa.locator(f'.ent-row[data-id="{entry["id"]}"]').count() == 1)
+        pa.locator(f'.ent-row[data-id="{entry["id"]}"] .ent-form[data-lang="{code}"]').click(); pa.wait_for_timeout(200)
+        check(S, "a click on a form inserts the entry for that language", ta.input_value() == "Text. {{entry: %s | lang=%s}}" % (entry["id"], code), ta.input_value())
+        ta.press("End"); ta.type(" {{entry: " + form[:3])
+        pa.wait_for_selector(".ent-hint .ent-row", timeout=4000)
+        check(S, "typing {{entry: … in the text shows a list under the cursor, with the matching form in bold", pa.locator(f'.ent-hint .ent-row[data-id="{entry["id"]}"] .ent-form.hit[data-lang="{code}"]').count() == 1)
+        pa.keyboard.press("Enter"); pa.wait_for_timeout(200)
+        check(S, "Enter takes the first entry, closes the shortcode and the list", ta.input_value().endswith("{{entry: %s}}" % entry["id"]) and pa.locator(".ent-hint").count() == 0, ta.input_value())
+        ta.fill("A {{entry: }} b"); ta.evaluate("e => { e.focus(); e.setSelectionRange(10, 10); }"); ta.type(entry["glosses"][0][:2]); pa.wait_for_selector(".ent-hint .ent-row")
+        pa.locator(".ent-hint .ent-row .ent-form").first.dispatch_event("mousedown"); pa.wait_for_timeout(200)
+        check(S, "inside an existing shortcode the choice replaces it (no braces left over)", re.fullmatch(r"A \{\{entry: [^|}]+( \| lang=\w+)?\}\} b", ta.input_value()) is not None, ta.input_value())
+        ta.fill("{{entry: zzzqqq"); pa.wait_for_selector(".ent-hint .ent-none")
+        check(S, "nothing found says so; Escape closes the list", pa.locator(".ent-hint .ent-row").count() == 0 and (pa.keyboard.press("Escape") or True) and pa.locator(".ent-hint").count() == 0)
+        check(S, "no script error on the way", not errs, str(errs[:3]))
+        au.close()
+    finally:
+        site.stop()
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update-baseline", action="store_true", help="record the current behaviour as the baseline")
     ap.add_argument("--record-missing", action="store_true", help="record baselines that do not exist yet; never overwrite one")
-    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode", "glossview"), help="run a single suite (generality includes the languages checks)")
+    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode", "glossview", "entrypick"), help="run a single suite (generality includes the languages checks)")
     ap.add_argument("--tolerance", type=float, default=0.0, help="share of pixels allowed to differ in a screenshot (default 0)")
     args = ap.parse_args()
     from playwright.sync_api import sync_playwright
@@ -4894,6 +4937,7 @@ def main():
             if args.only in (None, "fnsplit"): suite_fnsplit(browser, args)
             if args.only in (None, "ipamode"): suite_ipamode(browser, args)
             if args.only in (None, "glossview"): suite_glossview(browser, args)
+            if args.only in (None, "entrypick"): suite_entrypick(browser, args)
             browser.close()
     finally:
         site.stop()
