@@ -21,6 +21,7 @@ dbt/              the engines, written without the web framework
   minpairs.py       minimal pairs among the words of the texts
   xmlimport.py      importing a dictionary from another XML format (LIFT and others), with a preview
   fnsplit.py        splitting one fieldnotes sentence into several
+  glosses.py        the glosses of all the texts by form and by gloss, and changing one everywhere
 web/              what the browser receives
   pages/            the HTML pages and the first-run setup page
   js/, css/         the scripts and the stylesheets

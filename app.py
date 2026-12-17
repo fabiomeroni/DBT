@@ -38,6 +38,7 @@ from dbt import xmlimport as xmlimport_lib
 from dbt import glossary as glossary_lib
 from dbt import backup as backup_lib
 from dbt import fnsplit
+from dbt import glosses as glosses_lib
 import datetime
 import tempfile
 import threading
@@ -2663,6 +2664,12 @@ def serve_audio(name):
 _ABBREV_LINKS_PATH      = os.path.join(TRANSCRIPTIONS_FOLDER, 'abbrev_links.json')
 _CONFIRMED_GLOSSES_PATH = os.path.join(TRANSCRIPTIONS_FOLDER, 'confirmed_glosses.json')
 
+def _write_json(path, data):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
 def _load_confirmed_glosses():
     if os.path.exists(_CONFIRMED_GLOSSES_PATH):
         with open(_CONFIRMED_GLOSSES_PATH, encoding='utf-8') as f:
@@ -2991,10 +2998,7 @@ def save_confirmed_glosses():
         for g in glist:
             if g and g not in stored[col_key]:
                 stored[col_key].append(g)
-    tmp = _CONFIRMED_GLOSSES_PATH + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(stored, f, ensure_ascii=False, indent=2)
-    os.replace(tmp, _CONFIRMED_GLOSSES_PATH)
+    _write_json(_CONFIRMED_GLOSSES_PATH, stored)
     return jsonify({'ok': True})
 
 @app.route('/api/abbrev_links')
@@ -5102,6 +5106,7 @@ def get_transcription(text_key):
         data = _parse_tx(path)
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+    data['pangloss'] = _tx_links().get(text_key, '')
     return jsonify(data)
 
 @app.route('/api/transcription/<string:text_key>/glosses', methods=['GET'])
@@ -5120,6 +5125,114 @@ def save_gloss(text_key):
         return jsonify({'error': 'No sentence_id'}), 400
     _store_gloss(text_key, sent_id, gloss)
     return jsonify({'ok': True})
+
+# The page of each recording on Pangloss, set by the author: {XML file name: address}
+_TX_LINKS_PATH = os.path.join(TRANSCRIPTIONS_FOLDER, 'links.json')
+
+def _tx_links():
+    try:
+        with open(_TX_LINKS_PATH, encoding='utf-8') as f:
+            links = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return links if isinstance(links, dict) else {}
+
+@app.route('/api/transcription/<string:text_key>/link', methods=['POST'])
+def save_tx_link(text_key):
+    if not session.get('author'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    if not text_key.endswith('.xml') or not os.path.isfile(os.path.join(TRANSCRIPTIONS_FOLDER, text_key)):
+        return jsonify({'error': 'Transcription not found'}), 404
+    url = str((request.get_json(silent=True) or {}).get('url') or '').strip()
+    if url and not re.fullmatch(r'https?://[^\s<>"\']{4,500}', url):
+        return jsonify({'error': 'The link must start with http:// or https://'}), 400
+    links = _tx_links()
+    if url:
+        links[text_key] = url
+    else:
+        links.pop(text_key, None)
+    _write_json(_TX_LINKS_PATH, links)
+    return jsonify({'ok': True, 'url': url})
+
+# ── The glosses of all the texts, by form and by gloss, changed everywhere at once ──
+# [(text, key of its stored glosses, language of a plain list of tokens, {sentence id: entry})] where text is
+# {title, href} (the page that shows it)
+def _gloss_stores():
+    out = []
+    fieldnotes = get_fieldnotes_xml()
+    for idx, tg in enumerate(fieldnotes.findall('.//tiGroup') if fieldnotes is not None else []):
+        entries = _load_stored_glosses(f'fieldnotes_{idx}')
+        title = (tg.findtext('ti') or '').strip()
+        if entries:
+            out.append(({'title': title, 'href': f'transcription.html?fieldnotes=1&index={idx}&title={_urlq(title)}'}, f'fieldnotes_{idx}', '', entries))
+    stored = _load_stored_glosses('papers_0')
+    papers = {}
+    for ex in _paper_examples():
+        own = stored.get(ex.get('id')) if isinstance(stored.get(ex.get('id')), dict) else {}
+        papers[ex.get('id')] = own if isinstance(own.get('tokens'), dict) else {**own, **_paper_defaults(ex)}
+    if papers:
+        out.append(({'title': PAPERS_TITLE, 'href': f'transcription.html?papers=1&index=0&title={_urlq(PAPERS_TITLE)}'}, 'papers_0', '', papers))
+    for fn in sorted(os.listdir(TRANSCRIPTIONS_FOLDER)):
+        path = os.path.join(TRANSCRIPTIONS_FOLDER, fn)
+        if not fn.endswith('.xml') or _is_examples_file(path):
+            continue
+        entries = _load_stored_glosses(fn)
+        if not entries:
+            continue
+        try:
+            data = _parse_tx(path)
+        except Exception:
+            continue
+        out.append(({'title': data['title'], 'href': f"transcription.html?key={_urlq(fn)}&title={_urlq(data['title'])}&lang={_urlq(data['lang'])}"},
+                    fn, _TX_LANG_TO_CODE.get(data['lang']) or data['lang'], entries))
+    return out
+
+# Every glossed form of the texts with its glosses: {texts: [{title, href}], groups: [{lang, form, gloss, n, at}]}
+# where `at` holds [index in texts, sentence id]
+@app.route('/api/glosses')
+def glosses_overview():
+    stores = _gloss_stores()
+    groups = glosses_lib.tally([(i, code, entries) for i, (_text, _key, code, entries) in enumerate(stores)])
+    return jsonify({'texts': [s[0] for s in stores], 'groups': groups})
+
+# The suggestions offered when glossing follow a change of gloss
+def _rename_confirmed(lang, form, old, new):
+    stored = _load_confirmed_glosses()
+    slot = LANG_CODES.index(lang) if lang in LANG_CODES else None
+    wanted = glosses_lib.form_key(form) if form else None
+    for col_key, names in stored.items():
+        parts = col_key.split('|')
+        if lang is not None and (slot is None or slot >= len(parts) or not parts[slot]):
+            continue
+        if wanted is not None and glosses_lib.form_key(parts[slot]) != wanted:
+            continue
+        if old in names:
+            names[:] = list(dict.fromkeys(new if g == old else g for g in names))
+    _write_json(_CONFIRMED_GLOSSES_PATH, stored)
+
+# Change the gloss `old` into `new` everywhere: in one language or in all of them (lang empty), on one form or on
+# every form (form empty). With dry set, only counts the columns that would change.
+@app.route('/api/glosses/replace', methods=['POST'])
+def glosses_replace():
+    if not session.get('author'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    d = request.get_json(silent=True) or {}
+    lang, form = str(d.get('lang') or '') or None, str(d.get('form') or '') or None
+    old, new = str(d.get('old') or '').strip(), str(d.get('new') or '').strip()
+    if not old or not new or len(new) > 200:
+        return jsonify({'error': 'Both glosses are needed.'}), 400
+    if form and not lang:
+        return jsonify({'error': 'A form belongs to a language.'}), 400
+    changed = 0
+    for _text, key, code, entries in _gloss_stores():
+        for sid, entry in entries.items():
+            n = glosses_lib.replace(entry, code, lang, form, old, new) if old != new else 0
+            if n and not d.get('dry'):
+                _store_gloss(key, sid, entry)
+            changed += n
+    if changed and not d.get('dry'):
+        _rename_confirmed(lang, form, old, new)
+    return jsonify({'ok': True, 'columns': changed})
 
 # Save a transcription XML to transcribed_narratives/
 @app.route('/api/upload/transcription', methods=['POST'])

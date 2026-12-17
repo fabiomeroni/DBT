@@ -80,6 +80,22 @@
   display: flex; gap: 1.2rem; flex-wrap: wrap;
 }
 
+.tx-pangloss { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+.tx-pangloss:empty { display: none; }
+.tx-pangloss-link {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem; color: var(--ink); text-decoration: none;
+  background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px 4px 9px;
+  transition: background 0.12s, border-color 0.12s;
+}
+.tx-pangloss-link:hover { background: #f1f7fd; border-color: var(--gold); }
+.tx-pangloss-link img { height: 20px; width: auto; display: block; }
+.tx-pangloss input {
+  font-family: 'DejaVu Serif', serif; font-size: 0.82rem; padding: 4px 8px;
+  border: 1px solid var(--border); border-radius: 3px; width: min(30rem, 100%); box-sizing: border-box;
+}
+.tx-pangloss-msg { font-family: 'DejaVu Serif', serif; font-size: 0.78rem; color: #a33; }
+
 /* ── Phrase blocks ── */
 .tx-phrase {
   border-bottom: 1px solid var(--border-lt);
@@ -1711,6 +1727,47 @@ async function saveGloss(sentenceId, value, statusEl) {
   }
 }
 
+// The text's page on Pangloss: everybody sees the link, the author sets it
+let panglossUrl = '';
+function renderPangloss(editing) {
+  const box = document.getElementById('tx-pangloss');
+  if (!box) return;
+  const button = (label, onclick) => {
+    const b = Object.assign(document.createElement('button'), { className: 'edit-tab visible', textContent: label });
+    b.addEventListener('click', onclick);
+    return b;
+  };
+  box.replaceChildren();
+  if (editing) {
+    const input = Object.assign(document.createElement('input'), { type: 'url', value: panglossUrl });
+    input.setAttribute('aria-label', 'Address of the text on Pangloss');
+    const msg = Object.assign(document.createElement('span'), { className: 'tx-pangloss-msg' });
+    const save = async url => {
+      const r = await fetch(`/api/transcription/${encodeURIComponent(textKey)}/link`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { msg.textContent = d.error || 'Not saved'; return; }
+      panglossUrl = d.url;
+      renderPangloss();
+    };
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') save(input.value);
+      else if (e.key === 'Escape') renderPangloss();
+    });
+    box.append(input, button('Save', () => save(input.value)), ...(panglossUrl ? [button('Remove', () => save(''))] : []),
+               button('Cancel', () => renderPangloss()), msg);
+    input.focus();
+    return;
+  }
+  if (panglossUrl) {
+    const a = Object.assign(document.createElement('a'), { className: 'tx-pangloss-link', href: panglossUrl, target: '_blank', rel: 'noopener noreferrer' });
+    const logo = Object.assign(document.createElement('img'), { src: 'pangloss_logo.svg', alt: 'Pangloss' });
+    a.append(logo, 'Listen and read on Pangloss');
+    box.append(a);
+  }
+  if (isLoggedIn) box.append(button(panglossUrl ? 'Edit link' : 'Add Pangloss link', () => renderPangloss(true)));
+}
+
 // ── Render ────────────────────────────────────────────────────
 function render(data) {
   sentences = data.sentences.map(s => (SINGLE && !(s.has_gloss && s.words && s.words.length)) ? toSingleLang(s) : s);
@@ -1735,6 +1792,7 @@ function render(data) {
             <span>${isPapers ? 'Published examples' : _recordedBy()}</span>
             <span>${nSentences} phrase${nSentences !== 1 ? 's' : ''}</span>
           </div>
+          ${SINGLE ? '<div class="tx-pangloss" id="tx-pangloss"></div>' : ''}
         </div>
         <div class="ttr-box" id="tx-ttr"></div>
       </div>
@@ -1744,6 +1802,8 @@ function render(data) {
       Changes are saved automatically.
     </div>
     <div id="phrases-container"></div>`;
+
+  if (SINGLE) { panglossUrl = data.pangloss || ''; renderPangloss(); }
 
   // tokens, types, TTR and Root TTR of this text (by language when it has several)
   const lexKey = isPapers ? `papers:${fnIndex}` : isFieldnotes ? `fieldnotes:${fnIndex}` : `recording:${textKey}`;

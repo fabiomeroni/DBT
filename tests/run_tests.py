@@ -2240,9 +2240,9 @@ def suite_concordance(browser, args):
         # ── in the browser ──
         au = new_context(browser, site, 1280, author=True); page = au.new_page(); errs = []; watch(page, errs)
         open_page(page, site, "texts.html", ".tab-btn", 500)
-        check(S, "the Texts page has a third tab, Search the texts, next to the other two", page.locator(".texts-tabs .tab-link").inner_text().strip().endswith("Search the texts"))
-        page.locator(".texts-tabs .tab-link").click(); page.wait_for_selector("#cc-q", timeout=6000)
-        check(S, "…which opens the search page, with the cursor in the box and the other two tabs still there", page.evaluate("document.activeElement.id") == "cc-q" and page.locator(".texts-tabs a").count() == 3)
+        check(S, "the Texts page has a third tab, Search the texts, next to the other two", page.locator(".texts-tabs .tab-link[href=\"concordance.html\"]").inner_text().strip().endswith("Search the texts"))
+        page.locator(".texts-tabs .tab-link[href=\"concordance.html\"]").click(); page.wait_for_selector("#cc-q", timeout=6000)
+        check(S, "…which opens the search page, with the cursor in the box and the other tabs still there", page.evaluate("document.activeElement.id") == "cc-q" and page.locator(".texts-tabs a").count() == 4)
         page.locator('.texts-tabs a[href="texts.html#fieldnotes"]').click(); page.wait_for_selector("#panel-fieldnotes.active", timeout=6000)
         check(S, "the fieldnotes tab link opens that tab of the Texts page", page.locator("#panel-fieldnotes.active").count() == 1)
         open_page(page, site, "concordance.html", "#cc-q", 800)
@@ -4795,11 +4795,67 @@ def suite_lextable(browser, args):
 
 
 # ───────────────────────── main ─────────────────────────
+def suite_glossview(browser, args):
+    S = "glossview"
+    section("texts: the glosses by form and by gloss, changed everywhere at once; the link to Pangloss")
+    unit = subprocess.run([sys.executable, str(ROOT / "tests" / "test_glosses.py")], capture_output=True, text=True, timeout=120)
+    check(S, "the engine passes its own direct tests (tests/test_glosses.py)", unit.returncode == 0, (unit.stdout + unit.stderr)[-300:])
+    J = {"Content-Type": "application/json"}
+    site = Site()
+    try:
+        vis = new_context(browser, site, 1280); va = vis.request
+        au = new_context(browser, site, 1280, author=True); aa = au.request
+        book = lambda: json.loads(va.get(site.url + "api/glosses").text())
+        data = book()
+        check(S, "the glosses are public: every form with its glosses, counts and places", len(data["groups"]) > 0 and all({"lang", "form", "gloss", "n", "at"} <= set(g) for g in data["groups"]), str(data["groups"][:1]))
+        g = next(x for x in data["groups"] if x["n"] == 1)
+        body = {"lang": g["lang"], "form": g["form"], "old": g["gloss"], "new": "ZZnew"}
+        check(S, "a visitor cannot change a gloss (401)", va.post(site.url + "api/glosses/replace", data=json.dumps(body), headers=J).status == 401)
+        bad = [aa.post(site.url + "api/glosses/replace", data=json.dumps(b), headers=J).status for b in ({**body, "new": ""}, {**body, "old": ""}, {**body, "lang": ""})]
+        check(S, "an empty gloss, or a form with no language, is refused (400)", bad == [400, 400, 400], str(bad))
+        files = lambda: {f.name: f.read_bytes() for f in (site.dir / "project/texts/glosses").glob("*.json")}
+        before = files()
+        dry = json.loads(aa.post(site.url + "api/glosses/replace", data=json.dumps({**body, "dry": True}), headers=J).text())
+        check(S, "a dry run counts the columns and writes nothing", dry["columns"] >= 1 and files() == before, str(dry))
+        done = json.loads(aa.post(site.url + "api/glosses/replace", data=json.dumps(body), headers=J).text())
+        now = {(x["lang"], x["form"].lower(), x["gloss"]) for x in book()["groups"]}
+        check(S, "the change is made: the form has the new gloss and no longer the old one", done["columns"] == dry["columns"] and (g["lang"], g["form"].lower(), "ZZnew") in now and (g["lang"], g["form"].lower(), g["gloss"]) not in now, str(done))
+        link = site.url + "api/transcription/crdo-LKN_QAT.xml/link"
+        check(S, "a visitor cannot set the link to Pangloss (401)", va.post(link, data=json.dumps({"url": "https://pangloss.cnrs.fr/x"}), headers=J).status == 401)
+        check(S, "an address that is not http(s) is refused, and so is a text that does not exist",
+              aa.post(link, data=json.dumps({"url": "javascript:alert(1)"}), headers=J).status == 400 and aa.post(site.url + "api/transcription/none.xml/link", data=json.dumps({"url": "https://pangloss.cnrs.fr/x"}), headers=J).status == 404)
+        url = "https://pangloss.cnrs.fr/corpus/show?oai_primary=cocoon-1&lang=en"
+        aa.post(link, data=json.dumps({"url": url}), headers=J)
+        check(S, "the link is kept and comes with the text, for everybody", json.loads(va.get(site.url + "api/transcription/crdo-LKN_QAT.xml").text()).get("pangloss") == url)
+        errs = []; pv = vis.new_page(); watch(pv, errs)
+        open_page(pv, site, "transcription.html?key=crdo-LKN_QAT.xml&title=Qat&lang=lkn", ".tx-pangloss-link", 2200)
+        check(S, "a visitor sees “Listen and read on Pangloss” with the logo, opening the address in a new tab, and no button to edit it",
+              pv.locator(".tx-pangloss-link").inner_text().strip() == "Listen and read on Pangloss" and pv.locator(".tx-pangloss-link").get_attribute("href") == url
+              and pv.locator(".tx-pangloss-link").get_attribute("target") == "_blank" and pv.locator(".tx-pangloss-link img").count() == 1 and pv.locator("#tx-pangloss button").count() == 0)
+        pa = au.new_page(); watch(pa, errs)
+        open_page(pa, site, "transcription.html?key=crdo-LKN_QAT.xml&title=Qat&lang=lkn", ".tx-pangloss-link", 2200)
+        pa.locator("#tx-pangloss button").first.click(); pa.locator("#tx-pangloss input").fill(""); pa.locator("#tx-pangloss input").press("Enter"); pa.wait_for_timeout(600)
+        check(S, "the author empties the field and the link is removed", pa.locator(".tx-pangloss-link").count() == 0 and "crdo-LKN_QAT.xml" not in json.dumps(site.json("project/texts/links.json")))
+        pa.goto(site.url + "glosses.html"); pa.wait_for_selector(".gl-row", timeout=6000); pa.wait_for_timeout(500)
+        check(S, "the Glosses page: the author has a pencil for each gloss", pa.locator(".gl-pen").first.is_visible())
+        pv.goto(site.url + "glosses.html"); pv.wait_for_selector(".gl-row", timeout=6000)
+        rows = pv.locator(".gl-row").count()
+        pv.select_option("#gl-by", "gloss"); pv.wait_for_timeout(200)
+        check(S, "…a visitor has none; the list can be grouped by gloss; a filter narrows it", not pv.locator(".gl-pen").first.is_visible() and pv.locator(".gl-row").count() > 0 and (pv.fill("#gl-q", "ZZnew") or True) and pv.locator(".gl-row").count() == 1, str(rows))
+        pa.select_option("#gl-by", "gloss"); pa.fill("#gl-q", "ZZnew"); pa.wait_for_timeout(200)
+        pa.locator(".gl-pen").first.click(); pa.locator(".gl-edit").fill("ZZback"); pa.locator(".gl-edit").press("Enter"); pa.wait_for_timeout(1000)
+        names = {x["gloss"] for x in book()["groups"]}
+        check(S, "the author changes a gloss from the page (grouped by gloss, in every language): the old one is gone everywhere", "ZZback" in names and "ZZnew" not in names)
+        check(S, "no script error on the way", not errs, str(errs[:3]))
+        vis.close(); au.close()
+    finally:
+        site.stop()
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update-baseline", action="store_true", help="record the current behaviour as the baseline")
     ap.add_argument("--record-missing", action="store_true", help="record baselines that do not exist yet; never overwrite one")
-    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode"), help="run a single suite (generality includes the languages checks)")
+    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode", "glossview"), help="run a single suite (generality includes the languages checks)")
     ap.add_argument("--tolerance", type=float, default=0.0, help="share of pixels allowed to differ in a screenshot (default 0)")
     args = ap.parse_args()
     from playwright.sync_api import sync_playwright
@@ -4837,6 +4893,7 @@ def main():
             if args.only in (None, "lextable"): suite_lextable(browser, args); suite_lextable_etym(browser, args); suite_etymchain(browser, args)
             if args.only in (None, "fnsplit"): suite_fnsplit(browser, args)
             if args.only in (None, "ipamode"): suite_ipamode(browser, args)
+            if args.only in (None, "glossview"): suite_glossview(browser, args)
             browser.close()
     finally:
         site.stop()

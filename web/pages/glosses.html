@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glosses — {{project.titleSuffix}}</title>
+<script src="/project.js"></script>
+<script src="/colors.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+.texts-tabs { display: flex; align-items: stretch; background: var(--nav-bg); border-bottom: 2px solid #2b4d72; padding: 0 2rem; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.texts-tabs::-webkit-scrollbar { display: none; }
+.tab-btn { font-family: 'DejaVu Serif', serif; font-size: 1rem; font-weight: 500; color: rgba(240,223,192,0.5); text-decoration: none; display: flex; align-items: center; line-height: normal;
+  border-bottom: 3px solid transparent; padding: 0.85rem 1.6rem 0.7rem; margin-bottom: -2px; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
+.tab-btn:hover { color: #7fb2e0; }
+.tab-btn.active { color: #e3f0fb; border-bottom-color: var(--gold); }
+
+.gl-main { padding: 1.6rem 4rem 5rem; max-width: 1240px; margin: 0 auto; }
+.gl-main h1 { font-family: 'DejaVu Serif', serif; font-size: 2rem; font-weight: 500; margin: 0 0 0.2rem; color: var(--ink); }
+.gl-count { color: var(--ink-light); font-size: 0.92rem; margin: 0 0 1rem; }
+.gl-bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1.3rem; align-items: center; background: #f1f7fd; border: 1px solid var(--border); border-radius: 4px; padding: 0.8rem 1.1rem; font-size: 0.95rem; color: var(--ink-light); }
+.gl-bar label { display: inline-flex; align-items: center; gap: 0.4rem; }
+.gl-bar select, .gl-bar input[type=search] { font: inherit; font-size: 1rem; padding: 0.25rem 0.5rem; border: 1px solid var(--border); border-radius: 3px; background: #fff; color: var(--ink); }
+.gl-bar input[type=search] { min-width: 14rem; }
+.gl-list { margin-top: 1rem; }
+.gl-row { display: grid; grid-template-columns: 3.1rem minmax(8rem, 14rem) minmax(0, 1fr); column-gap: 0.8rem; align-items: baseline; padding: 0.45rem 0.3rem; border-top: 1px solid var(--border-lt); font-family: 'DejaVu Serif', serif; font-size: 1.1rem; }
+.gl-row:hover { background: #eff6fc; }
+.gl-lang { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; text-align: center; align-self: center; }
+.gl-head { overflow-wrap: anywhere; }
+.gl-head.gloss { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.95rem; }
+.gl-items { display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; align-items: baseline; }
+.gl-item { display: inline-flex; align-items: baseline; gap: 0.3rem; background: #dae8f5; border-radius: 3px; padding: 0.05rem 0.45rem; font-size: 0.98rem; }
+.gl-item .gl-text { overflow-wrap: anywhere; }
+.gl-item .gl-form { font-family: 'DejaVu Serif', serif; }
+.gl-item.gloss .gl-text { font-family: 'DejaVu Sans Mono', monospace; font-size: 0.84rem; }
+.gl-n, .gl-pen { font-family: 'DejaVu Serif', serif; font-size: 0.78rem; color: var(--ink-light); background: none; border: none; padding: 0 0.1rem; cursor: pointer; }
+.gl-n:hover, .gl-pen:hover { color: var(--gold); }
+.gl-edit { font: inherit; font-size: 0.95rem; padding: 0.05rem 0.4rem; border: 1px solid var(--gold); border-radius: 3px; background: #fff; color: var(--ink); width: 11rem; }
+.gl-places { grid-column: 3; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.84rem; padding: 0.2rem 0 0.1rem; }
+.gl-places a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted var(--gold); }
+.gl-empty { color: var(--ink-light); font-style: italic; padding: 1rem 0; }
+.gl-pen { display: none; }
+body.author .gl-pen { display: inline; }
+@media (max-width: 900px) { .gl-main { padding: 1.2rem 1.2rem 4rem; } .texts-tabs { padding: 0 0.6rem; } .tab-btn { padding: 0.75rem 1rem 0.6rem; font-size: 0.92rem; } }
+@media (max-width: 720px) { .gl-row { grid-template-columns: 3.1rem minmax(0, 1fr); } .gl-items, .gl-places { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+
+<div class="dbt-modal-backdrop" id="login-modal">
+  <div class="dbt-modal">
+    <h3>Author login</h3>
+    <input type="password" id="login-pw" placeholder="Password" autocomplete="current-password">
+    <div class="dbt-modal-msg" id="login-msg"></div>
+    <div class="dbt-modal-row">
+      <button class="modal-btn" id="login-cancel">Cancel</button>
+      <button class="modal-btn primary" id="login-submit">Log in</button>
+    </div>
+  </div>
+</div>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="index.html">◬ {{project.name}}</a>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="grammar.html">Grammar</a></li>
+    <li><a href="texts.html" class="active">Texts</a></li>
+    <li><a href="dictionary.html">Dictionary</a></li>
+    <li><a href="references.html">References</a></li>
+    <li><a href="glossary.html">Glossary</a></li>
+  </ul>
+  <div class="topnav-auth">
+    <button class="auth-btn login-btn" title="Author login">Author</button>
+    <button class="auth-btn logout-btn" style="display:none;">Logout</button>
+  </div>
+  <div class="topnav-right">{{project.nav.texts}}</div>
+</nav>
+
+<div class="texts-tabs">
+  <a class="tab-btn" href="texts.html">🎧 Texts from recordings</a>
+  <a class="tab-btn" href="texts.html#fieldnotes">📋 Texts from fieldnotes</a>
+  <a class="tab-btn" href="concordance.html">Search the texts</a>
+  <a class="tab-btn active" href="glosses.html">Glosses</a>
+</div>
+
+<main class="gl-main">
+  <h1>Glosses</h1>
+  <p class="gl-count" id="gl-count">Loading…</p>
+  <div class="gl-bar">
+    <label>Language <select id="gl-lang"></select></label>
+    <label>Group by <select id="gl-by"><option value="form">form</option><option value="gloss">gloss</option></select></label>
+    <input type="search" id="gl-q" aria-label="Filter the forms and glosses" spellcheck="false">
+  </div>
+  <div class="gl-list" id="gl-list"></div>
+</main>
+
+<script src="auth.js"></script>
+<script src="settings.js"></script>
+<script src="display.js"></script>
+<script src="leipzig.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const $ = id => document.getElementById(id);
+const colorOf = code => DBT.colorByCode[code] || '#8a8a8a';
+const abbrOf = code => DBT.abbrByCode[code] || String(code).toUpperCase();
+const nameOf = code => DBT.nameByCode[code] || String(code).toUpperCase();
+const formKey = f => f.normalize('NFC').toLowerCase();
+
+let DATA = { texts: [], groups: [] };
+const opened = new Set();                       // the lists of places that are open
+
+async function load() {
+  const r = await fetch('/api/glosses');
+  if (!r.ok) { $('gl-count').textContent = 'The glosses could not be loaded.'; return; }
+  DATA = await r.json();
+  const codes = [...new Set(DATA.groups.map(g => g.lang))].sort((a, b) => DBT.codes.indexOf(a) - DBT.codes.indexOf(b));
+  const keep = $('gl-lang').value;
+  $('gl-lang').innerHTML = '<option value="">All languages</option>' + codes.map(c => `<option value="${esc(c)}">${esc(nameOf(c))}</option>`).join('');
+  if (codes.includes(keep)) $('gl-lang').value = keep;
+  if (DBT.langs.length < 2) $('gl-lang').closest('label').style.display = 'none';
+  render();
+}
+
+// The groups of the language chosen and matching the filter
+function shown() {
+  const lang = $('gl-lang').value, q = formKey($('gl-q').value.trim());
+  return DATA.groups.filter(g => (!lang || g.lang === lang) && (!q || formKey(g.form).includes(q) || formKey(g.gloss).includes(q)));
+}
+
+// [{lang, form, items: [{gloss, n, at}]}]: each form with the glosses it was given
+function byForm(groups) {
+  const forms = new Map();
+  for (const g of groups) {
+    const k = g.lang + '|' + formKey(g.form);
+    if (!forms.has(k)) forms.set(k, { lang: g.lang, form: g.form, n: 0, items: [] });
+    const f = forms.get(k);
+    f.items.push({ gloss: g.gloss, n: g.n, at: g.at });
+    if (g.n > f.n) { f.n = g.n; f.form = g.form; }
+  }
+  const out = [...forms.values()];
+  out.forEach(f => f.items.sort((a, b) => b.n - a.n || a.gloss.localeCompare(b.gloss)));
+  return out.sort((a, b) => formKey(a.form).localeCompare(formKey(b.form)) || a.lang.localeCompare(b.lang));
+}
+
+// [{gloss, items: [{lang, form, n, at}]}]: each gloss with the forms that carry it
+function byGloss(groups) {
+  const glosses = new Map();
+  for (const g of groups) {
+    if (!glosses.has(g.gloss)) glosses.set(g.gloss, { gloss: g.gloss, items: [] });
+    glosses.get(g.gloss).items.push({ lang: g.lang, form: g.form, n: g.n, at: g.at });
+  }
+  const out = [...glosses.values()];
+  out.forEach(x => x.items.sort((a, b) => b.n - a.n || formKey(a.form).localeCompare(formKey(b.form))));
+  return out.sort((a, b) => a.gloss.localeCompare(b.gloss));
+}
+
+const placesHTML = at => '<div class="gl-places">' + at.map(([i, sid]) =>
+  `<a href="${esc(DATA.texts[i].href)}#${encodeURIComponent(sid)}">${esc(DATA.texts[i].title)} · ${esc(sid)}</a>`).join('') + '</div>';
+
+const langHTML = code => DBT.langs.length > 1 ? `<span class="gl-lang" style="color:${esc(colorOf(code))};">${esc(abbrOf(code))}</span>` : '<span></span>';
+
+// One chip: its text, the number of times (opens the places) and, for the author, the pencil
+function chipHTML(id, cls, text, color, n, edit) {
+  return `<span class="gl-item ${cls}" data-id="${id}"><span class="gl-text ${cls === 'gloss' ? '' : 'gl-form'}"${color ? ` style="color:${esc(color)};"` : ''}>${esc(text)}</span>` +
+    `<button type="button" class="gl-n" data-id="${id}">${n}</button>` +
+    (edit ? `<button type="button" class="gl-pen" data-id="${id}" aria-label="Change">✎</button>` : '') + '</span>';
+}
+
+let ROWS = [];                                  // what each id of the page stands for: {gloss, lang, form, at}
+
+function render() {
+  const groups = shown();
+  const by = $('gl-by').value;
+  const words = DATA.groups.reduce((n, g) => n + g.n, 0);
+  $('gl-count').textContent = `${words.toLocaleString()} glossed words in ${DATA.texts.length.toLocaleString()} texts`;
+  document.body.classList.toggle('author', typeof isLoggedIn !== 'undefined' && isLoggedIn);
+  ROWS = [];
+  const add = r => ROWS.push(r) - 1;
+  let html = '';
+  if (by === 'form') {
+    for (const f of byForm(groups)) {
+      const chips = f.items.map(it => chipHTML(add({ gloss: it.gloss, lang: f.lang, form: f.form, at: it.at }), 'gloss', it.gloss, '', it.n, true)).join('');
+      html += `<div class="gl-row">${langHTML(f.lang)}<span class="gl-head" style="color:${esc(colorOf(f.lang))};">${esc(f.form)}</span><div class="gl-items">${chips}</div></div>`;
+    }
+  } else {
+    const lang = $('gl-lang').value;
+    for (const g of byGloss(groups)) {
+      const chips = g.items.map(it => chipHTML(add({ gloss: g.gloss, lang: it.lang, form: it.form, at: it.at, view: true }), 'form', it.form, colorOf(it.lang), it.n, false)).join('');
+      const id = add({ gloss: g.gloss, lang, form: '', at: [] });
+      html += `<div class="gl-row" data-head="${id}"><span></span><span class="gl-head gloss">${esc(g.gloss)} <button type="button" class="gl-pen" data-id="${id}" aria-label="Change">✎</button></span><div class="gl-items">${chips}</div></div>`;
+    }
+  }
+  $('gl-list').innerHTML = html || '<div class="gl-empty">No gloss found.</div>';
+  opened.forEach(id => openPlaces(id));
+}
+
+function openPlaces(id) {
+  const chip = $('gl-list').querySelector(`.gl-item[data-id="${id}"]`);
+  const r = ROWS[id];
+  if (!chip || !r || !r.at.length) return;
+  const row = chip.closest('.gl-row');
+  if (row.querySelector(`.gl-places[data-for="${id}"]`)) return;
+  row.insertAdjacentHTML('beforeend', placesHTML(r.at).replace('class="gl-places"', `class="gl-places" data-for="${id}"`));
+}
+
+function togglePlaces(id) {
+  const old = $('gl-list').querySelector(`.gl-places[data-for="${id}"]`);
+  if (old) { old.remove(); opened.delete(id); } else { opened.add(id); openPlaces(id); }
+}
+
+async function post(body) {
+  const r = await fetch('/api/glosses/replace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return { ok: r.ok, ...(await r.json().catch(() => ({}))) };
+}
+
+// Change a gloss: on one form (by form), or wherever the gloss stands in the language chosen (by gloss)
+async function change(id, input) {
+  const r = ROWS[id], to = input.value.trim();
+  if (!to || to === r.gloss) { render(); return; }
+  const body = { lang: r.lang, form: r.form, old: r.gloss, new: to };
+  const dry = await post({ ...body, dry: true });
+  if (!dry.ok) { alert(dry.error || 'Not changed'); render(); return; }
+  const where = r.form ? ` of ${r.form}` : '';
+  if (!confirm(`Change "${r.gloss}" to "${to}" in ${dry.columns} place${dry.columns === 1 ? '' : 's'}${where}?`)) { render(); return; }
+  const done = await post(body);
+  if (!done.ok) alert(done.error || 'Not changed');
+  await load();
+}
+
+function startEdit(id) {
+  const r = ROWS[id];
+  const target = $('gl-list').querySelector(`.gl-item[data-id="${id}"] .gl-text`) || $('gl-list').querySelector(`.gl-row[data-head="${id}"] .gl-head`);
+  if (!target) return;
+  const input = Object.assign(document.createElement('input'), { className: 'gl-edit', value: r.gloss });
+  input.setAttribute('aria-label', 'New gloss');
+  target.replaceChildren(input);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') change(id, input);
+    else if (e.key === 'Escape') render();
+  });
+  input.focus(); input.select();
+}
+
+$('gl-list').addEventListener('click', e => {
+  const n = e.target.closest('.gl-n'), pen = e.target.closest('.gl-pen');
+  if (n) togglePlaces(+n.dataset.id);
+  else if (pen) startEdit(+pen.dataset.id);
+});
+['gl-lang', 'gl-by'].forEach(id => $(id).addEventListener('change', () => { opened.clear(); render(); }));
+$('gl-q').addEventListener('input', () => { opened.clear(); render(); });
+
+function onAuthChange() { if (DATA.groups.length) render(); }
+
+bindLoginModal();
+checkAuth();
+load();
+</script>
+</body>
+</html>
