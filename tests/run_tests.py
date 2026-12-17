@@ -4867,6 +4867,7 @@ def suite_entrypick(browser, args):
         check(S, "the language is not taken from another entry's form", f">{other}<" not in one)
         pg = au.new_page(); open_page(pg, site, "grammar.html", ".section-edit.visible", 300)
         name = pg.evaluate("c => DBT.nameByCode[c]", code)
+        check(S, "a chip with a language shows the language's name before the form; the chip of the whole entry does not", f'<span class="chip-lang">{name}</span><span class="chip-forms">' in one and "chip-lang" not in whole, one[:200])
         check(S, "the link of a chip with a language opens the dictionary with that headword language; without one it is as before",
               f'href="dictionary.html?lang={name}#{entry["id"]}"' in one and f'href="dictionary.html#{entry["id"]}"' in whole, one[:200])
         open_page(pg, site, f'dictionary.html?lang={name}#{entry["id"]}', ".hw-lang-pill.active", 900)
