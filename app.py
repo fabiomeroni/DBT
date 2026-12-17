@@ -744,9 +744,21 @@ def _chip_forms(el):
     first = own if own in forms else next((c for c in LANG_CODES if c in forms), None)
     return {first: forms[first]} if first else {}
 
+# {{entry: ID}} or {{entry: ID | lang=code}}: the entry, and the one language whose form is wanted (empty: all)
+def _entry_args(raw):
+    entry_id, *opts = [p.strip() for p in raw.split('|')]
+    lang = next((o.partition('=')[2].strip() for o in opts if o.lower().startswith('lang=')), '')
+    return entry_id, lang
+
+# The form of an entry in one language, or '' when it has none
+def _lemma_form(el, code):
+    node = el.find(f'Lemme/ReprésentationDeForme[@langue="{code}"]')
+    form = _lc_first(node.text) if node is not None and node.text else ''
+    return '' if form == '\u2014' else form
+
 # Resolve {{entry: ID}} — builds a compact inline citation chip showing the forms in every language and the
-# gloss, hyperlinked to the full dictionary entry
-def build_entry_chip(entry_id):
+# gloss, hyperlinked to the full dictionary entry; with a language, only its form
+def build_entry_chip(entry_id, lang=''):
     d = get_dict_xml()
     if d is None:
         return f'<span class="shortcode-error">Dictionary XML not found</span>'
@@ -755,13 +767,17 @@ def build_entry_chip(entry_id):
     if entry is None:
         return f'<span class="shortcode-error">Dictionary entry not found: <code>{entry_id}</code></span>'
 
-    shown = _chip_forms(entry)                         # code -> form
+    if lang and lang not in LANG_MAP:
+        return f'<span class="shortcode-error">Unknown language: <code>{lang}</code></span>'
+    shown = {lang: _lemma_form(entry, lang)} if lang else _chip_forms(entry)         # code -> form
+    if lang and not shown[lang]:
+        return f'<span class="shortcode-error">No form in {LANG_MAP[lang]}: <code>{entry_id}</code></span>'
     forms = {LANG_MAP[c]: f for c, f in shown.items()}
     gloss = (entry.findtext('Sens/Glose[@langue="eng"]', '') or '').strip()
     pos   = (entry.findtext('ClasseGrammaticale', '') or '').strip()
 
     # grammatical material shows a slot for every language (— where there is no form); lexical material only its cognates
-    langs = LANG_NAMES if _entry_is_grammatical(entry) else [l for l in LANG_NAMES if l in forms]
+    langs = [LANG_MAP[lang]] if lang else LANG_NAMES if _entry_is_grammatical(entry) else [l for l in LANG_NAMES if l in forms]
     forms_html = ' · '.join(
         f'<span class="chip-form" style="color:{LANG_COLORS[lang]};">'
         f'{forms.get(lang, "—")}</span>'
@@ -1716,7 +1732,7 @@ def render_grammar(md_text, offsets=(0, 0), glossary_base='glossary.html', ref_b
 
     html = re.sub(
         r'\{\{\s*entry\s*:\s*([^\}]+)\}\}',
-        lambda m: build_entry_chip(m.group(1).strip()),
+        lambda m: build_entry_chip(*_entry_args(m.group(1))),
         html
     )
     html = _SOURCE_RE.sub(lambda m: build_source_cite(_html.unescape(m.group(1)).strip()), html)
@@ -4563,7 +4579,7 @@ def _example_latex(ex_id, n):
             f'\\trans `{transl}\'\n'
             f'\\end{{exe}}')
 
-def _entry_latex(entry_id):
+def _entry_latex(entry_id, lang=''):
     d = get_dict_xml()
     if d is None:
         return f'\\textit{{{_le(entry_id)}}}'
@@ -4572,7 +4588,7 @@ def _entry_latex(entry_id):
         return f'\\textit{{{_le(entry_id)}}}'
     gloss = (el.findtext('Sens/Glose[@langue="eng"]') or entry_id).strip()
     parts = []
-    shown = _chip_forms(el)                            # the same forms as the chip in the grammar page
+    shown = {lang: _lemma_form(el, lang)} if lang in LANG_MAP else _chip_forms(el)       # the same forms as the chip in the grammar page
     for code in LANG_CODES:
         lang = LANG_MAP[code]
         abbr = LANG_ABBR[lang]
@@ -4722,7 +4738,7 @@ def _md_to_latex_body(source, cited=None):
     src = re.sub(r'\{\{\s*cite\s*:\s*([^\}]+)\}\}',    resolve_cite,    source)
     src = re.sub(r'\{\{\s*example\s*:\s*([^\}]+)\}\}', resolve_example, src)
     src = re.sub(r'\{\{\s*entry\s*:\s*([^\}]+)\}\}',
-                 lambda m: _entry_latex(m.group(1).strip()), src)
+                 lambda m: _entry_latex(*_entry_args(m.group(1))), src)
     src = _SOURCE_RE.sub(lambda m: _source_latex(_html.unescape(m.group(1)).strip(), cited), src)
     gloss_by_id = glossary_lib.entry_index(GLOSSARY_FOLDER)[1]
     by_label = _caption_index()[1]                      # {{ref: label}}: the word of the project and LaTeX's own number (not inside a code block)
