@@ -37,6 +37,69 @@
    "url": "",
    "year": "2026",
    "id": "francois2026"
+  },
+  {
+   "type": "chapter",
+   "authors": [
+    {
+     "family": "François",
+     "given": "A."
+    }
+   ],
+   "editors": [
+    {
+     "family": "Vanhove",
+     "given": "M."
+    }
+   ],
+   "title": "Semantic maps and the typology of colexification: Intertwining polysemous networks across languages",
+   "container": "From Polysemy to Semantic change: Towards a Typology of Lexical Semantic Associations",
+   "volume": "",
+   "issue": "",
+   "pages": "163–215",
+   "edition": "",
+   "publisher": "Benjamins",
+   "place": "",
+   "number": "",
+   "level": "",
+   "institution": "",
+   "descriptor": "",
+   "dateText": "",
+   "accessed": "",
+   "note": "",
+   "doi": "https://dx.doi.org/10.1075/slcs.106.09fra",
+   "url": "",
+   "year": "2008",
+   "id": "francois2008"
+  },
+  {
+   "type": "article",
+   "authors": [
+    {
+     "family": "François",
+     "given": "A."
+    }
+   ],
+   "editors": [],
+   "title": "Proto-Torres-Banks",
+   "container": "Some journal",
+   "volume": "0",
+   "issue": "0",
+   "pages": "",
+   "edition": "",
+   "publisher": "",
+   "place": "",
+   "number": "",
+   "level": "",
+   "institution": "",
+   "descriptor": "",
+   "dateText": "",
+   "accessed": "",
+   "note": "",
+   "doi": "",
+   "url": "",
+   "year": "in press",
+   "id": "francoisinpress"
   }
  ]
 }

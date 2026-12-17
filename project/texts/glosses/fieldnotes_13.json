@@ -1,0 +1,171 @@
+{
+  "q.Wud.183": {
+    "tokens": {
+      "num": [
+        ""
+      ],
+      "drg": [
+        "walaas"
+      ],
+      "kro": [
+        ""
+      ],
+      "olr": [
+        ""
+      ],
+      "lkn": [
+        "äläh"
+      ]
+    },
+    "glosses": [
+      "Semecarpus.vitiensis"
+    ],
+    "confirmed": true,
+    "translation": "Semecarpus vitiensis (poison tree)"
+  },
+  "q.Wud.098": {
+    "translation": "Yu laekem trink navusa bl.yu?"
+  },
+  "q.Wud.097": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Gēē",
+        "m̄o",
+        "gēē",
+        "'n",
+        "män̄män̄",
+        "limaa",
+        "mēn",
+        "vunus",
+        "män̄"
+      ]
+    },
+    "glosses": [
+      "3PL",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "q.Wud.100": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "gsōm",
+        "o",
+        "mtō"
+      ],
+      "kro": [
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "gēsēm",
+        "",
+        "mutu"
+      ],
+      "lkn": [
+        "gēhēm",
+        "",
+        "matu"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "coconut"
+    ],
+    "confirmed": true
+  },
+  "q.Wud.026": {
+    "translation": "Flower of Hibiscus tiliaceus (flaoa blong burao)",
+    "tokens": {
+      "num": [
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "o",
+        "twās",
+        "vār"
+      ],
+      "kro": [
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "",
+        "tawäh",
+        "vaa"
+      ]
+    },
+    "glosses": [
+      "",
+      "flower",
+      "Hibiscus tiliaceus"
+    ],
+    "confirmed": true
+  }
+}

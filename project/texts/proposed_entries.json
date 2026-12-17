@@ -19,13 +19,18 @@
   "|me-|||": {
     "gloss": "PRF-",
     "forms": {
-      "drg": "Me-"
+      "drg": "me-"
     },
     "examples": [
       {
         "sentence_id": "en_fr_Drg_Wrisris_54",
         "translation": "[A] It started here, and then went on and on all around the island.",
         "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
   },
@@ -57,47 +62,34 @@
         "sentence_id": "en_fr_Drg_Wrisris_31",
         "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_84",
+        "translation": "[A] Diwtagh. It’s the name of a place. It used to be a village. Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_11",
+        "translation": "Wrisris then takes you to his den. Opens the door, and your trip begins.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
   },
   "||||lakon]": {
     "gloss": "Gaua",
     "forms": {
-      "lkn": "Lakon]"
+      "lkn": "lakon]"
     },
     "examples": [
       {
         "sentence_id": "en_Lkn_Qat_058",
         "translation": "So on they went, closer and closer till they reached our island of Gaua.",
         "title": "Kpwat et ses frères"
-      }
-    ]
-  },
-  "|wrisris|||": {
-    "gloss": "Wrisris",
-    "forms": {
-      "drg": "Wrisris"
-    },
-    "examples": [
-      {
-        "sentence_id": "en_fr_Drg_Wrisris_05",
-        "translation": "Wrisris is a highly significant figure for us, on Gaua.",
-        "title": "Wrisris, Le maître des enfers (1)"
-      },
-      {
-        "sentence_id": "en_fr_Drg_Wrisris_01",
-        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
-        "title": "Wrisris, Le maître des enfers (1)"
-      },
-      {
-        "sentence_id": "en_fr_Drg_Wrisris_31",
-        "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
-        "title": "Wrisris, Le maître des enfers (1)"
-      },
-      {
-        "sentence_id": "en_fr_Drg_Wrisris_39",
-        "translation": "Such is the story of Wrisris. ",
-        "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
   },
@@ -149,6 +141,36 @@
         "sentence_id": "en_fr_Drg_Wrisris_24",
         "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_70",
+        "translation": "[A] Yes. Some White people had already come here.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_77",
+        "translation": "That’s the sort of person Wrisris was. He was just a man, but some days he would just become invisible and travel.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_15",
+        "translation": "So you and I walk on, one of us is ready to follow Wrisris. We walk on and on, further and further inwards into the depths of the earth.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
       }
     ]
   },
@@ -167,6 +189,26 @@
         "sentence_id": "en_fr_Drg_Wrisris_24",
         "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_03",
+        "translation": "Wrisris lives on the lake Betaas, in a place called Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_04",
+        "translation": "Yes, the name of his place is Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "Drg_Daughters_26",
+        "translation": "So they uttered their final words, and left Tō.",
+        "title": "Les deux sœurs et leur mauvaise mère"
       }
     ]
   },
@@ -209,23 +251,10 @@
       }
     ]
   },
-  "kekkeom||||": {
-    "gloss": "story",
-    "forms": {
-      "num": "Kekkeom"
-    },
-    "examples": [
-      {
-        "sentence_id": "Num_Wenawon2_01",
-        "translation": "A story.",
-        "title": "The story of Wenagon"
-      }
-    ]
-  },
   "|le|||": {
     "gloss": "LOC",
     "forms": {
-      "drg": "Le"
+      "drg": "le"
     },
     "examples": [
       {
@@ -237,6 +266,41 @@
         "sentence_id": "en_fr_Drg_Wrisris_31",
         "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_15",
+        "translation": "So you and I walk on, one of us is ready to follow Wrisris. We walk on and on, further and further inwards into the depths of the earth.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
       }
     ]
   },
@@ -250,6 +314,21 @@
         "sentence_id": "en_fr_Drg_Wrisris_24",
         "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
       }
     ]
   },
@@ -269,12 +348,17 @@
   "|bētās|||": {
     "gloss": "Betaas",
     "forms": {
-      "drg": "Bētās"
+      "drg": "bētās"
     },
     "examples": [
       {
         "sentence_id": "en_fr_Drg_Wrisris_24",
         "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_03",
+        "translation": "Wrisris lives on the lake Betaas, in a place called Diwtagh.",
         "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
@@ -294,6 +378,56 @@
         "sentence_id": "en_fr_Drg_Wrisris_33",
         "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_27",
+        "translation": "But if you are a woman, and you want to meet Wrisris, as you walk in to see him, as soon as you walk in, if you’re a woman, Wrisris will be a woman too.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_78",
+        "translation": "And then another day, people would walk back up there, and returning to the village they’d say “Wrisris is back!” 🌿",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_11",
+        "translation": "Wrisris then takes you to his den. Opens the door, and your trip begins.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_15",
+        "translation": "So you and I walk on, one of us is ready to follow Wrisris. We walk on and on, further and further inwards into the depths of the earth.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
       }
     ]
   },
@@ -330,6 +464,36 @@
         "sentence_id": "en_fr_Drg_Wrisris_33",
         "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_27",
+        "translation": "But if you are a woman, and you want to meet Wrisris, as you walk in to see him, as soon as you walk in, if you’re a woman, Wrisris will be a woman too.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "Drg_Daughters_26",
+        "translation": "So they uttered their final words, and left Tō.",
+        "title": "Les deux sœurs et leur mauvaise mère"
       }
     ]
   },
@@ -342,6 +506,41 @@
       {
         "sentence_id": "en_fr_Drg_Wrisris_31",
         "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_75",
+        "translation": "Australia is very far, so how could Wrisris even go there?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_77",
+        "translation": "That’s the sort of person Wrisris was. He was just a man, but some days he would just become invisible and travel.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
         "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
@@ -368,6 +567,46 @@
       {
         "sentence_id": "en_fr_Drg_Wrisris_31",
         "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_75",
+        "translation": "Australia is very far, so how could Wrisris even go there?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_77",
+        "translation": "That’s the sort of person Wrisris was. He was just a man, but some days he would just become invisible and travel.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
         "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
@@ -408,13 +647,18 @@
         "sentence_id": "en_fr_Drg_Wrisris_31",
         "translation": "Wrisris, if one day you walk up and see him having a meal, you may be able to see leftovers from fish tins, or meat tins: that’s because he keeps travelling all the way to the big continent, to the country of Westerners.",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
       }
     ]
   },
   "|wetman|||": {
     "gloss": "white.man",
     "forms": {
-      "drg": "Wetman"
+      "drg": "wetman"
     },
     "examples": [
       {
@@ -426,6 +670,26 @@
         "sentence_id": "en_fr_Drg_Wrisris_33",
         "translation": "If a Westerner wants to see him, as he walks in, Wrisris will appear as a Westerner. 🌿",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_70",
+        "translation": "[A] Yes. Some White people had already come here.",
+        "title": "Wrisris, Le maître des enfers (2)"
       }
     ]
   },
@@ -439,6 +703,1612 @@
         "sentence_id": "en_fr_Drg_Wrisris_39",
         "translation": "Such is the story of Wrisris. ",
         "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tektek|||": {
+    "gloss": "view",
+    "forms": {
+      "drg": "tektek"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_24",
+        "translation": "In our view, black sorcery, that was the reason why the people from Gaua disappeared, around the Betaas lake.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|i|||": {
+    "gloss": "ART",
+    "forms": {
+      "drg": "i"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_17",
+        "translation": "Should Wrisris lay his hand on someone, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "q.Telefon:01a",
+        "translation": "Eh, brata! Traem talem, telefon i bagarap stil?",
+        "title": "Telefon i stap bagarap"
+      }
+    ]
+  },
+  "|tog|||": {
+    "gloss": "stay",
+    "forms": {
+      "drg": "tog"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|m̄erat|||": {
+    "gloss": "person",
+    "forms": {
+      "drg": "m̄erat"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_26",
+        "translation": "The way Wrisris is, if you are a man and walk in to see him, he will be a man.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|rqa|||": {
+    "gloss": "woman",
+    "forms": {
+      "drg": "rqa"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_27",
+        "translation": "But if you are a woman, and you want to meet Wrisris, as you walk in to see him, as soon as you walk in, if you’re a woman, Wrisris will be a woman too.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|vanvan|||": {
+    "gloss": "REDUP:go",
+    "forms": {
+      "drg": "vanvan"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_15",
+        "translation": "So you and I walk on, one of us is ready to follow Wrisris. We walk on and on, further and further inwards into the depths of the earth.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|vre|||": {
+    "gloss": "country",
+    "forms": {
+      "drg": "vre"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_28",
+        "translation": "Wrisris often travels to the country of Westerners. He knows Westerners, and Westerners know him.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_84",
+        "translation": "[A] Diwtagh. It’s the name of a place. It used to be a village. Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|in̄ḡlēs|||": {
+    "gloss": "English",
+    "forms": {
+      "drg": "in̄ḡlēs"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|min|||": {
+    "gloss": "with",
+    "forms": {
+      "drg": "min"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|so-|||": {
+    "gloss": "IRR",
+    "forms": {
+      "drg": "so-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_17",
+        "translation": "Should Wrisris lay his hand on someone, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|vgat|||": {
+    "gloss": "reply",
+    "forms": {
+      "drg": "vgat"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tma|||": {
+    "gloss": "language",
+    "forms": {
+      "drg": "tma"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_29",
+        "translation": "Should a Westerner speak English to him, Wrisris will reply to him in our language.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_30",
+        "translation": "As legend has it, he can speak like us, speak our language, and Westerners will understand everything.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_17",
+        "translation": "Should Wrisris lay his hand on someone, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tēmē|||": {
+    "gloss": "NEG.REALIS2",
+    "forms": {
+      "drg": "tēmē"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|aksav|||": {
+    "gloss": "do",
+    "forms": {
+      "drg": "aksav"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|sur|||": {
+    "gloss": "SUB",
+    "forms": {
+      "drg": "sur"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_32",
+        "translation": "You won’t be able to know what he’s up to, because Wrisris he’s a transformer.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "tbl_dir_topological_down_out_form": {
+    "gloss": "‘down, out’ form",
+    "forms": {
+      "lkn": "hōw"
+    },
+    "pos": "",
+    "examples": [
+      {
+        "sentence_id": "tbl_dir_topological_down_out_form",
+        "translation": "Comparative table: dir-topological",
+        "title": "Grammar"
+      }
+    ]
+  },
+  "|walaas|||äläh": {
+    "gloss": "Semecarpus.vitiensis",
+    "forms": {
+      "drg": "walaas",
+      "lkn": "äläh"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Wud.183",
+        "translation": "Semecarpus vitiensis (poison tree)",
+        "title": "La_flore"
+      }
+    ]
+  },
+  "|dēkēn|||": {
+    "gloss": "Now",
+    "forms": {
+      "drg": "dēkēn"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|le-|||": {
+    "gloss": "LOC",
+    "forms": {
+      "drg": "le-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|waetman|||": {
+    "gloss": "white.man",
+    "forms": {
+      "drg": "waetman"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|‘volkenu’|||": {
+    "gloss": "volcano",
+    "forms": {
+      "drg": "‘volkenu’"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|lanwis|||": {
+    "gloss": "language",
+    "forms": {
+      "drg": "lanwis"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|“mke|||": {
+    "gloss": "mount",
+    "forms": {
+      "drg": "“mke"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|grāt”|||": {
+    "gloss": "Ghraat",
+    "forms": {
+      "drg": "grāt”"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_Drg_Volcan_46",
+        "translation": "Nowadays, some people have adopted a word from the language of Europeans: ‘volkenu’. But in our language, in Dorig, the true name of that mountain is “Mke-Ghraat”, Mount Garet. 🌿",
+        "title": "L'origine du volcan de Gaua"
+      }
+    ]
+  },
+  "|ostrelia|||": {
+    "gloss": "Australia",
+    "forms": {
+      "drg": "ostrelia"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_75",
+        "translation": "Australia is very far, so how could Wrisris even go there?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|arās|||": {
+    "gloss": "far",
+    "forms": {
+      "drg": "arās"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_75",
+        "translation": "Australia is very far, so how could Wrisris even go there?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|“wrisris|||": {
+    "gloss": "Wrisris",
+    "forms": {
+      "drg": "“wrisris"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_78",
+        "translation": "And then another day, people would walk back up there, and returning to the village they’d say “Wrisris is back!” 🌿",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|ma!”|||": {
+    "gloss": "hither",
+    "forms": {
+      "drg": "ma!”"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_78",
+        "translation": "And then another day, people would walk back up there, and returning to the village they’d say “Wrisris is back!” 🌿",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|wrisris)|||": {
+    "gloss": "Wrisris",
+    "forms": {
+      "drg": "wrisris)"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_79",
+        "translation": "[Q] Where was Wrisris from?  Was he a native of Gaua?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|diwtag|||": {
+    "gloss": "Diwtagh",
+    "forms": {
+      "drg": "diwtag"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_83",
+        "translation": "[Q] Diwtagh?",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_84",
+        "translation": "[A] Diwtagh. It’s the name of a place. It used to be a village. Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_03",
+        "translation": "Wrisris lives on the lake Betaas, in a place called Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_04",
+        "translation": "Yes, the name of his place is Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|wasn̄in|||": {
+    "gloss": "place",
+    "forms": {
+      "drg": "wasn̄in"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_84",
+        "translation": "[A] Diwtagh. It’s the name of a place. It used to be a village. Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_03",
+        "translation": "Wrisris lives on the lake Betaas, in a place called Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_11",
+        "translation": "Wrisris then takes you to his den. Opens the door, and your trip begins.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tne|||": {
+    "gloss": "place",
+    "forms": {
+      "drg": "tne"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_84",
+        "translation": "[A] Diwtagh. It’s the name of a place. It used to be a village. Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_04",
+        "translation": "Yes, the name of his place is Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|seg|||": {
+    "gloss": "DX1",
+    "forms": {
+      "drg": "seg"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|togtog|||": {
+    "gloss": "stay:REDUP",
+    "forms": {
+      "drg": "togtog"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_03",
+        "translation": "Wrisris lives on the lake Betaas, in a place called Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_04",
+        "translation": "Yes, the name of his place is Diwtagh.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|qo|||": {
+    "gloss": "pig",
+    "forms": {
+      "drg": "qo"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|ron̄:|||": {
+    "gloss": "say",
+    "forms": {
+      "drg": "ron̄:"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|“na|||": {
+    "gloss": "1SG",
+    "forms": {
+      "drg": "“na"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|tmā|||": {
+    "gloss": "father",
+    "forms": {
+      "drg": "tmā"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|-k|||": {
+    "gloss": "1SG",
+    "forms": {
+      "drg": "-k"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "q.Telefon:01a",
+        "translation": "Eh, brata! Traem talem, telefon i bagarap stil?",
+        "title": "Telefon i stap bagarap"
+      }
+    ]
+  },
+  "|tsi|||": {
+    "gloss": "brother",
+    "forms": {
+      "drg": "tsi"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      },
+      {
+        "sentence_id": "q.Telefon:01a",
+        "translation": "Eh, brata! Traem talem, telefon i bagarap stil?",
+        "title": "Telefon i stap bagarap"
+      }
+    ]
+  },
+  "|mat|||": {
+    "gloss": "die",
+    "forms": {
+      "drg": "mat"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|ni?”|||": {
+    "gloss": "3SG",
+    "forms": {
+      "drg": "ni?”"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_10",
+        "translation": "When you go up there, don’t forget to take one pig, one white pig. When you go in and meet Wrisris, you’ll say: “I’d like you to come with me, because I want to see my father, or my brother. He just died, but I don’t know whether he was just sick, or whether someone used black sorcery against him.”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|mon̄|||": {
+    "gloss": "like",
+    "forms": {
+      "drg": "mon̄"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_08",
+        "translation": "Here’s what we say about Wrisris. Let’s say you’re alive in this world, living in your country just like we live here on Gaua.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|-n̄|||": {
+    "gloss": "2SG",
+    "forms": {
+      "drg": "-n̄"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_09",
+        "translation": "Now suppose you wanted to understand about the death of one of your relatives – say, your brother or your father. If you want to know, say, the reason why your father died, then you should go see Wrisris.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_17",
+        "translation": "Should Wrisris lay his hand on someone, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|vavgat|||": {
+    "gloss": "talk",
+    "forms": {
+      "drg": "vavgat"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|to-|||": {
+    "gloss": "IPFV1",
+    "forms": {
+      "drg": "to-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_12",
+        "translation": "As you walk together, don’t say anything to Wrisris; only he is allowed to talk.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|m̄rag|||": {
+    "gloss": "then",
+    "forms": {
+      "drg": "m̄rag"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_01",
+        "translation": "Here comes the real story of Wrisris. The story of Wrisris, just like we like to hear it.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|“dār|||": {
+    "gloss": "1INC.DU",
+    "forms": {
+      "drg": "“dār"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_13",
+        "translation": "Then Wrisris might say something like: “As we walk together, watch me. When I touch someone from among the people over there, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|so|||": {
+    "gloss": "SEQ",
+    "forms": {
+      "drg": "so"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_11",
+        "translation": "Wrisris then takes you to his den. Opens the door, and your trip begins.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "Drg_Daughters_26",
+        "translation": "So they uttered their final words, and left Tō.",
+        "title": "Les deux sœurs et leur mauvaise mère"
+      }
+    ]
+  },
+  "|wōt|||": {
+    "gloss": "open",
+    "forms": {
+      "drg": "wōt"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_11",
+        "translation": "Wrisris then takes you to his den. Opens the door, and your trip begins.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|qra|||": {
+    "gloss": "DIL",
+    "forms": {
+      "drg": "qra"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|nen̄|||": {
+    "gloss": "ANAPH",
+    "forms": {
+      "drg": "nen̄"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_17",
+        "translation": "Should Wrisris lay his hand on someone, that will be your father.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|a-|||": {
+    "gloss": "LOC",
+    "forms": {
+      "drg": "a-"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|llo|||": {
+    "gloss": "inside",
+    "forms": {
+      "drg": "llo"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|gvur|||": {
+    "gloss": "house",
+    "forms": {
+      "drg": "gvur"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|mmat|||": {
+    "gloss": "dead",
+    "forms": {
+      "drg": "mmat"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_16",
+        "translation": "Deep inside there, is a place which was built like a house. The abode of the Dead.",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|wor|||": {
+    "gloss": "sickness",
+    "forms": {
+      "drg": "wor"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_14",
+        "translation": "Then you and I will try to hear from your father what happened to him: did he die of sickness, or of black sorcery?”",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      }
+    ]
+  },
+  "|mōl|||": {
+    "gloss": "go.back",
+    "forms": {
+      "drg": "mōl"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_18",
+        "translation": "Your father, say, who will just have died from sickness. So he will go back. ",
+        "title": "Wrisris, Le maître des enfers (1)"
+      },
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_78",
+        "translation": "And then another day, people would walk back up there, and returning to the village they’d say “Wrisris is back!” 🌿",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|lala|||ēs": {
+    "gloss": "POT2",
+    "forms": {
+      "drg": "lala",
+      "lkn": "ēs"
+    },
+    "examples": [
+      {
+        "sentence_id": "d04.Kava:40",
+        "translation": "Yes, yu save wasem-maot wetem kokonas o paenapol, o wanem?",
+        "title": "D04 ~ Trink kava"
+      }
+    ]
+  },
+  "|mtō|||matu": {
+    "gloss": "coconut",
+    "forms": {
+      "drg": "mtō",
+      "lkn": "matu"
+    },
+    "examples": [
+      {
+        "sentence_id": "d04.Kava:40",
+        "translation": "Yes, yu save wasem-maot wetem kokonas o paenapol, o wanem?",
+        "title": "D04 ~ Trink kava"
+      }
+    ]
+  },
+  "|banav|||penav": {
+    "gloss": "pineapple",
+    "forms": {
+      "drg": "banav",
+      "lkn": "penav"
+    },
+    "examples": [
+      {
+        "sentence_id": "d04.Kava:40",
+        "translation": "Yes, yu save wasem-maot wetem kokonas o paenapol, o wanem?",
+        "title": "D04 ~ Trink kava"
+      }
+    ]
+  },
+  "|mtō||mutu|matu": {
+    "gloss": "coconut",
+    "forms": {
+      "drg": "mtō",
+      "olr": "mutu",
+      "lkn": "matu"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Wud.100",
+        "translation": "tekemaot skin",
+        "title": "La_flore"
+      }
+    ]
+  },
+  "|“tua|||": {
+    "gloss": "brother",
+    "forms": {
+      "drg": "“tua"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|ni.”|||": {
+    "gloss": "3SG",
+    "forms": {
+      "drg": "ni.”"
+    },
+    "examples": [
+      {
+        "sentence_id": "en_fr_Drg_Wrisris_42",
+        "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants.",
+        "title": "Wrisris, Le maître des enfers (2)"
+      }
+    ]
+  },
+  "|m̄rē|||m̄ērē": {
+    "gloss": "rich",
+    "forms": {
+      "drg": "m̄rē",
+      "lkn": "m̄ērē"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Adj:28",
+        "translation": "rijman-poaman",
+        "title": "Les_adjectifs"
+      }
+    ]
+  },
+  "|sōm|||hēm": {
+    "gloss": "money",
+    "forms": {
+      "drg": "sōm",
+      "lkn": "hēm"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Adj:28",
+        "translation": "rijman-poaman",
+        "title": "Les_adjectifs"
+      }
+    ]
+  },
+  "|m̄sar|||m̄asaa": {
+    "gloss": "poor",
+    "forms": {
+      "drg": "m̄sar",
+      "lkn": "m̄asaa"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Adj:28",
+        "translation": "rijman-poaman",
+        "title": "Les_adjectifs"
+      }
+    ]
+  },
+  "|twās|||tawäh": {
+    "gloss": "flower",
+    "forms": {
+      "drg": "twās",
+      "lkn": "tawäh"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Wud.026",
+        "translation": "Flower of Hibiscus tiliaceus (flaoa blong burao)",
+        "title": "La_flore"
+      }
+    ]
+  },
+  "|vār|||vaa": {
+    "gloss": "Hibiscus tiliaceus",
+    "forms": {
+      "drg": "vār",
+      "lkn": "vaa"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Wud.026",
+        "translation": "Flower of Hibiscus tiliaceus (flaoa blong burao)",
+        "title": "La_flore"
+      }
+    ]
+  },
+  "||usräg||": {
+    "gloss": "tell",
+    "forms": {
+      "kro": "usräg"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||ususräg||": {
+    "gloss": "story",
+    "forms": {
+      "kro": "ususräg"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||l-||": {
+    "gloss": "ABL",
+    "forms": {
+      "kro": "l-"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||mu||": {
+    "gloss": "POSS.Gen",
+    "forms": {
+      "kro": "mu"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||-k||": {
+    "gloss": "1SG",
+    "forms": {
+      "kro": "-k"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||vōnō||": {
+    "gloss": "village",
+    "forms": {
+      "kro": "vōnō"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||kōrō||": {
+    "gloss": "Koro",
+    "forms": {
+      "kro": "kōrō"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||mere||": {
+    "gloss": "eel",
+    "forms": {
+      "kro": "mere"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||t-||": {
+    "gloss": "IPFV1",
+    "forms": {
+      "kro": "t-"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||riv||": {
+    "gloss": "dig",
+    "forms": {
+      "kro": "riv"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||lem||": {
+    "gloss": "hole",
+    "forms": {
+      "kro": "lem"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||ti||": {
+    "gloss": "IPFV2",
+    "forms": {
+      "kro": "ti"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||siräg||": {
+    "gloss": "send",
+    "forms": {
+      "kro": "siräg"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||m̄alm̄al||": {
+    "gloss": "girl",
+    "forms": {
+      "kro": "m̄alm̄al"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||i-||": {
+    "gloss": "NUM",
+    "forms": {
+      "kro": "i-"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||rō||": {
+    "gloss": "two",
+    "forms": {
+      "kro": "rō"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_04",
+        "translation": "And as they were digging holes in their gardens, they sent off two of their girls.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||täv||": {
+    "gloss": "take",
+    "forms": {
+      "kro": "täv"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_06",
+        "translation": "They went to fetch some water from a creek called Bēkōs.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||bē||": {
+    "gloss": "water",
+    "forms": {
+      "kro": "bē"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_06",
+        "translation": "They went to fetch some water from a creek called Bēkōs.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||nen̄||": {
+    "gloss": "ANAPH",
+    "forms": {
+      "kro": "nen̄"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_06",
+        "translation": "They went to fetch some water from a creek called Bēkōs.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||masle||": {
+    "gloss": "creek",
+    "forms": {
+      "kro": "masle"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_06",
+        "translation": "They went to fetch some water from a creek called Bēkōs.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||bēkōs||": {
+    "gloss": "Bēkōs",
+    "forms": {
+      "kro": "bēkōs"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_06",
+        "translation": "They went to fetch some water from a creek called Bēkōs.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "|televon|||": {
+    "gloss": "telephone",
+    "forms": {
+      "drg": "televon"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Telefon:01a",
+        "translation": "Eh, brata! Traem talem, telefon i bagarap stil?",
+        "title": "Telefon i stap bagarap"
+      }
+    ]
+  },
+  "|mlēti|||": {
+    "gloss": "CONT",
+    "forms": {
+      "drg": "mlēti"
+    },
+    "examples": [
+      {
+        "sentence_id": "q.Telefon:01a",
+        "translation": "Eh, brata! Traem talem, telefon i bagarap stil?",
+        "title": "Telefon i stap bagarap"
+      }
+    ]
+  },
+  "alo|lo|||": {
+    "gloss": "sun",
+    "forms": {
+      "num": "alo",
+      "drg": "lo"
+    },
+    "examples": [
+      {
+        "sentence_id": "d02.Krae:02a",
+        "translation": "San i kam antap longtaem finis!",
+        "title": "D02 ~ Mi no slip gut long naet"
+      }
+    ]
+  },
+  "kal|kal|||": {
+    "gloss": "rise",
+    "forms": {
+      "num": "kal",
+      "drg": "kal"
+    },
+    "examples": [
+      {
+        "sentence_id": "d02.Krae:02a",
+        "translation": "San i kam antap longtaem finis!",
+        "title": "D02 ~ Mi no slip gut long naet"
+      }
+    ]
+  },
+  "|attua|||": {
+    "gloss": "long.ago",
+    "forms": {
+      "drg": "attua"
+    },
+    "examples": [
+      {
+        "sentence_id": "d02.Krae:02a",
+        "translation": "San i kam antap longtaem finis!",
+        "title": "D02 ~ Mi no slip gut long naet"
+      }
+    ]
+  },
+  "||sur||": {
+    "gloss": "SUB",
+    "forms": {
+      "kro": "sur"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "||a||": {
+    "gloss": "LOC",
+    "forms": {
+      "kro": "a"
+    },
+    "examples": [
+      {
+        "sentence_id": "Kro_Anguille_01",
+        "translation": "I would like to tell a story from my village of Koro: the story of the eel.",
+        "title": "L'anguille"
+      }
+    ]
+  },
+  "|vagvagē|||": {
+    "gloss": "word:REDUP",
+    "forms": {
+      "drg": "vagvagē"
+    },
+    "examples": [
+      {
+        "sentence_id": "Drg_Daughters_26",
+        "translation": "So they uttered their final words, and left Tō.",
+        "title": "Les deux sœurs et leur mauvaise mère"
+      }
+    ]
+  },
+  "|tō|||": {
+    "gloss": "Tō",
+    "forms": {
+      "drg": "tō"
+    },
+    "examples": [
+      {
+        "sentence_id": "Drg_Daughters_26",
+        "translation": "So they uttered their final words, and left Tō.",
+        "title": "Les deux sœurs et leur mauvaise mère"
       }
     ]
   }

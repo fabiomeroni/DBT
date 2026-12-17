@@ -441,6 +441,19 @@
     "confirmed": false
   },
   "d01.Road:09": {
+    "confirmed": false,
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "POT?",
+      "go",
+      "ART",
+      "?",
+      "?",
+      "ART",
+      "fish"
+    ],
     "tokens": {
       "num": [
         "Na",
@@ -503,19 +516,6 @@
         "mäh"
       ]
     },
-    "glosses": [
-      "1SG",
-      "STA",
-      "want",
-      "POT?",
-      "go",
-      "ART",
-      "?",
-      "?",
-      "ART",
-      "fish"
-    ],
-    "confirmed": false,
     "translation": "I want to go fishing"
   },
   "d01.Road:10a": {
@@ -863,6 +863,119 @@
     },
     "glosses": [
       "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d01.Road:32": {
+    "tokens": {
+      "num": [
+        "Aa",
+        "gin",
+        "te",
+        "laklak"
+      ],
+      "drg": [
+        "Yō",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "E",
+        "gēn",
+        "v-",
+        "lak"
+      ],
+      "olr": [
+        "Oo",
+        "Gēj",
+        "ga",
+        "lak"
+      ],
+      "lkn": [
+        "E",
+        "gēj",
+        "ga",
+        "lak"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d01.Road:34": {
+    "translation": "Mi wantem tanis tu!",
+    "tokens": {
+      "num": [
+        "Na",
+        "ve-",
+        "",
+        "mōrōs",
+        "te",
+        "",
+        "laklak",
+        "mēlē",
+        ""
+      ],
+      "drg": [
+        "Na",
+        "mlē",
+        "va-",
+        "mrōs",
+        "",
+        "",
+        "laklak",
+        "namuk",
+        "sa"
+      ],
+      "kro": [
+        "Na",
+        "v-",
+        "",
+        "mōrōs",
+        "v-",
+        "",
+        "lak",
+        "namuk",
+        ""
+      ],
+      "olr": [
+        "Na",
+        "ga",
+        "",
+        "mērēs",
+        "",
+        "",
+        "lak",
+        "",
+        "tatga"
+      ],
+      "lkn": [
+        "Na",
+        "lēh",
+        "na",
+        "marēs",
+        "",
+        "a",
+        "lak",
+        "",
+        "itä"
+      ]
+    },
+    "glosses": [
       "",
       "",
       "",

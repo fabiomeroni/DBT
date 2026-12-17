@@ -524,15 +524,21 @@
 				<mrl>Ēi! Taprak!</mrl>
 			</bslGroup>
 		</rfGroup>
-		<rfGroup>
-			<rf>d02.Krae:02</rf>
+		<rfGroup part="1">
+			<rf>d02.Krae:02a</rf>
 			<bslGroup>
 				<bsl>San i kam antap longtaem finis!</bsl>
 				<mtp>Na-lo may vēykal tō me!</mtp>
 				<num>Walo ve an kal ata ma!</num>
 				<drg>O lo m-kal nok ma attua!</drg>
-				<lkn>Alo ēn van ajew atiä nok!</lkn>
 				<mrl>N-alo nu-kal vita!</mrl>
+			</bslGroup>
+		</rfGroup>
+		<rfGroup part="1">
+			<rf>d02.Krae:02b</rf>
+			<bslGroup>
+				<bsl>San i kam antap longtaem finis!</bsl>
+				<lkn>Alo ēn van ajew atiä nok!</lkn>
 			</bslGroup>
 		</rfGroup>
 		<rfGroup>
@@ -788,15 +794,21 @@
 				<mrl>No ti valgear tea no sa-da gesva (si) ti wea,</mrl>
 			</bslGroup>
 		</rfGroup>
-		<rfGroup>
-			<rf>d02.Krae:26</rf>
+		<rfGroup part="1">
+			<rf>d02.Krae:26a</rf>
 			<bslGroup>
 				<bsl>ale paliga (bl. mi) hem i harem voes bl. pikinini,</bsl>
 				<mtp>tō, qēlgek lōqōvēn mo-yon̄teg na-ln̄an nētm̄ey en,</mtp>
 				<num>bas qalgak tawa ve ron̄ote naln̄a m̄am̄m̄ari,</num>
 				<drg>ti qelgak o rqa ni m-ron̄ na ln̄a m̄erm̄er</drg>
-				<lkn>to qelgak gamtō ni 'n ron̄ eln̄an miini,</lkn>
 				<mrl>qelgok na-vavean ti rron̄ nē-lēn̄e lōn̄wēr,</mrl>
+			</bslGroup>
+		</rfGroup>
+		<rfGroup part="1">
+			<rf>d02.Krae:26b</rf>
+			<bslGroup>
+				<bsl>ale paliga (bl. mi) hem i harem voes bl. pikinini,</bsl>
+				<lkn>to qelgak gamtō ni 'n ron̄ eln̄an miini,</lkn>
 			</bslGroup>
 		</rfGroup>
 		<rfGroup>
@@ -12152,11 +12164,17 @@
 	
 	<tiGroup>
 		<ti>Telefon i stap bagarap</ti>
-		<rfGroup>
-			<rf>q.Telefon:01</rf>
+		<rfGroup part="1">
+			<rf>q.Telefon:01a</rf>
 			<bslGroup>
 				<bsl>Eh, brata! Traem talem, telefon i bagarap stil?</bsl>
 				<drg>E, i tsik! Vit sē, o televon va-ttās mlēti?</drg>
+			</bslGroup>
+		</rfGroup>
+		<rfGroup part="1">
+			<rf>q.Telefon:01b</rf>
+			<bslGroup>
+				<bsl>Eh, brata! Traem talem, telefon i bagarap stil?</bsl>
 				<lkn>E, tuak! Nēk ēt vis tägäh ga valvala tē sa' male, le?</lkn>
 			</bslGroup>
 		</rfGroup>

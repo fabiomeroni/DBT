@@ -99,7 +99,451 @@
     ],
     "confirmed": true
   },
-  "d02.Krae:26": {
-    "translation": "ale paliga (bl. mi) hem i harem voes bl. pikinini,"
+  "d02.Krae:26a": {
+    "confirmed": false,
+    "glosses": [
+      "",
+      "",
+      "",
+      "wife",
+      "3SG",
+      "PRF",
+      "hear",
+      "",
+      "voice",
+      "child"
+    ],
+    "tokens": {
+      "num": [
+        "bas",
+        "qalgak",
+        "",
+        "tawa",
+        "",
+        "ve",
+        "ron̄ote",
+        "na-",
+        "ln̄a",
+        "m̄am̄m̄ari"
+      ],
+      "drg": [
+        "ti",
+        "qelgak",
+        "o",
+        "rqa",
+        "ni",
+        "m-",
+        "ron̄",
+        "na",
+        "ln̄a",
+        "m̄erm̄er"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "translation": "Then my wife heard the child's voice"
+  },
+  "d02.Krae:26b": {
+    "confirmed": false,
+    "glosses": [
+      "",
+      "",
+      "wife",
+      "3SG",
+      "PRF",
+      "hear",
+      "child",
+      "voice",
+      "3SG"
+    ],
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "to",
+        "qelgak",
+        "gamtō",
+        "ni",
+        "'n",
+        "ron̄",
+        "miini",
+        "eln̄a",
+        "-n"
+      ]
+    },
+    "translation": "Then my wife heard the child's voice"
+  },
+  "d02.Krae:21": {
+    "tokens": {
+      "num": [
+        "Ni",
+        "wun",
+        "",
+        "ve",
+        "mōrōs",
+        "(te)",
+        "simsim",
+        "",
+        "mutu"
+      ],
+      "drg": [
+        "",
+        "Wudek",
+        "ni",
+        "va-",
+        "mrōs",
+        "",
+        "sim",
+        "o",
+        "mtō"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Ni",
+        "wujek",
+        "",
+        "ga",
+        "marēs",
+        "ga",
+        "un",
+        "",
+        "matu"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "coconut"
+    ],
+    "confirmed": true
+  },
+  "d02.Krae:32": {
+    "tokens": {
+      "num": [
+        "Bas",
+        "",
+        "m̄am̄m̄ari",
+        "",
+        "to-",
+        "qar",
+        "bas",
+        "rarra",
+        "ni",
+        "me",
+        "vatn̄el",
+        "bas",
+        "ni",
+        "tov",
+        "n̄or",
+        "kēl",
+        ""
+      ],
+      "drg": [
+        "Bas",
+        "",
+        "m̄erm̄er",
+        "nen̄",
+        "",
+        "so",
+        "bas",
+        "tān̄tēn̄",
+        "ni",
+        "so",
+        "bor",
+        "",
+        "ni",
+        "so",
+        "n̄or",
+        "kēl",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "",
+        "Vavan",
+        "miini",
+        "",
+        "",
+        "lak",
+        "pah",
+        "rarara",
+        "ni",
+        "tē",
+        "'uu",
+        "",
+        "ni",
+        "tē",
+        "n̄oo",
+        "lōk",
+        "lēh"
+      ]
+    },
+    "glosses": [
+      "",
+      "go:REDUP",
+      "child",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "d02.Krae:02a": {
+    "tokens": {
+      "num": [
+        "W-",
+        "alo",
+        "ve",
+        "an",
+        "kal",
+        "ata",
+        "ma",
+        ""
+      ],
+      "drg": [
+        "O",
+        "lo",
+        "",
+        "m-",
+        "kal",
+        "nok",
+        "ma",
+        "attua"
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "glosses": [
+      "ART",
+      "sun",
+      "",
+      "IAM₁",
+      "rise",
+      "IAM₂",
+      "hither",
+      "long.ago"
+    ],
+    "confirmed": true,
+    "translation": "San i kam antap longtaem finis!"
+  },
+  "d02.Krae:02b": {
+    "tokens": {
+      "num": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "drg": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "kro": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "olr": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "lkn": [
+        "Alo",
+        "ēn",
+        "van",
+        "ajew",
+        "atiä",
+        "nok"
+      ]
+    },
+    "glosses": [
+      "sun",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
   }
 }

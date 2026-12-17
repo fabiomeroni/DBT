@@ -3,25 +3,25 @@
     "confirmed": false,
     "glosses": [
       "",
-      "",
+      "2SG",
       "PRF",
       "",
       "",
+      "ART",
       "",
       "",
       "",
-      "",
-      "",
-      "",
+      "ancient",
+      "ancient",
       "",
       "",
       "Gaua",
+      "STA",
       "",
       "",
       "",
       "",
-      "",
-      ""
+      "Gaua"
     ],
     "tokens": {
       "drg": [
@@ -100,6 +100,16 @@
     "confirmed": false
   },
   "en_fr_Drg_Wrisris_41": {
+    "confirmed": false,
+    "glosses": [
+      "ancient",
+      "",
+      "",
+      "",
+      "Gaua",
+      "",
+      ""
+    ],
     "tokens": {
       "drg": [
         "Am̄o",
@@ -110,16 +120,983 @@
         "va-",
         "vvōr"
       ]
+    }
+  },
+  "en_fr_Drg_Wrisris_65": {
+    "tokens": {
+      "drg": [
+        "Bek",
+        "Ni",
+        "m-",
+        "mat",
+        "wor",
+        "srēg",
+        "ka",
+        "ni",
+        "me-",
+        "tmarga",
+        "ni",
+        "so",
+        "mat"
+      ]
+    },
+    "glosses": [
+      "",
+      "3SG",
+      "PRF",
+      "die",
+      "",
+      "",
+      "",
+      "3SG",
+      "PRF",
+      "old.man",
+      "3SG",
+      "",
+      "die"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_68": {
+    "tokens": {
+      "drg": [
+        "Avvan",
+        "ni",
+        "m-",
+        "tog",
+        "avvan",
+        "me-",
+        "tmarga",
+        "rōrōw",
+        "ni",
+        "so",
+        "mat"
+      ]
+    },
+    "glosses": [
+      "",
+      "3SG",
+      "PRF",
+      "stay",
+      "",
+      "PRF",
+      "old.man",
+      "",
+      "3SG",
+      "",
+      "die"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_70": {
+    "tokens": {
+      "drg": [
+        "Ratle",
+        "Wetman",
+        "/",
+        "ratle",
+        "tdun",
+        "wedwed",
+        "m-",
+        "van",
+        "nok",
+        "ma"
+      ]
+    },
+    "glosses": [
+      "",
+      "white.man",
+      "",
+      "",
+      "people",
+      "",
+      "PRF",
+      "go",
+      "",
+      "hither"
+    ],
+    "confirmed": true,
+    "translation": "[A] Yes. Some White people had already come here."
+  },
+  "en_fr_Drg_Wrisris_71": {
+    "translation": "Some of them even had visited him personally. ",
+    "tokens": {
+      "drg": [
+        "Ra",
+        "dōn",
+        "t-",
+        "van",
+        "dēn̄",
+        "t'",
+        "gin",
+        "ni"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "go",
+      "",
+      "",
+      "",
+      "3SG"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_72": {
+    "tokens": {
+      "drg": [
+        "Tuar",
+        "qōn̄",
+        "nēk",
+        "s-",
+        "van",
+        "sag",
+        "kak",
+        "ni",
+        "obek",
+        "m̄rag",
+        "tuar",
+        "o",
+        "tdun",
+        "vi-",
+        "lwo",
+        "rōw",
+        "ka",
+        "t-",
+        "tog",
+        "t'",
+        "aē"
+      ]
+    },
+    "glosses": [
+      "other",
+      "day",
+      "2SG",
+      "IRR",
+      "go",
+      "uphill",
+      "",
+      "3SG",
+      "",
+      "",
+      "other",
+      "ART",
+      "people",
+      "",
+      "big",
+      "",
+      "",
+      "",
+      "stay",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_73": {
+    "tokens": {
+      "drg": [
+        "T-",
+        "van",
+        "dēn̄",
+        "t'",
+        "gin",
+        "ni",
+        "ron̄",
+        "“Ni",
+        "obek",
+        "sa",
+        "Ni",
+        "m-",
+        "van",
+        "le",
+        "vara",
+        "Wetman.”"
+      ]
     },
     "glosses": [
       "",
       "",
       "",
       "",
+      "",
+      "",
+      "",
+      "3SG",
+      "",
+      "",
+      "3SG",
+      "PRF",
+      "go",
+      "LOC",
+      "place",
+      "white.man"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_74": {
+    "tokens": {
+      "drg": [
+        "M̄rag",
+        "le",
+        "susrig",
+        "ka",
+        "nami",
+        "Wrisris",
+        "ron̄",
+        "Wrisris",
+        "dēn̄",
+        "ta",
+        "Ostrelia"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "story",
+      "",
+      "",
+      "Wrisris",
+      "",
+      "Wrisris",
+      "",
+      "",
+      "Australia"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_75": {
+    "tokens": {
+      "drg": [
+        "Ostrelia",
+        "arās",
+        "Wrisris",
+        "t-",
+        "van",
+        "ti",
+        "ni",
+        "t-",
+        "van",
+        "aksavm̄ag",
+        "ti"
+      ]
+    },
+    "glosses": [
+      "Australia",
+      "far",
+      "Wrisris",
+      "IPFV1",
+      "go",
+      "IPFV2",
+      "3SG",
+      "IPFV1",
+      "go",
+      "",
+      "IPFV2"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_76": {
+    "tokens": {
+      "drg": [
+        "O",
+        "plēn",
+        "obek",
+        "sur",
+        "s-",
+        "la",
+        "ni",
+        "s-",
+        "van",
+        "nēr",
+        "s-",
+        "tek",
+        "tēmē",
+        "kak",
+        "ni",
+        "s-",
+        "van",
+        "lul",
+        "a",
+        "mke",
+        "ak"
+      ]
+    },
+    "glosses": [
+      "ART",
+      "plane",
+      "",
+      "",
+      "IRR",
+      "",
+      "",
+      "",
+      "go",
+      "3PL",
+      "NEG.REALIS1",
+      "",
+      "NEG.REALIS2",
+      "",
+      "3SG",
+      "IRR",
+      "go",
+      "",
+      "",
+      "",
+      "ship"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_77": {
+    "tokens": {
+      "drg": [
+        "Wrisris",
+        "ni",
+        "tuar",
+        "tdun",
+        "sa",
+        "–",
+        "ni",
+        "o",
+        "tdun",
+        "la",
+        "tuar",
+        "qōn̄",
+        "ni",
+        "s-",
+        "van",
+        "nēk",
+        "te",
+        "tek",
+        "late",
+        "ni",
+        "ni",
+        "t-",
+        "van",
+        "ti"
+      ]
+    },
+    "glosses": [
+      "Wrisris",
+      "3SG",
+      "other",
+      "people",
+      "",
+      "",
+      "3SG",
+      "ART",
+      "people",
+      "",
+      "other",
+      "day",
+      "3SG",
+      "",
+      "",
+      "2SG",
+      "",
+      "",
+      "",
+      "3SG",
+      "3SG",
+      "IPFV1",
+      "go",
+      "IPFV2"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_78": {
+    "confirmed": false,
+    "glosses": [
+      "INDF",
+      "day",
+      "3PL",
+      "IRR",
+      "go",
+      "",
+      "uphill",
+      "3PL",
+      "IRR",
+      "go.back",
+      "",
+      "hither",
+      "hear",
+      "Wrisris",
+      "IAM₁",
+      "go.back",
+      "",
+      "IAM₂",
+      "hither"
+    ],
+    "tokens": {
+      "drg": [
+        "Tuar",
+        "qōn̄",
+        "nēr",
+        "s-",
+        "van",
+        "kēl",
+        "sag",
+        "nēr",
+        "s-",
+        "mōl",
+        "kēl",
+        "ma",
+        "ron̄",
+        "“Wrisris",
+        "m-",
+        "mōl",
+        "kēl",
+        "nok",
+        "ma!”"
+      ]
+    }
+  },
+  "en_fr_Drg_Wrisris_79": {
+    "tokens": {
+      "drg": [
+        "Nē",
+        "m-",
+        "van",
+        "ma",
+        "ave",
+        "Nē",
+        "ta",
+        "Lkon",
+        "(i",
+        "Wrisris)"
+      ]
+    },
+    "glosses": [
+      "",
+      "PRF",
+      "go",
+      "hither",
+      "where",
+      "",
+      "",
       "Gaua",
+      "",
+      "Wrisris"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_80": {
+    "tokens": {
+      "drg": [
+        "Wrisris",
+        "ni",
+        "ta",
+        "Lkon",
+        "ni",
+        "m-",
+        "wot",
+        "a",
+        "Lkon:",
+        "a",
+        "Mke-",
+        "Grāt",
+        "a",
+        "tāvtēn",
+        "t-",
+        "aē"
+      ]
+    },
+    "glosses": [
+      "Wrisris",
+      "3SG",
+      "properly",
+      "Gaua",
+      "3SG",
+      "PRF",
+      "",
+      "",
+      "Gaua",
+      "",
+      "mount",
+      "Ghraat",
+      "",
+      "",
+      "",
+      "EXIST"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_81": {
+    "tokens": {
+      "drg": [
+        "Le",
+        "qōtgi",
+        "grāt",
+        "o",
+        "grāt",
+        "a",
+        "mken",
+        "aa",
+        "a",
+        "tāvtēn",
+        "t-",
+        "aē",
+        "Namon",
+        "o",
+        "tne",
+        "vre",
+        "a",
+        "tāvtēn",
+        "t-",
+        "aē"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "Ghraat",
+      "",
+      "Ghraat",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "EXIST"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_83": {
+    "tokens": {
+      "drg": [
+        "Diwtag"
+      ]
+    },
+    "glosses": [
+      "Diwtagh"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_82": {
+    "tokens": {
+      "drg": [
+        "Ni",
+        "s-",
+        "togtog",
+        "nintēg",
+        "tuar",
+        "o",
+        "wasn̄in",
+        "a",
+        "Diwtag"
+      ]
+    },
+    "glosses": [
+      "3SG",
+      "IRR",
+      "stay:REDUP",
+      "",
+      "other",
+      "ART",
+      "place",
+      "LOC",
+      "Diwtagh"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_84": {
+    "tokens": {
+      "drg": [
+        "Diwtag",
+        "Na",
+        "ssa",
+        "tuar",
+        "o",
+        "wasn̄in",
+        "O",
+        "tne",
+        "vre",
+        "aē",
+        "Diwtag"
+      ]
+    },
+    "glosses": [
+      "Diwtagh",
+      "ART",
+      "name",
+      "other",
+      "ART",
+      "place",
+      "ART",
+      "place",
+      "country",
+      "EXIST",
+      "Diwtagh"
+    ],
+    "confirmed": true
+  },
+  "en_fr_Drg_Wrisris_85": {
+    "tokens": {
+      "drg": [
+        "Va-",
+        "wē",
+        "wor",
+        "Va-",
+        "wē",
+        "adad"
+      ]
+    },
+    "glosses": [
+      "STA",
+      "good",
+      "",
+      "STA",
+      "good",
+      ""
+    ],
+    "confirmed": true,
+    "translation": "Great. Thank you!"
+  },
+  "en_fr_Drg_Wrisris_42": {
+    "tokens": {
+      "drg": [
+        "La",
+        "sur",
+        "kak",
+        "i",
+        "tsi",
+        "-k",
+        "s-",
+        "mat",
+        "na",
+        "s-",
+        "van",
+        "sag",
+        "na",
+        "s-",
+        "van",
+        "sur",
+        "Wrisris",
+        "kmār",
+        "s-",
+        "van",
+        "le",
+        "va",
+        "nen̄",
+        "Wrisris",
+        "ron̄:",
+        "“Tua",
+        "-n̄",
+        "gēn",
+        "sa",
+        "m-",
+        "mat",
+        "le",
+        "La",
+        "nēr",
+        "/",
+        "tuar",
+        "tdun",
+        "a-",
+        "vre",
+        "m-",
+        "wōr",
+        "ni.”",
+        "Na",
+        "s-",
+        "van",
+        "kēl",
+        "ma",
+        "na",
+        "s-",
+        "wōr",
+        "bas",
+        "nēr",
+        "o",
+        "si",
+        "tdun",
+        "nen̄"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "brother",
+      "1SG",
+      "IRR",
+      "die",
+      "1SG",
+      "IRR",
+      "go",
+      "uphill",
+      "ART",
+      "IRR",
+      "go",
+      "",
+      "Wrisris",
+      "1EXC.DU",
+      "IRR",
+      "go",
+      "LOC",
+      "",
+      "ANAPH",
+      "Wrisris",
+      "say",
+      "brother",
+      "2SG",
+      "",
+      "",
+      "PRF",
+      "die",
+      "",
+      "",
+      "",
+      "",
+      "other",
+      "people",
+      "LOC",
+      "country",
+      "PRF",
+      "sorcery",
+      "3SG",
+      "1SG",
+      "IRR",
+      "go",
+      "",
+      "hither",
+      "ART",
+      "IRR",
+      "sorcery",
+      "",
+      "3PL",
+      "ART",
+      "",
+      "people",
+      "ANAPH"
+    ],
+    "confirmed": true,
+    "translation": "But then, should my brother die, I’d walk in and go see Wrisris; I’d walk with him to that place in there, and he’d say “That brother of yours is dead. Someone in the village killed him.” And then I would immediately come back and kill him with all his descendants."
+  },
+  "en_fr_Drg_Wrisris_43": {
+    "tokens": {
+      "drg": [
+        "M̄rag",
+        "nēr",
+        "le",
+        "gvur",
+        "su-",
+        "twal",
+        "ak",
+        "nēr",
+        "–",
+        "bul-",
+        "vēs",
+        "Bul-",
+        "san̄vul",
+        "le",
+        "–"
+      ]
+    },
+    "glosses": [
+      "SIMIL",
+      "3PL",
+      "LOC",
+      "house",
+      "",
+      "one",
+      "",
+      "3PL",
+      "",
+      "NUM",
+      "INTERR",
+      "NUM",
+      "ten",
+      "LOC",
+      ""
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_44": {
+    "tokens": {
+      "drg": [
+        "Na",
+        "s-",
+        "wōr",
+        "bas",
+        "nēr",
+        "nēr",
+        "s-",
+        "mat"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "IRR",
+      "sorcery",
+      "",
+      "3PL",
+      "3PL",
+      "IRR",
+      "die"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_45": {
+    "tokens": {
+      "drg": [
+        "Titi",
+        "m-",
+        "daw",
+        "tm̄a",
+        "a",
+        "Lkon",
+        "sa",
+        "dek",
+        "gēn",
+        "nēk",
+        "s-",
+        "tek",
+        "tm̄a",
+        "Lkon",
+        "sa",
+        "tm̄a",
+        "s-",
+        "vēs",
+        "wor",
+        "nok"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Gaua",
+      "",
+      "",
+      "",
+      "2SG",
+      "IRR",
+      "see",
+      "",
+      "Gaua",
+      "",
+      "",
+      "IRR",
+      "INTERR",
       "",
       ""
     ],
-    "confirmed": true
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_46": {
+    "tokens": {
+      "drg": [
+        "Dek",
+        "gēn",
+        "t-",
+        "bon̄",
+        "galāg",
+        "gēn",
+        "nok",
+        "dek",
+        "ti",
+        "Am̄o",
+        "m-",
+        "van",
+        "ma",
+        "o",
+        "tdun",
+        "obek"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "IPFV1",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "IPFV2",
+      "ancient",
+      "PRF",
+      "go",
+      "hither",
+      "ART",
+      "people",
+      "NEG:EXIST"
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_47": {
+    "tokens": {
+      "drg": [
+        "Sur",
+        "o",
+        "wōr",
+        "gēn",
+        "sa",
+        "le"
+      ]
+    },
+    "glosses": [
+      "SUB",
+      "ART",
+      "sorcery",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "en_fr_Drg_Wrisris_48": {
+    "tokens": {
+      "drg": [
+        "Na",
+        "s-",
+        "van",
+        "sag",
+        "na",
+        "s-",
+        "vārus",
+        "m-",
+        "mat",
+        "wor",
+        "mi",
+        "o",
+        "sm̄an",
+        "va-",
+        "wē"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "IRR",
+      "go",
+      "uphill",
+      "ART",
+      "IRR",
+      "",
+      "PRF",
+      "die",
+      "",
+      "",
+      "",
+      "",
+      "STA",
+      "good"
+    ],
+    "confirmed": false
   }
 }

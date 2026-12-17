@@ -3,16 +3,16 @@
     "confirmed": false,
     "glosses": [
       "1SG",
+      "1SG",
+      "ART",
+      "John",
+      "Collection",
+      "1SG",
       "",
+      "stay",
       "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      "",
-      ""
+      "LOC",
+      "Dorig"
     ],
     "tokens": {
       "drg": [
@@ -56,5 +56,116 @@
     ],
     "confirmed": false,
     "translation": ""
+  },
+  "Drg_Vusvusmat_02": {
+    "tokens": {
+      "drg": [
+        "Na",
+        "va-",
+        "mrōs",
+        "susrig",
+        "sur",
+        "o",
+        "tare",
+        "tdun",
+        "v-",
+        "marmar",
+        "vat",
+        "a",
+        "Llō"
+      ]
+    },
+    "glosses": [
+      "1SG",
+      "STA",
+      "want",
+      "story",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Drg_Vusvusmat_03": {
+    "tokens": {
+      "drg": [
+        "Rār",
+        "m-",
+        "ron̄",
+        "na",
+        "rrē",
+        "i",
+        "Vusvusmat",
+        "ni",
+        "m-",
+        "tog",
+        "a",
+        "Mkeon",
+        "rār",
+        "so",
+        "van",
+        "tek",
+        "ni"
+      ]
+    },
+    "glosses": [
+      "3DU",
+      "PRF",
+      "hear",
+      "",
+      "",
+      "",
+      "",
+      "3SG",
+      "PRF",
+      "stay",
+      "LOC",
+      "Mkeon",
+      "3DU",
+      "SEQ",
+      "go",
+      "see",
+      "3SG"
+    ],
+    "confirmed": false
+  },
+  "Drg_Vusvusmat_05": {
+    "tokens": {
+      "drg": [
+        "Ni",
+        "me-",
+        "tvig",
+        "lin̄rāg",
+        "namon",
+        "o",
+        "watrar",
+        "vatgin",
+        "vusvus",
+        "o",
+        "tdun",
+        "ni"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
   }
 }

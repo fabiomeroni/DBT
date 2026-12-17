@@ -123,16 +123,20 @@
     "2SG"
   ],
   "|me-|||": [
-    "PRF-"
+    "PRF-",
+    "PRF"
   ],
   "|qtēg|||": [
     "begin"
   ],
   "|aē|||": [
-    "DX1"
+    "DX1",
+    "EXIST"
   ],
   "|m-|||": [
-    "PRF"
+    "PRF",
+    "IAM1",
+    "IAM₁"
   ],
   "|van|||": [
     "go"
@@ -172,7 +176,8 @@
     "1EXC.PL"
   ],
   "|va-|||": [
-    "STA"
+    "STA",
+    "PROH2"
   ],
   "|tdun|||": [
     "other",
@@ -218,7 +223,8 @@
     "story"
   ],
   "|le|||": [
-    "LOC"
+    "LOC",
+    "or"
   ],
   "|wōr|||": [
     "reason",
@@ -243,10 +249,12 @@
     "IRR"
   ],
   "|sag|||": [
-    "up"
+    "up",
+    "uphill"
   ],
   "|tek|||": [
-    "see"
+    "see",
+    "say"
   ],
   "|t-|||": [
     "IPFV1"
@@ -274,5 +282,416 @@
   ],
   "|susrig|||": [
     "story"
+  ],
+  "|tektek|||": [
+    "view"
+  ],
+  "|i|||": [
+    "ART",
+    "PERS"
+  ],
+  "|tog|||": [
+    "stay",
+    "PROH1"
+  ],
+  "|m̄erat|||": [
+    "person"
+  ],
+  "|rqa|||": [
+    "woman"
+  ],
+  "|vanvan|||": [
+    "REDUP:go",
+    "go:REDUP"
+  ],
+  "|vre|||": [
+    "country"
+  ],
+  "|vrēgēl|||": [
+    "know"
+  ],
+  "|in̄ḡlēs|||": [
+    "English"
+  ],
+  "|min|||": [
+    "with"
+  ],
+  "|so-|||": [
+    "IRR",
+    "NEG.REALIS1",
+    "NEG.R₁"
+  ],
+  "|vgat|||": [
+    "reply"
+  ],
+  "|tma|||": [
+    "language",
+    "fahter",
+    "father"
+  ],
+  "|-gēn|||": [
+    "1INC.PL"
+  ],
+  "|tavul|||": [
+    "properly"
+  ],
+  "|tēmē|||": [
+    "NEG.REALIS2",
+    "NEG.R₂"
+  ],
+  "|aksav|||": [
+    "do"
+  ],
+  "|sur|||": [
+    "SUB"
+  ],
+  "|walaas|||äläh": [
+    "Semecarpus.vitiensis"
+  ],
+  "ln̄a|ln̄a|||eln̄a": [
+    "voice"
+  ],
+  "||||-n": [
+    "3SG"
+  ],
+  "m̄am̄m̄ari|m̄erm̄er|||": [
+    "child"
+  ],
+  "|dēkēn|||": [
+    "Now"
+  ],
+  "|nēr|||": [
+    "3PL"
+  ],
+  "|le-|||": [
+    "LOC"
+  ],
+  "|ln̄a|||": [
+    "language"
+  ],
+  "|waetman|||": [
+    "white.man"
+  ],
+  "|‘volkenu’|||": [
+    "volcano"
+  ],
+  "|lanwis|||": [
+    "language"
+  ],
+  "|“mke|||": [
+    "mount"
+  ],
+  "|grāt”|||": [
+    "Ghraat"
+  ],
+  "|ma|||": [
+    "hither",
+    "with"
+  ],
+  "|ostrelia|||": [
+    "Australia"
+  ],
+  "|arās|||": [
+    "far"
+  ],
+  "|“wrisris|||": [
+    "Wrisris"
+  ],
+  "|nok|||": [
+    "IAM2",
+    "IAM₂"
+  ],
+  "|ma!”|||": [
+    "hither"
+  ],
+  "|ave|||": [
+    "where"
+  ],
+  "|wrisris)|||": [
+    "Wrisris"
+  ],
+  "|diwtag|||": [
+    "Diwtagh"
+  ],
+  "|na|||": [
+    "ART",
+    "1SG"
+  ],
+  "|ssa|||": [
+    "name"
+  ],
+  "|wasn̄in|||": [
+    "place"
+  ],
+  "|tne|||": [
+    "place"
+  ],
+  "|wē|||": [
+    "good"
+  ],
+  "|seg|||": [
+    "DX1"
+  ],
+  "|togtog|||": [
+    "stay:REDUP"
+  ],
+  "|-n|||": [
+    "3SG"
+  ],
+  "|qo|||": [
+    "pig"
+  ],
+  "|ron̄:|||": [
+    "say"
+  ],
+  "|“na|||": [
+    "1SG"
+  ],
+  "|tmā|||": [
+    "father"
+  ],
+  "|-k|||": [
+    "1SG"
+  ],
+  "|tsi|||": [
+    "brother"
+  ],
+  "|mat|||": [
+    "die"
+  ],
+  "|ni?”|||": [
+    "3SG"
+  ],
+  "|mon̄|||": [
+    "like"
+  ],
+  "|-n̄|||": [
+    "2SG"
+  ],
+  "|kmur|||": [
+    "2DU"
+  ],
+  "|vavgat|||": [
+    "talk"
+  ],
+  "|to-|||": [
+    "IPFV1"
+  ],
+  "|m̄rag|||": [
+    "then",
+    "SIMIL"
+  ],
+  "|“dār|||": [
+    "1INC.DU"
+  ],
+  "|so|||": [
+    "SEQ"
+  ],
+  "|wōt|||": [
+    "open"
+  ],
+  "|dār|||": [
+    "1INC.DU"
+  ],
+  "|qra|||": [
+    "DIL"
+  ],
+  "|nen̄|||": [
+    "ANAPH"
+  ],
+  "|a-|||": [
+    "LOC"
+  ],
+  "|llo|||": [
+    "inside"
+  ],
+  "|gvur|||": [
+    "house"
+  ],
+  "|ve-|||": [
+    "STA"
+  ],
+  "|mmat|||": [
+    "dead"
+  ],
+  "|wor|||": [
+    "sickness"
+  ],
+  "|mōl|||": [
+    "go.back"
+  ],
+  "|s-|||ga": [
+    "POT1"
+  ],
+  "|lala|||ēs": [
+    "POT2"
+  ],
+  "|mtō|||matu": [
+    "coconut"
+  ],
+  "|banav|||penav": [
+    "pineapple"
+  ],
+  "mutu|mtō|||matu": [
+    "coconut"
+  ],
+  "|mtō||mutu|matu": [
+    "coconut"
+  ],
+  "|kmār|||": [
+    "1EXC.DU"
+  ],
+  "|“tua|||": [
+    "brother"
+  ],
+  "|ni.”|||": [
+    "3SG"
+  ],
+  "|m̄rē|||m̄ērē": [
+    "rich"
+  ],
+  "|sōm|||hēm": [
+    "money"
+  ],
+  "|m̄sar|||m̄asaa": [
+    "poor"
+  ],
+  "|twās|||tawäh": [
+    "flower"
+  ],
+  "|vār|||vaa": [
+    "Hibiscus tiliaceus"
+  ],
+  "||na||": [
+    "1SG"
+  ],
+  "||v-||": [
+    "STA"
+  ],
+  "||mōrōs||": [
+    "want"
+  ],
+  "||usräg||": [
+    "tell"
+  ],
+  "||tuar||": [
+    "one"
+  ],
+  "||ususräg||": [
+    "story"
+  ],
+  "||m-||": [
+    "PRF"
+  ],
+  "||l-||": [
+    "ABL"
+  ],
+  "||mu||": [
+    "POSS.Gen"
+  ],
+  "||-k||": [
+    "1SG"
+  ],
+  "||o||": [
+    "ART"
+  ],
+  "||vōnō||": [
+    "village"
+  ],
+  "||kōrō||": [
+    "Koro"
+  ],
+  "||mere||": [
+    "eel"
+  ],
+  "||nēr||": [
+    "3PL"
+  ],
+  "||t-||": [
+    "IPFV1"
+  ],
+  "||riv||": [
+    "dig"
+  ],
+  "||lem||": [
+    "hole"
+  ],
+  "||ti||": [
+    "IPFV2"
+  ],
+  "||siräg||": [
+    "send"
+  ],
+  "||m̄alm̄al||": [
+    "girl"
+  ],
+  "||i-||": [
+    "NUM"
+  ],
+  "||rō||": [
+    "two"
+  ],
+  "||van||": [
+    "go"
+  ],
+  "||täv||": [
+    "take"
+  ],
+  "||bē||": [
+    "water"
+  ],
+  "||nen̄||": [
+    "ANAPH"
+  ],
+  "||masle||": [
+    "creek"
+  ],
+  "||bēkōs||": [
+    "Bēkōs"
+  ],
+  "|e|||": [
+    "INTJ"
+  ],
+  "|televon|||": [
+    "telephone"
+  ],
+  "|mlēti|||": [
+    "CONT"
+  ],
+  "w-|o|||": [
+    "ART"
+  ],
+  "alo|lo|||": [
+    "sun"
+  ],
+  "an|m-|||": [
+    "IAM₁"
+  ],
+  "ata|nok|||": [
+    "IAM₂"
+  ],
+  "ma|ma|||": [
+    "hither"
+  ],
+  "kal|kal|||": [
+    "rise"
+  ],
+  "|attua|||": [
+    "long.ago"
+  ],
+  "||sur||": [
+    "SUB"
+  ],
+  "||a||": [
+    "LOC"
+  ],
+  "|rār|||": [
+    "3DU"
+  ],
+  "|vagvagē|||": [
+    "word:REDUP"
+  ],
+  "|tō|||": [
+    "Tō"
   ]
 }

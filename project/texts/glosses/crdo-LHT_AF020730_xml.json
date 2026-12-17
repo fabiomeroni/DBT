@@ -4,7 +4,7 @@
     "glosses": [
       "one",
       "day",
-      "DX2",
+      "ANAPH",
       "Wenagon",
       "",
       "",
@@ -37,12 +37,12 @@
       "",
       "",
       "",
-      "",
+      "3PL",
       "",
       "go",
       "",
       "",
-      ""
+      "almond"
     ],
     "tokens": {
       "num": [
@@ -71,5 +71,138 @@
       "story"
     ],
     "confirmed": true
+  },
+  "Num_Wenawon2_04": {
+    "tokens": {
+      "num": [
+        "Nēr",
+        "me",
+        "an",
+        "sa",
+        "Wenagon",
+        "tov",
+        "dē"
+      ]
+    },
+    "glosses": [
+      "3PL",
+      "",
+      "",
+      "",
+      "Wenagon",
+      "",
+      ""
+    ],
+    "confirmed": false,
+    "translation": "So they walked up there, and Wenagon began to climb."
+  },
+  "Num_Wenawon2_18": {
+    "tokens": {
+      "num": [
+        "Lak",
+        "ma",
+        "tan̄",
+        "nen",
+        "taem",
+        "ruru",
+        "ve",
+        "rivrivtē",
+        "ruru",
+        "Wenagon",
+        "wa:",
+        "“Qut",
+        "wuruk",
+        "ve",
+        "sun̄un",
+        "ale",
+        "get!”"
+      ]
+    },
+    "glosses": [
+      "dance",
+      "",
+      "",
+      "ANAPH",
+      "",
+      "3DU",
+      "",
+      "",
+      "3DU",
+      "Wenagon",
+      "QUOT",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Num_Wenawon2_19": {
+    "tokens": {
+      "num": [
+        "Ma",
+        "nir",
+        "tov",
+        "lak",
+        "mēlē"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "dance",
+      ""
+    ],
+    "confirmed": false
+  },
+  "Num_Wenawon2_24": {
+    "tokens": {
+      "num": [
+        "ma",
+        "tawa",
+        "namun",
+        "tov",
+        "waw",
+        "ran",
+        "ameken",
+        "ma",
+        "ni",
+        "tov",
+        "vit",
+        "min",
+        "ni",
+        "wa",
+        "“Wenagon",
+        "nik",
+        "te",
+        "karan̄ke",
+        "ti!”"
+      ]
+    },
+    "glosses": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "Wenagon",
+      "2SG",
+      "",
+      "crazy",
+      ""
+    ],
+    "confirmed": false
   }
 }
