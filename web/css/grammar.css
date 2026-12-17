@@ -179,6 +179,7 @@
 .source-cite { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--gold); cursor: pointer; }
 .source-cite:hover { color: #0f4175; border-bottom-style: solid; }
 
+.chip-lang { font-family: 'DejaVu Serif', serif; font-size: 0.88rem; color: var(--ink-light); }
 .chip-forms { font-size: 1rem; }
 .chip-gloss { font-family: 'DejaVu Serif', serif; font-size: 0.88rem; font-style: italic; color: var(--ink-light); }
 
