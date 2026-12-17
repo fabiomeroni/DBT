@@ -807,3 +807,14 @@ a.gloss-link:hover { color: var(--gold); border-bottom-style: solid; }
 .cite-dlg-tr { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--ink-light); }
 .cite-dlg-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
 .dbt-modal.cite-dlg [hidden] { display: none !important; }
+
+.ent-row { text-align: left; background: #fbfdff; border: 1px solid var(--border-lt); border-radius: 4px; padding: 0.35rem 0.6rem; cursor: pointer; font-family: 'DejaVu Serif', serif; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; }
+.ent-row:hover, .ent-row.active { background: #eef5fc; }
+.ent-gloss { font-style: italic; color: var(--ink); }
+.ent-id { font-size: 0.74rem; color: var(--ink-light); }
+.ent-forms { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 0.3rem; }
+.ent-form { background: none; border: none; border-bottom: 1px dotted transparent; font: inherit; font-size: 0.95rem; padding: 0 0.15rem; cursor: pointer; }
+.ent-form:hover { border-bottom-color: currentColor; }
+.ent-form.hit { font-weight: 700; }
+.ent-none { padding: 0.3rem 0.5rem; font-size: 0.88rem; color: var(--ink-light); }
+.ent-hint { position: fixed; z-index: 400; width: min(26rem, 92vw); max-height: 18rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 0.3rem; box-shadow: 0 4px 14px rgba(20, 50, 90, 0.18); }
