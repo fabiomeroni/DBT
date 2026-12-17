@@ -14,7 +14,6 @@ const MARKUP = {
   h3:      ()    => '\n### Heading\n',
   table:   ()    => '\n| Column 1 | Column 2 | Column 3 |\n|---|---|---|\n| Cell | Cell | Cell |\n',
   example: ()    => '{{example: negation_example_01}}',
-  entry:   ()    => '{{entry: speech}}',
   source:  ()    => '{{source: Author 2020, p. 12}}',
   note:    (sel) => `{{note: ${sel || 'Text of the note'}}}`,
   glossary: (sel) => `{{glossary: ${sel || 'predicate'}}}`,
@@ -129,8 +128,8 @@ function mdEditorHTML(id, o) {
         <div class="editor-toolbar-sep"></div>
         <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','example')"
                 title="Example shortcode">{{example}}</button>
-        <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','entry')"
-                title="Entry shortcode">{{entry}}</button>
+        <button class="editor-toolbar-btn" onclick="openEntryDialog('${id}')"
+                title="Find a dictionary entry and insert it: the word in all its languages, or its form in one language">{{entry}}</button>
         <button class="editor-toolbar-btn" onclick="insertMarkup('${id}','source')"
                 title="Cite a reference (see the References page)">{{source}}</button>
         <button class="editor-toolbar-btn" onclick="openCiteDialog('${id}')"
@@ -144,7 +143,7 @@ function mdEditorHTML(id, o) {
         <strong>Shortcodes:</strong>
         <ul>
           <li><code>{{example: ID}}</code> — numbered example from "Examples from papers"</li>
-          <li><code>{{entry: ID}}</code> — inline word chip from dictionary XML</li>
+          <li><code>{{entry: ID}}</code> — inline word chip from the dictionary; <code>{{entry: ID | lang=code}}</code> shows the form in one language. The <b>{{entry}}</b> button finds the entry, and a list appears as you type after <code>{{entry:</code></li>
           <li><code>{{cite: key | words=2-4 | translation=…}}</code> — the <b>{{cite}}</b> button finds the sentence; click the words to keep and edit the translation. A portion shows a “!” beside its source</li>
           <li><code>{{note: text}}</code> — a note in the margin, beside the line where you write it; the numbers are automatic</li>
           <li><code>{{source: Author 2020}}</code> — cite a reference: (Author, 2020). Add <code>, p. 12</code> for a page, <code>, narrative</code> for Author (2020), or cite several with <code>;</code>. The reference's key works too</li>
@@ -248,3 +247,135 @@ async function openCiteDialog(id) {
     insertAtCursor(ta, code);
   };
 }
+
+// ── Referring to a dictionary entry: {{entry: id}}, or {{entry: id | lang=code}} for the form in one language ──
+let entryList = null;
+const loadEntryList = () => entryList || (entryList = fetch('/api/dictionary/entries').then(r => r.ok ? r.json() : {}).then(d => d.entries || []).catch(() => []));
+const entryEsc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const entryPlain = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const entryCode = (id, lang) => '{{entry: ' + id + (lang && DBT.langs.length > 1 ? ' | lang=' + lang : '') + '}}';
+
+// The entries with what was typed in a form, a gloss or the identifier, the closest first (nothing typed: all, by gloss)
+function findEntries(list, text, max) {
+  const q = entryPlain(text.trim());
+  const rank = f => { const p = entryPlain(f); return p === q ? 0 : p.startsWith(q) ? 1 : p.includes(q) ? 2 : 9; };
+  const found = [];
+  for (const entry of list) {
+    const hit = Object.keys(entry.forms).filter(c => rank(entry.forms[c]) < 9);
+    const best = q ? Math.min(...Object.values(entry.forms).concat(entry.id, entry.glosses).map(rank)) : 0;
+    if (best < 9) found.push({ entry, best, hit: q ? hit : [] });
+  }
+  found.sort((a, b) => a.best - b.best || entryPlain(a.entry.glosses[0]).localeCompare(entryPlain(b.entry.glosses[0])));
+  return found.slice(0, max);
+}
+
+// Each entry with its forms: a click on the entry takes it whole, a click on a form takes that language's form
+function entryRowsHTML(found) {
+  const langs = DBT.langs;
+  return found.map(({ entry, hit }) => `<div class="ent-row" data-id="${entryEsc(entry.id)}"><span class="ent-gloss">\u2018${entryEsc(entry.glosses[0])}\u2019</span><span class="ent-id">${entryEsc(entry.id)}</span>` +
+    '<span class="ent-forms">' + langs.filter(l => entry.forms[l.code]).map(l =>
+      `<button type="button" class="ent-form${hit.includes(l.code) ? ' hit' : ''}" data-lang="${entryEsc(l.code)}" style="color:${entryEsc(l.color)};">${entryEsc(entry.forms[l.code])}</button>`).join('') + '</span></div>').join('')
+    || '<div class="ent-none">No entry found.</div>';
+}
+
+const entryPick = ev => {
+  const row = ev.target.closest('.ent-row');
+  return row ? { id: row.dataset.id, lang: (ev.target.closest('.ent-form') || {}).dataset?.lang || '' } : null;
+};
+
+async function openEntryDialog(id) {
+  const ta = document.getElementById('textarea-' + id);
+  const at = [ta.selectionStart, ta.selectionEnd];
+  const ov = document.createElement('div'); ov.className = 'dbt-modal-backdrop visible cite-dlg-overlay';
+  ov.innerHTML = `<div class="dbt-modal cite-dlg">
+      <input type="search" class="cite-dlg-q" autocomplete="off" aria-label="Find an entry">
+      <div class="cite-dlg-results"></div>
+      <div class="cite-dlg-actions"><button class="modal-btn cancel">Cancel</button></div>
+    </div>`;
+  document.body.appendChild(ov);
+  const q = ov.querySelector('.cite-dlg-q'), res = ov.querySelector('.cite-dlg-results');
+  const close = () => { ov.remove(); ta.focus(); ta.setSelectionRange(at[0], at[1]); };
+  ov.querySelector('.cancel').onclick = close;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  q.focus();
+  const list = await loadEntryList();
+  const show = () => { res.innerHTML = entryRowsHTML(findEntries(list, q.value, 60)); };
+  q.addEventListener('input', show);
+  show();
+  res.addEventListener('click', e => {
+    const pick = entryPick(e); if (!pick) return;
+    close();
+    insertAtCursor(ta, entryCode(pick.id, pick.lang));
+  });
+}
+
+// The list under the text while typing {{entry: …
+let entryHint = null, entryHintSeq = 0;
+const closeEntryHint = () => { if (entryHint) entryHint.box.remove(); entryHint = null; };
+
+// Where the caret of a textarea is on the screen: the text before it is laid out in a hidden copy
+function caretPosition(ta) {
+  const cs = getComputedStyle(ta), copy = document.createElement('div');
+  for (const p of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+                   'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'boxSizing', 'width']) copy.style[p] = cs[p];
+  Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '0', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' });
+  copy.textContent = ta.value.slice(0, ta.selectionStart);
+  const mark = document.createElement('span'); mark.textContent = '\u200b'; copy.append(mark);
+  document.body.append(copy);
+  const box = ta.getBoundingClientRect(), line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+  const at = { x: box.left + mark.offsetLeft - ta.scrollLeft, y: box.top + mark.offsetTop - ta.scrollTop, line };
+  copy.remove();
+  return at;
+}
+
+async function showEntryHint(ta) {
+  const seq = ++entryHintSeq;
+  const m = /\{\{\s*entry\s*:\s*([^}|\n]*)$/.exec(ta.value.slice(0, ta.selectionStart));
+  if (!m) { closeEntryHint(); return; }
+  const list = await loadEntryList();
+  if (seq !== entryHintSeq) return;
+  const found = findEntries(list, m[1], 8);
+  closeEntryHint();
+  const box = document.createElement('div'); box.className = 'ent-hint';
+  box.innerHTML = entryRowsHTML(found);
+  document.body.append(box);
+  const at = caretPosition(ta);
+  box.style.left = Math.max(4, Math.min(at.x, innerWidth - box.offsetWidth - 8)) + 'px';
+  box.style.top = (at.y + at.line + box.offsetHeight > innerHeight ? Math.max(4, at.y - box.offsetHeight) : at.y + at.line) + 'px';
+  entryHint = { box, ta, start: m.index, ids: found.map(f => f.entry.id), active: 0 };
+  box.children[0]?.classList.add('active');
+  box.addEventListener('mousedown', e => {
+    e.preventDefault();                                          // the text keeps the focus
+    const pick = entryPick(e); if (pick) takeEntry(pick.id, pick.lang);
+  });
+}
+
+// The unfinished shortcode (and its closing braces, if they are there) is replaced by the one chosen
+function takeEntry(id, lang) {
+  const { ta, start } = entryHint;
+  const rest = /^[^{}\n]*\}\}/.exec(ta.value.slice(ta.selectionStart));
+  ta.setRangeText(entryCode(id, lang), start, ta.selectionStart + (rest ? rest[0].length : 0), 'end');
+  closeEntryHint();
+  ta.focus();
+}
+
+const isEditorText = el => el instanceof HTMLTextAreaElement && el.id.startsWith('textarea-');
+document.addEventListener('input', e => { if (isEditorText(e.target)) showEntryHint(e.target); });
+document.addEventListener('click', e => { if (isEditorText(e.target)) showEntryHint(e.target); else if (!e.target.closest('.ent-hint')) closeEntryHint(); });
+document.addEventListener('keydown', e => {
+  if (!entryHint || e.target !== entryHint.ta) return;
+  const n = entryHint.ids.length, rows = [...entryHint.box.querySelectorAll('.ent-row')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!n) return;
+    e.preventDefault();
+    entryHint.active = (entryHint.active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+    rows.forEach((r, i) => r.classList.toggle('active', i === entryHint.active));
+  } else if ((e.key === 'Enter' || e.key === 'Tab') && n) {
+    e.preventDefault();
+    takeEntry(entryHint.ids[entryHint.active], '');
+  } else if (e.key === 'Escape') {
+    closeEntryHint();
+  }
+});
+document.addEventListener('keyup', e => { if (isEditorText(e.target) && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) showEntryHint(e.target); });
+window.addEventListener('resize', closeEntryHint);
