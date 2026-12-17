@@ -787,6 +787,7 @@ def build_entry_chip(entry_id, lang=''):
     page = f'dictionary.html?lang={_urlq(LANG_MAP[lang])}' if lang else 'dictionary.html'          # opens with that headword language
     return (f'<a href="{page}#{entry_id}" class="entry-chip" '
             f'title="{pos} — {gloss}">'
+            + (f'<span class="chip-lang">{LANG_MAP[lang]}</span>' if lang else '') +
             f'<span class="chip-forms">{forms_html}</span>'
             f'<span class="chip-gloss"> \u2018{gloss}\u2019</span>'
             f'</a>')
