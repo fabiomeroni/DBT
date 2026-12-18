@@ -83,13 +83,17 @@ const PhonoEditor = (() => {
         <p class="pt-help">For each sound of the chart: its <b>description</b> as the reader will see it when hovering over it, place and manner of articulation (for example <code>voiced bilabial plosive</code>); the <b>audio</b>, the name of a file in the audio folder of the project (<code>p.mp3</code>) or an address; and the <b>PHOIBLE</b> link. Any of them may stay empty.</p>
         <div class="pt-segs-wrap"><table class="pt-segtable" id="pt-segs-${id}"></table></div>
         <div class="pt-segmsg" id="pt-segmsg-${id}"></div>`}
+        ${spec.kind === 'vowels' ? `<h4>Formants</h4>
+        <p class="pt-help">The F1 and F2 of each vowel, in Hz${several ? ', language by language' : ''}: the plot is drawn under the table. Inspired by <a href="https://adamb924.github.io/formant-plot/" target="_blank" rel="noopener noreferrer">https://adamb924.github.io/formant-plot/</a></p>
+        ${several ? `<div class="pt-langs" id="pt-fmlangs-${id}">${langs.map(l => `<button type="button" class="pt-lang${l.code === st.lang ? ' active' : ''}" data-lang="${esc(l.code)}"><i style="background:${esc(l.color)}"></i>${esc(l.name)}</button>`).join('')}</div>` : ''}
+        <div class="pt-segs-wrap pt-fm"><table class="pt-segtable" id="pt-fm-${id}"></table></div>` : ''}
         <h4>Preview</h4><div class="pt-preview" id="pt-preview-${id}"></div>
         <div class="pt-bar" style="margin-top:0.6rem;">
           <button type="button" class="pt-btn primary" data-act="write" id="pt-write-${id}"></button>
           <button type="button" class="pt-btn danger" data-act="remove" id="pt-remove-${id}">Remove this chart from the text</button>
         </div>
         <div class="pt-msg" id="pt-msg-${id}"></div>`;
-      renderAxes(); renderGrid(); renderSegs(); renderWrite(); preview();
+      renderAxes(); renderGrid(); renderSegs(); renderFormants(); renderWrite(); preview();
     }
 
     // ── the builder of a table of sound correspondences: a proto-language, its sounds and what each became, and where ──
@@ -223,9 +227,9 @@ const PhonoEditor = (() => {
         s.rows.map((r, ri) => `<tr><th class="r">${esc(r)}</th>` + s.columns.map((c, ci) => `<td><input type="text" class="pt-cell" data-r="${ri}" data-c="${ci}" value="${esc(cell(st.lang, r, c))}" aria-label="${esc(r)}, ${esc(c)}" autocomplete="off" spellcheck="false"></td>`).join('') + '</tr>').join('') + '</tbody>';
       $('#pt-grid-' + id).classList.toggle('lex', st.spec.kind === 'lexical');
     }
-    function soundsOf() {                                  // the sounds typed in the inventories, once each, in the order of the chart
+    function soundsOf(code) {                              // the sounds typed in the inventories (in that of one language), once each, in the order of the chart
       const out = [], s = st.spec; if (!s) return out;
-      for (const l of langs) for (const r of s.rows) for (const c of s.columns)
+      for (const l of langs.filter(x => !code || x.code === code)) for (const r of s.rows) for (const c of s.columns)
         for (const p of cell(l.code, r, c).split(/[\s,;]+/)) if (p && !out.includes(p)) out.push(p);
       return out;
     }
@@ -237,6 +241,16 @@ const PhonoEditor = (() => {
         ? '<thead><tr><th>Sound</th><th>Description (place and manner)</th><th>Audio file or address</th><th>PHOIBLE link</th></tr></thead><tbody>' +
           sounds.map(p => `<tr><th class="r pt-sound">${esc(p)}</th><td>${f(p, 'description', 'voiced bilabial plosive')}</td><td>${f(p, 'audio', 'p.mp3')}</td><td>${f(p, 'phoible', 'https://phoible.org/…')}</td></tr>`).join('') + '</tbody>'
         : '<tbody><tr><td class="pt-help" style="padding:0.5rem;">Type some sounds in the inventory above and they will be listed here.</td></tr></tbody>';
+    }
+    // the F1 and F2 of each vowel of the language chosen; the plot is drawn by the server (dbt/phonotable.py), inspired by https://adamb924.github.io/formant-plot/
+    function renderFormants() {
+      const table = $('#pt-fm-' + id);
+      if (!st.spec || st.spec.kind !== 'vowels' || !table) return;
+      const sounds = soundsOf(st.lang), mine = (st.spec.formants || {})[st.lang] || {};
+      const f = (p, k) => `<input type="number" data-fm="${esc(p)}" data-field="${k}" value="${esc((mine[p] || {})[k] ?? '')}" min="50" max="6000" step="1" inputmode="numeric" aria-label="${k.toUpperCase()} of ${esc(p)} in Hz">`;
+      table.innerHTML = sounds.length
+        ? '<thead><tr><th>Vowel</th><th>F1 (Hz)</th><th>F2 (Hz)</th></tr></thead><tbody>' + sounds.map(p => `<tr><th class="r pt-sound">${esc(p)}</th><td>${f(p, 'f1')}</td><td>${f(p, 'f2')}</td></tr>`).join('') + '</tbody>'
+        : '<tbody><tr><td class="pt-help" style="padding:0.5rem;">Type some vowels in the inventory above and they will be listed here.</td></tr></tbody>';
     }
     function setCell(code, r, c, text) {
       const inv = st.spec.inventory;
@@ -272,6 +286,14 @@ const PhonoEditor = (() => {
         if (Object.keys(item).length) segments[p] = item;
       }
       const out = { kind: s.kind, caption: s.caption.trim(), label: (s.label || '').trim(), columns: s.columns, rows: s.rows, inventory: inv, segments };
+      if (s.kind === 'vowels') {                           // a vowel needs both values; those of a vowel no longer in the inventory are dropped
+        const formants = {};
+        for (const l of langs) for (const p of soundsOf(l.code)) {
+          const d = ((s.formants || {})[l.code] || {})[p] || {}, f1 = parseFloat(d.f1), f2 = parseFloat(d.f2);
+          if (Number.isFinite(f1) && Number.isFinite(f2)) (formants[l.code] = formants[l.code] || {})[p] = { f1, f2 };
+        }
+        if (Object.keys(formants).length) out.formants = formants;
+      }
       if (s.kind === 'lexical') { out.pos = (s.pos || '').trim(); if (s.etymology) out.etymology = true; }
       return out;
     }
@@ -301,7 +323,7 @@ const PhonoEditor = (() => {
         } else { write.disabled = false; if (msg.className.includes('error') || msg.dataset.hint) { msg.className = 'pt-msg'; msg.textContent = ''; delete msg.dataset.hint; } }
       } catch (e) { /* offline: keep what is there */ }
     }
-    const schedule = () => { clearTimeout(st.timer); st.timer = setTimeout(() => { if (!st.spec) return; const a = document.activeElement; if (!(a && a.dataset && a.dataset.seg)) renderSegs(); preview(); }, 250); };
+    const schedule = () => { clearTimeout(st.timer); st.timer = setTimeout(() => { if (!st.spec) return; const a = document.activeElement; if (!(a && a.dataset && a.dataset.seg)) renderSegs(); if (!(a && a.dataset && a.dataset.fm)) renderFormants(); preview(); }, 250); };
 
     // ── writing into the text ──
     function blockText() { return '```phonotable\n' + JSON.stringify(cleanSpec()) + '\n```'; }
@@ -342,17 +364,20 @@ const PhonoEditor = (() => {
         const item = {}; for (const k of ['description', 'audio', 'phoible']) if (typeof d[k] === 'string') item[k] = d[k];
         segments[p] = item;
       }
-      return { kind: b.spec.kind, caption: String(b.spec.caption ?? b.spec.title ?? ''), label: String(b.spec.label || ''), pos: String(b.spec.pos || ''), columns: arr(b.spec.columns), rows: arr(b.spec.rows), inventory: inv, segments };
+      const formants = {};
+      for (const [code, bySound] of Object.entries(b.spec.formants || {})) if (langs.some(l => l.code === code) && bySound && typeof bySound === 'object')
+        for (const [p, d] of Object.entries(bySound)) if (d && typeof d === 'object') (formants[code] = formants[code] || {})[p] = { f1: d.f1 ?? '', f2: d.f2 ?? '' };
+      return { kind: b.spec.kind, caption: String(b.spec.caption ?? b.spec.title ?? ''), label: String(b.spec.label || ''), pos: String(b.spec.pos || ''), columns: arr(b.spec.columns), rows: arr(b.spec.rows), inventory: inv, segments, formants };
     }
 
     // ── what the author does ──
     root.addEventListener('click', ev => {
       const t = ev.target.closest('[data-act], [data-lang]'); if (!t) return;
-      if (t.dataset.lang) { st.lang = t.dataset.lang; root.querySelectorAll('.pt-lang').forEach(b => b.classList.toggle('active', b.dataset.lang === st.lang)); renderGrid(); return; }
+      if (t.dataset.lang) { st.lang = t.dataset.lang; root.querySelectorAll('.pt-lang').forEach(b => b.classList.toggle('active', b.dataset.lang === st.lang)); renderGrid(); renderFormants(); return; }
       const act = t.dataset.act, axis = t.dataset.axis, i = +t.dataset.i;
       if (st.spec && st.spec.kind === 'correspondences' && corrClick(t)) return;
       if (act === 'new' && t.dataset.kind === 'correspondences') openBuilder({ kind: 'correspondences', caption: '', label: '', proto: '', stages: [], classes: {}, rules: [{ proto: '', context: '', reflex: {}, effect: {}, status: 'regular', note: '' }] }, null);
-      else if (act === 'new') { const k = t.dataset.kind; openBuilder({ kind: k, caption: '', label: '', columns: [...D.axes[k].columns], rows: [...D.axes[k].rows], inventory: {}, segments: {}, pos: '' }, null); }
+      else if (act === 'new') { const k = t.dataset.kind; openBuilder({ kind: k, caption: '', label: '', columns: [...D.axes[k].columns], rows: [...D.axes[k].rows], inventory: {}, segments: {}, formants: {}, pos: '' }, null); }
       else if (act === 'edit') { const s = fromBlock(i); if (s) openBuilder(s, i); }
       else if (act === 'back') showList();
       else if (act === 'write') write();
@@ -379,6 +404,10 @@ const PhonoEditor = (() => {
       else if (t.id === 'pt-label-' + id) {                 // letters, digits, - and _ only: anything else becomes -
         const v = t.value.replace(/[^A-Za-z0-9_-]+/g, '-'); if (v !== t.value) t.value = v;
         st.spec.label = v.replace(/^[-_]+|[-_]+$/g, ''); schedule();
+      }
+      else if (t.dataset.fm !== undefined) {
+        const mine = ((st.spec.formants = st.spec.formants || {})[st.lang] = st.spec.formants[st.lang] || {});
+        (mine[t.dataset.fm] = mine[t.dataset.fm] || {})[t.dataset.field] = t.value; schedule();
       }
       else if (t.dataset.seg !== undefined && t.dataset.field) {
         const seg = (st.spec.segments = st.spec.segments || {}); (seg[t.dataset.seg] = seg[t.dataset.seg] || {})[t.dataset.field] = t.value; schedule();
@@ -428,6 +457,7 @@ const PhonoEditor = (() => {
     const boxes = [...fig.querySelectorAll('.phono-legend input[data-lang]')];
     const on = boxes.filter(b => b.checked).map(b => b.dataset.lang);
     const color = Object.fromEntries(boxes.map(b => [b.dataset.lang, b.dataset.color]));
+    fig.querySelectorAll('.fm-point').forEach(g => { g.style.display = on.includes(g.dataset.lang) ? '' : 'none'; });
     fig.querySelectorAll('.ph[data-langs]').forEach(el => {
       const langs = el.dataset.langs.split(' ').filter(l => on.includes(l));
       el.classList.toggle('ph-off', !langs.length);

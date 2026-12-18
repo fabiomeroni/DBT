@@ -1,6 +1,7 @@
 # Phonological charts and comparative word tables for the grammar
 import html as _html
 import json
+import math
 import re
 import unicodedata
 from urllib.parse import quote as _urlquote
@@ -26,6 +27,7 @@ DEFAULT_AXES = {
 MAX_AXIS, MAX_LABEL, MAX_PHONEMES, MAX_PHONEME, MAX_BLOCK = 40, 60, 24, 16, 200_000
 MAX_SEGMENTS, MAX_DESCRIPTION, MAX_LINK = 400, 200, 400
 MAX_FORM, MAX_PARTS, MAX_UNITS = 60, 4, 6                       # a word, the parts of a word with its variants, the words of a cell (lexical tables)
+FORMANT_MIN, FORMANT_MAX = 50, 6000                           # Hz: what F1 and F2 can be
 _ENTRY_ID = re.compile(r'[A-Za-z0-9_.:\-]{1,80}')
 AUDIO_BASE = 'audio/'                                       # where the page asks for an audio file (the server serves project/audio there)
 _AUDIO_FILE = re.compile(r'[^\s\\/:*?"<>|][^\s\\:*?"<>|]*\.(?:mp3|ogg|oga|opus|wav|m4a|aac|flac|webm)', re.I)
@@ -158,6 +160,28 @@ def clean_segments(raw, sounds):
     return out
 
 
+# {language code: {vowel: {'f1': Hz, 'f2': Hz}}} for the vowels each language has in `inv`; a vowel needs both values
+def clean_formants(raw, inv):
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    for code, by_sound in raw.items():
+        if code not in inv or not isinstance(by_sound, dict):
+            continue
+        mine = {p for by_col in inv[code].values() for t in by_col.values() for p in t.split(' ')}
+        for p, d in by_sound.items():
+            p = _nfc(p)
+            if p not in mine or not isinstance(d, dict):
+                continue
+            try:
+                f1, f2 = round(float(d.get('f1'))), round(float(d.get('f2')))
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if FORMANT_MIN <= f1 <= FORMANT_MAX and FORMANT_MIN <= f2 <= FORMANT_MAX:
+                out.setdefault(code, {})[p] = {'f1': f1, 'f2': f2}
+    return out
+
+
 # Messages about what the author typed in the sounds that was not kept (an address that is not one, a file
 # that is not audio)
 def segment_problems(raw, cleaned):
@@ -210,6 +234,10 @@ def clean(spec, language_codes=None):
     caption = _cap.caption_text(spec['caption'] if isinstance(spec.get('caption'), str) else spec.get('title') if isinstance(spec.get('title'), str) else '')
     # the label is the short name that lets the text refer to the chart: {{ref: name}}
     out = {'kind': kind, 'caption': caption, 'label': _cap.clean_label(spec['label'] if isinstance(spec.get('label'), str) else ''), 'columns': cols, 'rows': rows, 'inventory': inv, 'segments': segments}
+    if kind == 'vowels':
+        formants = clean_formants(spec.get('formants'), inv)
+        if formants:
+            out['formants'] = formants
     if kind == 'lexical':                                   # the part of speech of the entries the words are links to (so that na, the pronoun, is not the article na)
         out['pos'] = re.sub(r'\s+', ' ', _nfc(spec.get('pos') if isinstance(spec.get('pos'), str) else '')).strip()[:30]
         if spec.get('etymology') is True:                   # show the etymologies the dictionary has for the entries, first in each cell
@@ -283,6 +311,55 @@ def is_long(sound):
 def _stripes(colors, alpha='2e'):
     n = len(colors)
     return 'linear-gradient(90deg,' + ','.join('%s%s %g%% %g%%' % (c, alpha, round(100 * i / n, 2), round(100 * (i + 1) / n, 2)) for i, c in enumerate(colors)) + ')'
+
+
+# The axis from `lo` to `hi` Hz: it starts and ends on a multiple of the step between its ticks
+def _axis_range(lo, hi):
+    pad = max((hi - lo) * 0.08, 30)
+    lo, hi = lo - pad, hi + pad
+    step = next((s for s in (50, 100, 200, 250, 500, 1000) if (hi - lo) / s <= 7), 1000)
+    return math.floor(lo / step) * step, math.ceil(hi / step) * step, step
+
+
+# The vowels at their F1 and F2 as an SVG plot in a trapezoid, F2 along the bottom and F1 up the side, both running the way the
+# vowel chart does (the high front vowel at the top left). Inspired by https://adamb924.github.io/formant-plot/
+def formant_plot(spec, languages):
+    by_lang = spec.get('formants') or {}
+    codes = [l['code'] for l in languages if l['code'] in by_lang]
+    if spec.get('kind') != 'vowels' or not codes:
+        return ''
+    e = _html.escape
+    color = {l['code']: _hex(l.get('color')) for l in languages}
+    name = {l['code']: l['name'] for l in languages}
+    points = [(c, p, v['f1'], v['f2']) for c in codes for p, v in by_lang[c].items()]
+    f1lo, f1hi, f1step = _axis_range(min(p[2] for p in points), max(p[2] for p in points))
+    f2lo, f2hi, f2step = _axis_range(min(p[3] for p in points), max(p[3] for p in points))
+    width, height, left, right, top, bottom = 520, 420, 58, 22, 18, 50
+    inner_w, inner_h = width - left - right, height - top - bottom
+    x = lambda f2: left + (f2hi - f2) / (f2hi - f2lo) * inner_w
+    y = lambda f1: top + (f1 - f1lo) / (f1hi - f1lo) * inner_h
+    out = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="F1 and F2 of the vowels">']
+    # the vowel space is a trapezoid: the front edge slants, the bottom runs from 30% to the back; two lines at a third and two thirds
+    # of the height and one from the middle of the top to 65% of the bottom divide it
+    right_x, bottom_y, slant = left + inner_w, top + inner_h, 0.3 * inner_w
+    out.append(f'<path class="fm-frame" d="M{left},{top}H{right_x}V{bottom_y}H{left + slant:.1f}Z"/>')
+    for third in (1, 2):
+        out.append(f'<path class="fm-inner" d="M{right_x},{top + inner_h * third / 3:.1f}H{left + slant * third / 3:.1f}"/>')
+    out.append(f'<path class="fm-inner" d="M{left + inner_w * 0.5:.1f},{top}L{left + inner_w * 0.65:.1f},{bottom_y}"/>')
+    for f2 in range(f2lo, f2hi + 1, f2step):
+        out.append(f'<text class="fm-tick" x="{x(f2):.1f}" y="{bottom_y + 16}" text-anchor="middle">{f2}</text>')
+    for f1 in range(f1lo, f1hi + 1, f1step):
+        out.append(f'<text class="fm-tick" x="{left - 8}" y="{y(f1) + 4:.1f}" text-anchor="end">{f1}</text>')
+    out.append(f'<text class="fm-axis" x="{left + inner_w / 2:.0f}" y="{height - 8}" text-anchor="middle">F2 (Hz)</text>'
+               f'<text class="fm-axis" transform="translate(14 {top + inner_h / 2:.0f}) rotate(-90)" text-anchor="middle">F1 (Hz)</text>')
+    several = len(codes) > 1
+    for c, p, f1, f2 in points:
+        tip = f'{p}: F1 {f1} Hz, F2 {f2} Hz' + (f' ({name[c]})' if several else '')
+        fill = f' style="fill:{color[c]}"' if several else ''
+        out.append(f'<g class="fm-point" data-lang="{e(c)}"><title>{e(tip)}</title><circle cx="{x(f2):.1f}" cy="{y(f1):.1f}" r="3.5" style="fill:{color[c]}"/>'
+                   f'<text class="fm-label"{fill} x="{x(f2) + 7:.1f}" y="{y(f1) + 5:.1f}">{e(p)}</text></g>')
+    out.append('</svg>')
+    return '<div class="fm-plot">' + ''.join(out) + '</div>'
 
 
 # The chart as HTML, with its caption above it ("Table 3 – …"; the number is given by the caller)
@@ -364,7 +441,7 @@ def render_html(spec, languages, number=None, lab=None, anchors=True, resolver=N
                    + '<div class="pl-note">The first line of a cell gives the proto-form, in the proto-language named, from which the entry of the dictionary descends.</div></div>')
     ident = f' id="{e(_cap.anchor("table", spec["label"]))}" data-label="{e(spec["label"])}"' if spec.get('label') and anchors else ''   # a preview has no anchor: the page must not have the id twice
     return (f'<figure class="phonotable" data-kind="{e(spec["kind"])}"{ident}>{_cap.caption_html("table", number, _cap.fill_language(spec["caption"], caption_names(spec, languages), lab), lab)}'
-            f'{tables}{legend}</figure>')
+            f'{tables}{legend}{formant_plot(spec, languages)}</figure>')
 
 
 _LATEX_SPECIAL = {'\\': r'\textbackslash{}', '&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#', '_': r'\_', '{': r'\{', '}': r'\}', '~': r'\textasciitilde{}', '^': r'\textasciicircum{}'}

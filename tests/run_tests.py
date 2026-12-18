@@ -4861,6 +4861,59 @@ def suite_glossview(browser, args):
     finally:
         site.stop()
 
+def suite_formants(browser, args):
+    S = "formants"
+    section("grammar: the formant plot under a chart of vowels")
+    proj = json.loads((ROOT / "project" / "project.json").read_text(encoding="utf-8"))
+    c1, c2 = [l["code"] for l in proj["languages"]][:2]
+    site = Site()
+    try:
+        au = new_context(browser, site, 1280, author=True); aa = au.request
+        vis = new_context(browser, site, 1280)
+        sid = aa.get(site.url + "api/grammar").json()["sections"][0]["id"]
+        errs = []; page = au.new_page(); watch(page, errs)
+        open_page(page, site, "grammar.html", ".section-edit.visible", 900)
+        page.click(".section-edit"); page.wait_for_selector(".md-editor-wrap.visible")
+        root, ta, fm = f"#pt-{sid}", f"#textarea-{sid}", f"#pt-fm-{sid}"
+        page.click('.ed-tab[data-tab="phono"]')
+        page.click(f'{root} [data-act="new"][data-kind="consonants"]'); page.wait_for_selector(".pt-grid input")
+        check(S, "a chart of consonants has no Formants part", page.locator(fm).count() == 0)
+        page.click(f'{root} [data-act="back"]'); page.click(f'{root} [data-act="new"][data-kind="vowels"]'); page.wait_for_selector(".pt-grid input")
+        check(S, "a chart of vowels has one, with the address that inspired it", page.locator(fm).count() == 1 and page.locator(f'{root} a[href="https://adamb924.github.io/formant-plot/"]').count() == 1)
+        cell = lambda r, c: page.locator(f'.pt-cell[data-r="{r}"][data-c="{c}"]')
+        cell(0, 0).fill("i"); cell(0, 2).fill("u"); cell(6, 0).fill("a")
+        page.wait_for_selector(f'{fm} input[data-fm="a"]')
+        check(S, "the vowels typed in the inventory are listed, each with an F1 and an F2", [i.get_attribute("data-fm") for i in page.locator(f'{fm} input[data-field="f1"]').all()] == ["i", "u", "a"] and page.locator(f'{fm} input[data-field="f2"]').count() == 3)
+        for v, f1, f2 in (("i", "280", "2300"), ("u", "300", "800"), ("a", "750", "1300")):
+            page.fill(f'{fm} input[data-fm="{v}"][data-field="f1"]', f1); page.fill(f'{fm} input[data-fm="{v}"][data-field="f2"]', f2)
+        page.wait_for_selector(".pt-preview .fm-point:nth-of-type(3)", timeout=4000)
+        check(S, "the plot builds itself as the values are typed: one point for each vowel, under the table", page.locator(".pt-preview .fm-point").count() == 3 and page.evaluate("() => !!(document.querySelector('.pt-preview table.phono').compareDocumentPosition(document.querySelector('.pt-preview .fm-plot')) & 4)"))
+        page.fill(f'{fm} input[data-fm="a"][data-field="f2"]', ""); page.wait_for_timeout(700)
+        check(S, "a vowel with only one of the values is not plotted", page.locator(".pt-preview .fm-point").count() == 2)
+        page.fill(f'{fm} input[data-fm="a"][data-field="f2"]', "1300")
+        page.click(f'#pt-fmlangs-{sid} [data-lang="{c2}"]'); page.wait_for_timeout(300)
+        check(S, "a language that has no vowel yet has none listed", page.locator(f'{fm} input').count() == 0 and page.locator(".pt-lang.active").count() == 2)
+        cell(0, 0).fill("i"); page.wait_for_selector(f'{fm} input[data-fm="i"]')
+        page.fill(f'{fm} input[data-fm="i"][data-field="f1"]', "320"); page.fill(f'{fm} input[data-fm="i"][data-field="f2"]', "2200")
+        page.wait_for_function("() => document.querySelectorAll('.pt-preview .fm-point').length === 4", timeout=4000)
+        check(S, "each language has its own values: the same vowel makes a second point, of the second language", page.locator(f'.pt-preview .fm-point[data-lang="{c2}"]').count() == 1)
+        page.click(f'{root} [data-act="write"]')
+        written = page.input_value(ta)
+        check(S, "what is written into the text holds the formants of each language", '"formants"' in written and '"f1":320' in written and '"f2":2300' in written, written[-200:])
+        page.click(f'{root} [data-act="back"]'); page.click(f'{root} [data-act="edit"][data-i="0"]'); page.wait_for_selector(f'{fm} input')
+        check(S, "the chart opened again shows the values typed", page.input_value(f'{fm} input[data-fm="i"][data-field="f1"]') == "280")
+        aa.post(site.url + f"api/grammar/{sid}", data=json.dumps({"source": written}), headers={"Content-Type": "application/json"})
+        pv = vis.new_page(); watch(pv, errs)
+        open_page(pv, site, "grammar.html", ".fm-plot", 1500)
+        check(S, "a visitor sees the plot, with F1 and F2 on the axes and the points of both languages", pv.locator(".fm-point").count() == 4 and "F1 (Hz)" in pv.locator(".fm-plot").inner_text() and "F2 (Hz)" in pv.locator(".fm-plot").inner_text())
+        pv.locator(f'figure.phonotable:has(.fm-plot) .phono-legend input[data-lang="{c2}"]').uncheck(); pv.wait_for_timeout(200)
+        check(S, "the legend under the table also hides the points of a language", pv.locator(f'.fm-point[data-lang="{c2}"]').first.is_hidden() and pv.locator(f'.fm-point[data-lang="{c1}"]').first.is_visible())
+        pv.screenshot(path="/tmp/fm_visitor.png", full_page=False)
+        check(S, "no script error on the way", not errs, str(errs[:3]))
+        au.close(); vis.close()
+    finally:
+        site.stop()
+
 def suite_entrypick(browser, args):
     S = "entrypick"
     section("grammar: {{entry: id}} and {{entry: id | lang=code}}, found from a list that follows the typing")
@@ -4916,7 +4969,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--update-baseline", action="store_true", help="record the current behaviour as the baseline")
     ap.add_argument("--record-missing", action="store_true", help="record baselines that do not exist yet; never overwrite one")
-    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode", "glossview", "entrypick"), help="run a single suite (generality includes the languages checks)")
+    ap.add_argument("--only", choices=("visual", "api", "functional", "generality", "security", "setup", "migration", "references", "dictionary", "concordance", "textstats", "refimport", "refletters", "phonotable", "ipafont", "captions", "xref", "latex", "xmlimport", "relations", "glossary", "backup", "glossing", "phonotip", "lextable", "fnsplit", "ipamode", "glossview", "entrypick", "formants"), help="run a single suite (generality includes the languages checks)")
     ap.add_argument("--tolerance", type=float, default=0.0, help="share of pixels allowed to differ in a screenshot (default 0)")
     args = ap.parse_args()
     from playwright.sync_api import sync_playwright
@@ -4955,6 +5008,7 @@ def main():
             if args.only in (None, "fnsplit"): suite_fnsplit(browser, args)
             if args.only in (None, "ipamode"): suite_ipamode(browser, args)
             if args.only in (None, "glossview"): suite_glossview(browser, args)
+            if args.only in (None, "formants"): suite_formants(browser, args)
             if args.only in (None, "entrypick"): suite_entrypick(browser, args)
             browser.close()
     finally:

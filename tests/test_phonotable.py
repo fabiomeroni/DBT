@@ -205,5 +205,23 @@ check('an unclosed block is left as it is', PT.extract('```phonotable\n{"kind"')
 check('Windows line ends are fine', len(PT.extract(src.replace('\n', '\r\n'))[1]), 2)
 check('LaTeX of a block that cannot be read is a comment, not an error', PT.render_block('{oops', LANGS, 'latex').startswith('% phonological table:'), True)
 
+# ── the formant plot under a chart of vowels ──
+VOW = {'aaa': {'Close': {'Front': 'i', 'Back': 'u'}, 'Open': {'Front': 'a'}}, 'bbb': {'Close': {'Front': 'i'}}}
+def vowels(formants):
+    s, err = PT.clean({'kind': 'vowels', 'caption': '', 'columns': ['Front', 'Back'], 'rows': ['Close', 'Open'], 'inventory': VOW, 'formants': formants}, CODES)
+    assert err is None, err
+    return s
+s = vowels({'aaa': {'i': {'f1': '280', 'f2': 2300.4}, 'u': {'f1': 300}, 'a': {'f1': 10, 'f2': 1300}, 'o': {'f1': 500, 'f2': 900}}, 'bbb': {'i': {'f1': 320, 'f2': 2200}, 'u': {'f1': 400, 'f2': 800}}, 'zzz': {'i': {'f1': 1, 'f2': 1}}})
+check('only a vowel of the inventory of its language, with both values and in range, is kept; values are whole numbers', s['formants'], {'aaa': {'i': {'f1': 280, 'f2': 2300}}, 'bbb': {'i': {'f1': 320, 'f2': 2200}}})
+check('no formants, no key and no plot', ('formants' in vowels({}), PT.formant_plot(vowels({}), LANGS)), (False, ''))
+cons = spec({'aaa': {'Plosive': {'Bilabial': 'p'}}})
+check('a chart of consonants has no formants and no plot', ('formants' in cons, PT.formant_plot(dict(cons, formants={'aaa': {'p': {'f1': 100, 'f2': 100}}}), LANGS)), (False, ''))
+h = PT.render_html(s, LANGS)
+check('the plot comes after the table and the legend, inside the figure, one point for each vowel, with its language and its values', (h.index('</table>') < h.index('phono-legend') < h.index('class="fm-plot"') < h.index('</figure>'), h.count('class="fm-point"'), 'i: F1 280 Hz, F2 2300 Hz (Alpha)' in h), (True, 2, True))
+check('F2 runs from high to low along the x axis, F1 from low to high down the y axis', (lambda m: m[0] < m[1])([float(x) for x in re.findall(r'<circle cx="([\d.]+)"', PT.formant_plot(vowels({'aaa': {'i': {'f1': 280, 'f2': 2300}, 'u': {'f1': 300, 'f2': 800}}}), LANGS))]), True)
+tp = PT.formant_plot(vowels({'aaa': {'i': {'f1': 280, 'f2': 2300}}}), LANGS)
+check('the plot is in a trapezoid: its outline and three lines inside', (tp.count('class="fm-frame"'), tp.count('class="fm-inner"')), (1, 3))
+check('a plot of one language is not coloured by language', 'data-lang="aaa"' in PT.formant_plot(vowels({'aaa': {'i': {'f1': 280, 'f2': 2300}}}), LANGS) and 'class="fm-label" x=' in PT.formant_plot(vowels({'aaa': {'i': {'f1': 280, 'f2': 2300}}}), LANGS), True)
+
 print(f"\n{ok} passed, {bad} failed")
 sys.exit(1 if bad else 0)

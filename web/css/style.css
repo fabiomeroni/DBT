@@ -508,6 +508,16 @@ figure.grammar-figure figcaption.caption { max-width: 46rem; margin: 0 auto; }
 .phono-legend label.lg { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 700; margin-right: 0.9rem; cursor: pointer; white-space: nowrap; }
 .phono-legend label.lg input { margin: 0; cursor: pointer; }
 .phono-legend .lg-name { color: var(--ink); }
+/* the formant plot under a chart of vowels (inspired by https://adamb924.github.io/formant-plot/) */
+.fm-plot { margin-top: 0.9rem; text-align: center; }
+.fm-plot svg { max-width: 100%; height: auto; }
+.fm-frame { fill: none; stroke: var(--ink); stroke-width: 2; }
+.fm-inner { fill: none; stroke: var(--ink-light); stroke-width: 1; }
+.fm-tick { font: 11px 'DejaVu Serif', serif; fill: var(--ink-light); }
+.fm-axis { font: 12px 'DejaVu Serif', serif; fill: var(--ink-mid); }
+.fm-label { font-family: var(--font-ipa); font-size: 17px; fill: var(--ink); }
+.fm-point circle { stroke: #fff; stroke-width: 1; }
+.pt-fm input { min-width: 5rem; }
 .phono-legend .pl-note { margin-top: 0.25rem; font-size: 0.82rem; }
 
 /* ── The editor's tabs and the phonological table builder (see phonotable.js) ── */
