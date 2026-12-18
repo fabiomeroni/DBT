@@ -104,7 +104,7 @@ const $ = id => document.getElementById(id);
 const colorOf = code => DBT.colorByCode[code] || '#8a8a8a';
 const abbrOf = code => DBT.abbrByCode[code] || String(code).toUpperCase();
 const nameOf = code => DBT.nameByCode[code] || String(code).toUpperCase();
-const formKey = f => f.normalize('NFC').toLowerCase();
+const formKey = f => f.normalize('NFC').replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '').toLowerCase();
 
 let DATA = { texts: [], groups: [] };
 const opened = new Set();                       // the lists of places that are open
@@ -249,11 +249,15 @@ $('gl-list').addEventListener('click', e => {
 ['gl-lang', 'gl-by'].forEach(id => $(id).addEventListener('change', () => { opened.clear(); render(); }));
 $('gl-q').addEventListener('input', () => { opened.clear(); render(); });
 
-function onAuthChange() { if (DATA.groups.length) render(); }
+// the page is the author's: a visitor goes back to the texts
+function onAuthChange(loggedIn) {
+  if (!loggedIn) location.replace('texts.html');
+  else if (DATA.groups.length) render();
+  else load();
+}
 
 bindLoginModal();
 checkAuth();
-load();
 </script>
 </body>
 </html>

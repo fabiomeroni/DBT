@@ -3,8 +3,15 @@ import unicodedata
 from collections import Counter
 
 
+# the form without the punctuation and quotation marks around it, in lower case
 def form_key(form):
-    return unicodedata.normalize('NFC', str(form)).lower()
+    form = unicodedata.normalize('NFC', str(form))
+    start, end = 0, len(form)
+    while start < end and unicodedata.category(form[start])[0] in 'PS':
+        start += 1
+    while end > start and unicodedata.category(form[end - 1])[0] in 'PS':
+        end -= 1
+    return form[start:end].lower()
 
 
 # (column, language, form, gloss) for every glossed word of one sentence; a plain list of tokens belongs to `code`

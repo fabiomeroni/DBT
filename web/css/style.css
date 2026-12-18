@@ -235,6 +235,7 @@ footer a { color: #6d8cab; }
 }
 .edit-tab:hover { background: #c6ddf1; border-color: var(--gold); }
 .edit-tab.visible { display: inline-block; }
+a[data-author-only][hidden] { display: none; }
 /* Positioned variant — floats to top-right of a section */
 .edit-tab.section-edit {
   position: absolute;

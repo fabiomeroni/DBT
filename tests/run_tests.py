@@ -4805,9 +4805,9 @@ def suite_glossview(browser, args):
     try:
         vis = new_context(browser, site, 1280); va = vis.request
         au = new_context(browser, site, 1280, author=True); aa = au.request
-        book = lambda: json.loads(va.get(site.url + "api/glosses").text())
+        book = lambda: json.loads(aa.get(site.url + "api/glosses").text())
         data = book()
-        check(S, "the glosses are public: every form with its glosses, counts and places", len(data["groups"]) > 0 and all({"lang", "form", "gloss", "n", "at"} <= set(g) for g in data["groups"]), str(data["groups"][:1]))
+        check(S, "the glosses are the author's: a visitor gets 401; the author gets every form with its glosses, counts and places", va.get(site.url + "api/glosses").status == 401 and len(data["groups"]) > 0 and all({"lang", "form", "gloss", "n", "at"} <= set(g) for g in data["groups"]), str(data["groups"][:1]))
         g = next(x for x in data["groups"] if x["n"] == 1)
         body = {"lang": g["lang"], "form": g["form"], "old": g["gloss"], "new": "ZZnew"}
         check(S, "a visitor cannot change a gloss (401)", va.post(site.url + "api/glosses/replace", data=json.dumps(body), headers=J).status == 401)
@@ -4838,10 +4838,20 @@ def suite_glossview(browser, args):
         check(S, "the author empties the field and the link is removed", pa.locator(".tx-pangloss-link").count() == 0 and "crdo-LKN_QAT.xml" not in json.dumps(site.json("project/texts/links.json")))
         pa.goto(site.url + "glosses.html"); pa.wait_for_selector(".gl-row", timeout=6000); pa.wait_for_timeout(500)
         check(S, "the Glosses page: the author has a pencil for each gloss", pa.locator(".gl-pen").first.is_visible())
-        pv.goto(site.url + "glosses.html"); pv.wait_for_selector(".gl-row", timeout=6000)
-        rows = pv.locator(".gl-row").count()
-        pv.select_option("#gl-by", "gloss"); pv.wait_for_timeout(200)
-        check(S, "…a visitor has none; the list can be grouped by gloss; a filter narrows it", not pv.locator(".gl-pen").first.is_visible() and pv.locator(".gl-row").count() > 0 and (pv.fill("#gl-q", "ZZnew") or True) and pv.locator(".gl-row").count() == 1, str(rows))
+        pa.select_option("#gl-by", "gloss"); pa.wait_for_timeout(200)
+        rows = pa.locator(".gl-row").count()
+        pa.fill("#gl-q", "ZZnew"); pa.wait_for_timeout(200)
+        check(S, "…the list can be grouped by gloss and a filter narrows it", rows > 1 and pa.locator(".gl-row").count() == 1, str(rows))
+        pv.goto(site.url + "glosses.html"); pv.wait_for_url("**/texts.html", timeout=6000)
+        check(S, "a visitor who opens the Glosses page is sent back to the texts", pv.url.endswith("texts.html"), pv.url)
+        for page in ("texts.html", "concordance.html"):
+            pv.goto(site.url + page); pv.wait_for_timeout(700); pa.goto(site.url + page); pa.wait_for_timeout(700)
+            check(S, f"{page}: the Glosses tab is there for the author only", not pv.locator('a[href="glosses.html"]').is_visible() and pa.locator('a[href="glosses.html"]').is_visible())
+        open_page(pv, site, "transcription.html?key=crdo-LKN_QAT.xml&title=Qat&lang=lkn", ".tx-pangloss-link", 2200)
+        same = pv.evaluate("""() => { const c = FN_CODES[0], k = f => slotKey({[c]: [f]}, 0);
+          return !!k('Rora') && k('Rora') === k('rora:') && k('Rora') === k('\u2018rora\u2019,') && k('rora') !== k('rora-ni'); }""")
+        check(S, "in the transcription editor a form is the same with punctuation or quotation marks around it (key of a column)", same)
+        pa.goto(site.url + "glosses.html"); pa.wait_for_selector(".gl-row", timeout=6000)
         pa.select_option("#gl-by", "gloss"); pa.fill("#gl-q", "ZZnew"); pa.wait_for_timeout(200)
         pa.locator(".gl-pen").first.click(); pa.locator(".gl-edit").fill("ZZback"); pa.locator(".gl-edit").press("Enter"); pa.wait_for_timeout(1000)
         names = {x["gloss"] for x in book()["groups"]}

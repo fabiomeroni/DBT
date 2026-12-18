@@ -5209,6 +5209,8 @@ def _gloss_stores():
 # where `at` holds [index in texts, sentence id]
 @app.route('/api/glosses')
 def glosses_overview():
+    if not session.get('author'):
+        return jsonify({'error': 'Unauthorized'}), 401
     stores = _gloss_stores()
     groups = glosses_lib.tally([(i, code, entries) for i, (_text, _key, code, entries) in enumerate(stores)])
     return jsonify({'texts': [s[0] for s in stores], 'groups': groups})

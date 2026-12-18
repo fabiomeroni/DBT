@@ -538,17 +538,20 @@ const FN_CODES = SINGLE ? [recCode] : ALL_CODES;
 const ONE_LANG = FN_CODES.length === 1;        // a single language: no language label in front of its row
 const FN_ABBRS = Object.assign({}, DBT.abbrByCode);
 if (SINGLE && !FN_ABBRS[recCode]) FN_ABBRS[recCode] = String(recCode || '?').toUpperCase();   // a language outside the five
+// Forms are compared without the punctuation and quotation marks around them, and in lower case: ron̄: is ron̄
+const stripEdge = f => f.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '');
+const formKey = f => stripEdge(String(f).normalize('NFC')).toLowerCase();
 // The key that identifies a column across all texts and on the server: one slot per language of the project
 // (a recording fills only its own slot), so the same word is recognised wherever it occurs.
 // A column key stored when the project had another number of languages is read with the current number of slots
 // (a language added at the end gets an empty slot; trailing empty slots of a removed one are dropped).
 function _normKey(k) {
-  const parts = String(k).toLowerCase().split('|');
+  const parts = String(k).split('|').map(formKey);
   while (parts.length > ALL_CODES.length && parts[parts.length - 1] === '') parts.pop();
   while (parts.length < ALL_CODES.length) parts.push('');
   return parts.join('|');
 }
-function slotKey(tokens, i) { return ALL_CODES.map(c => FN_CODES.includes(c) ? (tokens[c]?.[i] || '').toLowerCase() : '').join('|'); }
+function slotKey(tokens, i) { return ALL_CODES.map(c => FN_CODES.includes(c) ? formKey(tokens[c]?.[i] || '') : '').join('|'); }
 // A sentence of a recording, presented like a one-language fieldwork sentence
 function toSingleLang(s) {
   return {...s, is_comparative: true, words: [{form: s.form, gloss: '', lang: recCode, lang_name: ''}]};
@@ -998,12 +1001,12 @@ function getDictionaryGlosses(words, tokens, colIdx) {
     const raw   = (tokens[langCode]?.[colIdx] || '').trim();
     if (!raw || raw === '—') return;
     // Strip morpheme boundary markers for comparison
-    const clean = raw.replace(/^[-=]+|[-=.,;]+$/g, '').toLowerCase();
+    const clean = formKey(raw);
 
     dictEntries.forEach(entry => {
       const dictRaw   = (entry.forms[langCode] || '').trim();
       if (!dictRaw) return;
-      const dictClean = dictRaw.replace(/^[-=]+|[-=.,;]+$/g, '').toLowerCase();
+      const dictClean = formKey(dictRaw);
       const gs = entryGlosses(entry);          // one per sense: each is a possible gloss
       if (!dictClean || !gs.length) return;
 
@@ -1124,7 +1127,7 @@ function getTextsGlosses(tokens, colIdx) {
   const key      = slotKey(tokens, colIdx);
   const full     = textsConcordance[key] ? [...textsConcordance[key]] : [];
   // Partial: keys sharing ≥ 2 non-empty forms with this column
-  const colForms = ALL_CODES.map(c => FN_CODES.includes(c) ? (tokens[c]?.[colIdx] || '').toLowerCase() : '');
+  const colForms = ALL_CODES.map(c => FN_CODES.includes(c) ? formKey(tokens[c]?.[colIdx] || '') : '');
   const need     = Math.min(2, FN_CODES.length);         // a one-language text can only share one form
   const partial  = [];
   for (const [tKey, tGlosses] of Object.entries(textsConcordance)) {
@@ -1177,7 +1180,7 @@ function buildDictLookups() {
     Object.entries(entry.forms || {}).forEach(([lang, form]) => {
       if (!form || form === '—') return;
       const key   = `${lang}:${form.toLowerCase()}`;
-      const clean = form.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+      const clean = formKey(form);
       dictByForm[key] = entry;
       if (clean !== form.toLowerCase()) dictByForm[`${lang}:${clean}`] = entry;
     });
@@ -1286,7 +1289,7 @@ function showFormTooltip(el) {
   const lang = el.dataset.lang;
   const form = el.dataset.form;
   if (!lang || !form || form === '—') return;
-  const clean  = form.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+  const clean  = formKey(form);
   const entry  = dictByForm[`${lang}:${form.toLowerCase()}`]
               || dictByForm[`${lang}:${clean}`];
   if (!entry) return;
@@ -1337,7 +1340,7 @@ function bindHoverTooltips() {
     // Mark as clickable if it has a dict entry
     const _form0 = cell.dataset.form || '';
     const _lang0 = cell.dataset.lang || '';
-    const _clean0 = _form0.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+    const _clean0 = formKey(_form0);
     if (dictByForm[`${_lang0}:${_form0.toLowerCase()}`] || dictByForm[`${_lang0}:${_clean0}`]) {
       cell.classList.add('dict-linked');
     }
@@ -1345,7 +1348,7 @@ function bindHoverTooltips() {
       const lang  = cell.dataset.lang;
       const form  = cell.dataset.form;
       if (!form || form === '—' || form === '\u2014') return;
-      const clean = form.replace(/^[-=]+|[-=.,;]+$/g,'').toLowerCase();
+      const clean = formKey(form);
       const entry = dictByForm[`${lang}:${form.toLowerCase()}`]
                  || dictByForm[`${lang}:${clean}`];
       if (!entry) return;
@@ -1587,8 +1590,8 @@ function refreshComboButtons(key) {
 
 // ── Cognates: entries that could be the word, by the regular sound changes of the grammar's table of correspondences ──
 const cogCache = new Map();                                       // the words asked about -> the suggestions [{value, text, title}]
-const cogForms = (tokens, col) => FN_CODES.map(c => [c, (tokens[c]?.[col] || '').trim().replace(/^[-=]+|[-=.,;]+$/g, '')]).filter(([, f]) => f && f !== '—');
-const cogKey = forms => forms.map(([c, f]) => c + ':' + f.toLowerCase()).join('|');
+const cogForms = (tokens, col) => FN_CODES.map(c => [c, stripEdge((tokens[c]?.[col] || '').trim())]).filter(([, f]) => f && f !== '—');
+const cogKey = forms => forms.map(([c, f]) => c + ':' + formKey(f)).join('|');
 function cogItem(x) {
   const entry = dictEntries.find(e => e.id === x.id);
   const value = entry ? (entryGlosses(entry)[0] || x.gloss) : x.gloss;

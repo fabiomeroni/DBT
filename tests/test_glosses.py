@@ -36,5 +36,11 @@ check("a gloss changed in every language", glosses.replace(e2, "l2", None, None,
 check("a language that has no such form changes nothing", glosses.replace(e2, "l2", "l3", None, "z", "q") == 0 and e2["glosses"] == ["z", "y", "z"])
 check("the confirmation stays", glosses.replace(comparative, "", None, None, "ST", "STT") == 1 and comparative["confirmed"] is True)
 
+punct = {"tokens": ["\u2018rora\u2019,", "rora:", "-rora"], "glosses": ["day", "day", "day"]}
+group = glosses.tally([("t3", "l2", {"p": punct})])
+check("punctuation and quotation marks around a form do not make another form", len(group) == 1 and group[0]["n"] == 3, str(group))
+check("a gloss changed on a form reaches its spellings with punctuation", glosses.replace(punct, "l2", "l2", "rora", "day", "light") == 3 and punct["glosses"] == ["light"] * 3, str(punct))
+check("what is inside a form stays", glosses.form_key("a-b") != glosses.form_key("ab") and glosses.form_key("\u2018x\u2019:") == "x")
+
 print(f"\n{fails} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)
